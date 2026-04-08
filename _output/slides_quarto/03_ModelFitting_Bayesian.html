@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="03_ModelFitting_Bayesian_files/libs/clipboard/clipboard.min.js"></script>
+<script src="03_ModelFitting_Bayesian_files/libs/quarto-html/tabby.min.js"></script>
+<script src="03_ModelFitting_Bayesian_files/libs/quarto-html/popper.min.js"></script>
+<script src="03_ModelFitting_Bayesian_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="03_ModelFitting_Bayesian_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="03_ModelFitting_Bayesian_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="03_ModelFitting_Bayesian_files/libs/quarto-html/quarto-syntax-highlighting-8b4baf804e461d9b72633f0de59a0cac.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.8.27">
+
+  <meta name="author" content="Gidon Frischkorn">
+  <meta name="dcterms.date" content="2026-09-01">
+  <title>Introduction to Structural Equation Modeling in R</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="03_ModelFitting_Bayesian_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="03_ModelFitting_Bayesian_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="03_ModelFitting_Bayesian_files/libs/revealjs/dist/theme/quarto-592a945a81409184aab356fdd6c686fa.css">
+  <link href="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/revealeditable/editable.css" rel="stylesheet">
+  <link href="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script>
+  window._input_file = new TextDecoder('utf-8').decode(
+    Uint8Array.from(atob('LS0tCnRpdGxlOiAiSW50cm9kdWN0aW9uIHRvIFN0cnVjdHVyYWwgRXF1YXRpb24gTW9kZWxpbmcgaW4gUiIKc3VidGl0bGU6ICJQYXJ0IDM6IE1vZGVsIEZpdHRpbmcgJiBFdmFsdWF0aW9uIChCYXllc2lhbikiCmF1dGhvcjogIkdpZG9uIEZyaXNjaGtvcm4iCmluc3RpdHV0ZTogIlBzeWNob2xvZ2lzY2hlcyBJbnN0aXR1dCwgVW5pdmVyc2l0w6R0IFrDvHJpY2giCmRhdGU6ICJTZXB0ZW1iZXIgMjAyNiIKZm9ybWF0OgogIHJldmVhbGpzOgogICAgdGhlbWU6IFtkZWZhdWx0LCBjdXN0b20uc2Nzc10KICAgIHNsaWRlLW51bWJlcjogdHJ1ZQogICAgdHJhbnNpdGlvbjogZmFkZQogICAgY29kZS1mb2xkOiBmYWxzZQogICAgaGlnaGxpZ2h0LXN0eWxlOiBnaXRodWIKICAgIGZpZy1hbGlnbjogY2VudGVyCiAgICB3aWR0aDogMTI4MAogICAgaGVpZ2h0OiA3MjAKcmV2ZWFsanMtcGx1Z2luczoKICAtIGVkaXRhYmxlCmZpbHRlcnM6CiAgLSBlZGl0YWJsZQpleGVjdXRlOgogIGVjaG86IHRydWUKICBldmFsOiBmYWxzZQotLS0KCiMjIFNFTSBXb3Jrc2hvcDogT3ZlcnZpZXcKCnwgfCBNb3JuaW5nIHwgQWZ0ZXJub29uIHwKfC0tLXwtLS18LS0tfAp8ICoqTW9uZGF5KiogfCBXaHkgU0VNPyB8IFNFTSBpbiBQcmFjdGljZTogQ0ZBIHwKfCB8IFNwZWNpZnlpbmcgU0VNIHwgU0VNIGluIFByYWN0aWNlOiBIaWVyYXJjaGljYWwgdnMuIEJpLUZhY3RvciB8CnwgKipUdWVzZGF5KiogfCBGaXR0aW5nIFNFTTogRnJlcXVlbnRpc3QgfCBTRU0gaW4gUHJhY3RpY2U6IE1lZGlhdGlvbiB8CnwgfCBFdmFsdWF0aW5nIFNFTSBGaXQgfCBTRU0gaW4gUHJhY3RpY2U6IFRyb3VibGUtc2hvb3RpbmcgfAp8ICoqV2VkbmVzZGF5KiogfCAqKkZpdHRpbmcgU0VNOiBCYXllc2lhbioqIHwgUHJhY3RpY2FsIEV4ZXJjaXNlcyB8CnwgfCAqKkV2YWx1YXRpbmcgU0VNIEZpdCoqIHwgfAoKIyMgSG93IHRvIEZpdCBTRU06IEJheWVzaWFuIEFwcHJvYWNoIHsuc21hbGxlcn0KCjo6Ojogey5jb2x1bW5zfQoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQojIyMgQmF5ZXNpYW4gTW9kZWwgRml0dGluZwoKR2l2ZW4gYSBzcGVjaWZpZWQgU0VNIGFuZCBlbXBpcmljYWwgZGF0YSwgZmluZCB0aGUgKiptb3N0IHByb2JhYmxlIHBhcmFtZXRlciBzZXQqKiBnaXZlbiB0aGUgZGF0YToKCjo6OiB7LmZvcm11bGEtYm94fQokJFAoXHRoZXRhIHwgRCkgXHByb3B0byBQKEQgfCBcdGhldGEpIFxjZG90IFAoXHRoZXRhKSQkCgpQb3N0ZXJpb3IgJFxwcm9wdG8kIExpa2VsaWhvb2QgJFx0aW1lcyQgUHJpb3IKOjo6CgojIyMgS2V5IENvbXBvbmVudHMKCnwgQ29tcG9uZW50IHwgUm9sZSB8CnwtLS0tLS0tLS0tLXwtLS0tLS18CnwgKipMaWtlbGlob29kKiogfCBIb3cgcHJvYmFibGUgaXMgdGhlIGRhdGEgZ2l2ZW4gcGFyYW1ldGVycz8gfAp8ICoqUHJpb3IqKiB8IFdoYXQgZG8gd2Uga25vdyBiZWZvcmUgc2VlaW5nIGRhdGE/IHwKfCAqKlBvc3RlcmlvcioqIHwgVXBkYXRlZCBiZWxpZWYgYWZ0ZXIgc2VlaW5nIGRhdGEgfAp8ICoqTWFyZ2luYWwgTGlrZWxpaG9vZCoqIHwgT3ZlcmFsbCBtb2RlbCBwcm9iYWJpbGl0eSB8Cjo6OgoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQojIyMgQmVuZWZpdHMgb2YgQmF5ZXNpYW4gRXN0aW1hdGlvbgoKOjo6IHsuaW5jcmVtZW50YWx9Ci0gKipQcmlvcnMqKiBjYW4gcmVzdHJpY3QgcGFyYW1ldGVycyB0byBwcm9wZXIgcmFuZ2VzCi0gKipBdm9pZCoqIG5lZ2F0aXZlIHZhcmlhbmNlcyAmIGNvcnJlbGF0aW9ucyA+IDEKLSAqKlBvc3RlcmlvcioqIHF1YW50aWZpZXMgdW5jZXJ0YWludHkgb2YgbW9kZWwgZml0IGFuZCBwYXJhbWV0ZXJzCi0gRGlyZWN0IHByb2JhYmlsaXR5IHN0YXRlbWVudHMgYWJvdXQgcGFyYW1ldGVycwo6OjoKOjo6Cgo6Ojo6CgojIyBIb3cgdG8gRml0IEJheWVzaWFuIFNFTSBpbiBsYXZhYW4gey5zbWFsbGVyfQoKOjo6OiB7LmNvbHVtbnN9Cgo6Ojogey5jb2x1bW4gd2lkdGg9IjUwJSJ9CiMjIyBGdW5jdGlvbnMKCi0gYGJjZmEoKWAgLS0gQmF5ZXNpYW4gQ0ZBCi0gYGJzZW0oKWAgLS0gQmF5ZXNpYW4gU0VNCgojIyMgRGF0YSBJbnB1dAoKLSAqKlJhdyBkYXRhKiogLS0gY292YXJpYW5jZSBzdHJ1Y3R1cmUgY2FsY3VsYXRlZCBpbnRlcm5hbGx5Ci0gKipDb3ZhcmlhbmNlIG1hdHJpeCoqICsgc2FtcGxlIHNpemUKCiMjIyBVbmRlciB0aGUgSG9vZAoKTW9kZWwgaXMgdHJhbnNsYXRlZCB0byAqKlN0YW4qKiAocHJvYmFiaWxpc3RpYyBwcm9ncmFtbWluZyBsYW5ndWFnZSksIGVzdGltYXRlZCB2aWEgKipNQ01DIHNhbXBsaW5nKiouCjo6OgoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQojIyMgS2V5IEFyZ3VtZW50cwoKYGBgcgpsaWJyYXJ5KGJsYXZhYW4pCgpteV9maXQgPC0gYnNlbShtb2RlbCwgZGF0YSwKICBzdGQubHYgID0gVFJVRS9GQUxTRSwgICMgc3RhbmRhcmRpemUgTFZzCiAgc3RkLm92ICA9IFRSVUUvRkFMU0UsICAjIHN0YW5kYXJkaXplIE9WcwogIGVzdGltYXRvciA9ICJCQVlFUyIgICAgIyBkZWZhdWx0IGZvciBic2VtCikKYGBgCgo6Ojogey5jYWxsb3V0LW5vdGV9ClRoZSBgYmxhdmFhbmAgcGFja2FnZSBleHRlbmRzIGBsYXZhYW5gIHdpdGggQmF5ZXNpYW4gZXN0aW1hdGlvbi4gU2FtZSBtb2RlbCBzeW50YXgsIGRpZmZlcmVudCBlc3RpbWF0aW9uIGVuZ2luZS4KOjo6Cjo6OgoKOjo6OgoKIyMgey5xdWVzdGlvbi1zbGlkZX0KCiMjIyBXaGF0IGFyZSB5b3VyIHF1ZXN0aW9ucyBzbyBmYXI/CgotLS0KCiMjIEV4ZXJjaXNlOiBCYXllc2lhbiBNb2RlbCBGaXR0aW5nIHsuZXhlcmNpc2Utc2xpZGUgLnNtYWxsZXJ9Cgo6Ojogey5jYWxsb3V0LWV4ZXJjaXNlfQoqKlRhc2s6KiogRml0IE1vZGVscyAxLS00IHZpYSBCYXllc2lhbiBlc3RpbWF0aW9uIHVzaW5nIGBibGF2YWFuYC4KOjo6CgpgYGByCmxpYnJhcnkoYmxhdmFhbikKCiMgZml0IFNFTSB3aXRoIEJheWVzaWFuIGVzdGltYXRpb24KbXlfZml0IDwtIGJzZW0obW9kZWwsIGRhdGEpCnN1bW1hcnkobXlfZml0KQpgYGAKCiMjIyBUcnkgdGhlIGZvbGxvd2luZzoKCi0gRml0ICoqZGlmZmVyZW50IG1vZGVscyoqIHRvIHRoZSBzYW1lIGRhdGEKLSBDaGVjayB0aGUgKipzdW1tYXJ5KiogLS0gd2hhdCBpcyBkaWZmZXJlbnQgZnJvbSBmcmVxdWVudGlzdCBlc3RpbWF0aW9uPwoKIyMgRXZhbHVhdGluZyBCYXllc2lhbiBTRU0gRml0OiBQb3N0ZXJpb3IgUHJlZGljdGl2ZSBDaGVjayB7LnNtYWxsZXJ9Cgo6Ojo6IHsuY29sdW1uc30KCjo6OiB7LmNvbHVtbiB3aWR0aD0iNTAlIn0KIyMjIFBvc3RlcmlvciBQcmVkaWN0aXZlIFAtVmFsdWUgKFBQcCkKCjEuIEdlbmVyYXRlIGRhdGEgZnJvbSBwb3N0ZXJpb3IgbW9kZWwgcGFyYW1ldGVycwoyLiBDb21wdXRlIG1vZGVsLWltcGxpZWQgbGlrZWxpaG9vZCByYXRpbyB0ZXN0cyAoJFx0ZXh0e0xSVH1fe1x0ZXh0e3Bvc3R9fSQpCjMuIENvbXBhcmUgdG8gb2JzZXJ2ZWQgTFJUICgkXHRleHR7TFJUfV97XHRleHR7b2JzfX0kKQoKOjo6IHsuZm9ybXVsYS1ib3h9ClBQcCA9IFByb3BvcnRpb24gd2hlcmUgJFx0ZXh0e0xSVH1fe1x0ZXh0e3Bvc3R9fSA+IFx0ZXh0e0xSVH1fe1x0ZXh0e29ic319JAo6OjoKOjo6Cgo6Ojogey5jb2x1bW4gd2lkdGg9IjUwJSJ9CiMjIyBJbnRlcnByZXRhdGlvbgoKfCBQUHAgVmFsdWUgfCBJbnRlcnByZXRhdGlvbiB8CnwtLS0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS18CnwgUFBwICRcYXBwcm94JCAuNTAgfCBQZXJmZWN0IGZpdCB8CnwgUFBwIDwgLjA1IHwgQmFkIGZpdCB8Cgo6Ojogey5jYWxsb3V0LW5vdGV9ClBQcCBpcyBhdXRvbWF0aWNhbGx5IHJlcG9ydGVkIGluIGBibGF2YWFuYCBvdXRwdXQuCjo6Ogo6OjoKCjo6OjoKCiMjIEJheWVzaWFuIE1vZGVsIEZpdCBJbmRpY2VzIHsuc21hbGxlcn0KCjo6Ojogey5jb2x1bW5zfQoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQojIyMgQmF5ZXNpYW4gUk1TRUEKCi0gU2FtZSBpbnRlcnByZXRhdGlvbiBhcyBmcmVxdWVudGlzdCBSTVNFQQoKfCBUaHJlc2hvbGQgfCBJbnRlcnByZXRhdGlvbiB8CnwtLS0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS18CnwgUk1TRUEgPCAuMDUgfCBHb29kIGZpdCB8CnwgUk1TRUEgPCAuMDggfCBBY2NlcHRhYmxlIGZpdCB8CgojIyMgQmF5ZXNpYW4gQ0ZJCgp8IFRocmVzaG9sZCB8IEludGVycHJldGF0aW9uIHwKfC0tLS0tLS0tLS0tfC0tLS0tLS0tLS0tLS0tLXwKfCBDRkkgPiAuOTUgfCBHb29kIGZpdCB8CnwgQ0ZJID4gLjkwIHwgQWNjZXB0YWJsZSBmaXQgfAoKOjo6IHsuY2FsbG91dC1pbXBvcnRhbnR9CioqUmVxdWlyZW1lbnQ6KiogWW91IG11c3Qgc3BlY2lmeSBhbmQgZXN0aW1hdGUgdGhlICoqbnVsbCBtb2RlbCB5b3Vyc2VsZioqIGZvciBCYXllc2lhbiBDRkkuCjo6Ogo6OjoKCjo6OiB7LmNvbHVtbiB3aWR0aD0iNTAlIn0KIyMjIGxhdmFhbiBJbXBsZW1lbnRhdGlvbgoKYGBgcgojIG51bGwgbW9kZWwKbnVsbF9tb2RlbCA8LSAnCiAgWDEgfn4gTkEqWDEKICBYMiB+fiBOQSpYMgogIFgzIH5+IE5BKlgzCiAgWDQgfn4gTkEqWDQKJwoKIyBmaXQgbW9kZWxzCm15X2ZpdCAgPC0gYnNlbShtb2RlbCwgZGF0YSkKbXlfZml0MCA8LSBic2VtKG51bGxfbW9kZWwsIGRhdGEpCgojIGNvbXB1dGUgQmF5ZXNpYW4gZml0IGluZGljZXMKYmF5ZXNfZml0SWR4IDwtIGJsYXZGaXRJbmRpY2VzKAogIG15X2ZpdCwKICBiYXNlbGluZS5tb2RlbCA9IG15X2ZpdDAKKQoKc3VtbWFyeShiYXllc19maXRJZHgsCiAgICAgICAgY2VudHJhbC50ZW5kZW5jeSA9ICJtZWFuIiwKICAgICAgICBocGQgPSBUUlVFLCBwcm9iID0gLjk1KQpgYGAKOjo6Cgo6Ojo6CgojIyBCYXllc2lhbiBNb2RlbCBDb21wYXJpc29uIHsuc21hbGxlcn0KCjo6Ojogey5jb2x1bW5zfQoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQojIyMgSW5mb3JtYXRpb24gQ3JpdGVyaWEKCnwgSW5kZXggfCBEZXNjcmlwdGlvbiB8CnwtLS0tLS0tfC0tLS0tLS0tLS0tLS18CnwgKipMT08qKiB8IExlYXZlLW9uZS1vdXQgY3Jvc3MgdmFsaWRhdGlvbiB8CnwgKipXQUlDKiogfCBXaWRlbHkgQXBwbGljYWJsZSBJbmZvcm1hdGlvbiBDcml0ZXJpb24gKEJheWVzaWFuIGdlbmVyYWxpemF0aW9uIG9mIEFJQykgfAoKKipNb2RlbCB3aXRoIHNtYWxsZXIgdmFsdWVzIHdpbnMuKiogRGlmZmVyZW5jZSBjYW4gYmUgbm9ybWFsaXplZCB3aXRoIFNFLgoKOjo6IHsuY2FsbG91dC1pbXBvcnRhbnR9CioqQ0ZJIC8gUk1TRUEqKiBhcmUgbm90IHdlbGwgc3VpdGVkIGZvciBtb2RlbCBjb21wYXJpc29uLgoKKipCYXllcyBGYWN0b3JzKiogYXJlIG5vdCByZWNvbW1lbmRlZCBmb3IgU0VNIG1vZGVsIGNvbXBhcmlzb25zLgo6OjoKOjo6Cgo6Ojogey5jb2x1bW4gd2lkdGg9IjUwJSJ9CiMjIyBsYXZhYW4gSW1wbGVtZW50YXRpb24KCmBgYHIKIyBmaXQgY29tcGV0aW5nIG1vZGVscwpteV9maXQxIDwtIGJzZW0obW9kZWwxLCBkYXRhKQpteV9maXQyIDwtIGJzZW0obW9kZWwyLCBkYXRhKQoKIyBjb21wYXJlIG1vZGVscwpibGF2Q29tcGFyZShteV9maXQxLCBteV9maXQyKQpgYGAKOjo6Cgo6Ojo6CgojIyB7LnF1ZXN0aW9uLXNsaWRlfQoKIyMjIFdoYXQgYXJlIHlvdXIgcXVlc3Rpb25zIHNvIGZhcj8KCi0tLQoKIyMgRXhlcmNpc2U6IEV2YWx1YXRlIEJheWVzaWFuIE1vZGVsIEZpdCB7LmV4ZXJjaXNlLXNsaWRlIC5zbWFsbGVyfQoKOjo6IHsuY2FsbG91dC1leGVyY2lzZX0KKipUYXNrOioqIENob29zZSBzaW11bGF0ZWQgZGF0YSBmcm9tIG9uZSBtb2RlbCwgZml0IGFsbCBmb3VyIG1vZGVscyB3aXRoIEJheWVzaWFuIGVzdGltYXRpb24sIGFuZCBldmFsdWF0ZS4KOjo6CgojIyMgU3RlcHMKCjEuIEZpdCBhbGwgZm91ciBtb2RlbHMgdXNpbmcgYGJzZW0oKWAKMi4gRXZhbHVhdGUgZml0IG9mIGV2ZXJ5IG1vZGVsIChQUHAsIFJNU0VBLCBDRkkpCjMuIENvbXBhcmUgbW9kZWxzIHVzaW5nIGBibGF2Q29tcGFyZSgpYAo0LiAqKkRvZXMgdGhlIGNvcnJlY3QgbW9kZWwgd2luPyoqCgojIyBJbXByb3BlciBTb2x1dGlvbnM6IEJheWVzaWFuIFBlcnNwZWN0aXZlIHsuc21hbGxlcn0KCjo6Ojogey5jb2x1bW5zfQoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQojIyMgV2UgaGF2ZSBhIHdlbGwtZml0dGluZyBtb2RlbCAtLSBub3cgd2hhdD8KCmBgYHIKc3VtbWFyeShteV9maXQsCiAgICAgICAgZml0Lm1lYXN1cmVzID0gVFJVRSwKICAgICAgICBzdGFuZGFyZGl6ZWQgPSBUUlVFKQpgYGAKCiMjIyBUZXN0IFBhcmFtZXRlciBDcmVkaWJpbGl0eQoKRXZhbHVhdGUgdGhlICoqOTUlIEhpZ2hlc3QgUG9zdGVyaW9yIERlbnNpdHkgSW50ZXJ2YWwgKEhESSkqKjoKCnwgUmVzdWx0IHwgSW50ZXJwcmV0YXRpb24gfAp8LS0tLS0tLS18LS0tLS0tLS0tLS0tLS0tfAp8IDk1JSBIREkgZXhjbHVkZXMgMCB8IFBhcmFtZXRlciBpcyBjcmVkaWJseSBkaWZmZXJlbnQgZnJvbSB6ZXJvIHwKfCA5NSUgSERJIGluY2x1ZGVzIDAgfCBSZS1lc3RpbWF0ZSB3aXRoIHBhcmFtZXRlciA9IDAgfAo6OjoKCjo6OiB7LmNvbHVtbiB3aWR0aD0iNTAlIn0KIyMjIEFkdmFudGFnZSBvZiBCYXllc2lhbiBFc3RpbWF0aW9uCgo6Ojogey5jYWxsb3V0LW5vdGV9CkltcHJvcGVyIHNvbHV0aW9ucyAobmVnYXRpdmUgdmFyaWFuY2VzLCBjb3JyZWxhdGlvbnMgPiAxKSBjYW4gb2Z0ZW4gYmUgKiphdm9pZGVkIHZpYSBpbmZvcm1hdGl2ZSBwcmlvcnMqKi4KClRoaXMgaXMgYSBrZXkgYWR2YW50YWdlIG92ZXIgZnJlcXVlbnRpc3QgZXN0aW1hdGlvbiEKOjo6Cjo6OgoKOjo6OgoKIyMgRXhlcmNpc2U6IFBhcmFtZXRlciBDcmVkaWJpbGl0eSB7LmV4ZXJjaXNlLXNsaWRlIC5zbWFsbGVyfQoKOjo6IHsuY2FsbG91dC1leGVyY2lzZX0KKipUYXNrOioqIEZvciB5b3VyIHdpbm5pbmcgbW9kZWwsIGNoZWNrIGlmIGFsbCBwYXJhbWV0ZXJzIGFyZSBjcmVkaWJsZS4KOjo6CgpSZXBlYXQgdGhlIHByZXZpb3VzIGV4ZXJjaXNlLCBidXQgbm93OgoKMS4gQ2hvb3NlIHNpbXVsYXRlZCBkYXRhIGZyb20gb25lIG1vZGVsCjIuIEZpdCBhbGwgZm91ciBtb2RlbHMgd2l0aCBCYXllc2lhbiBlc3RpbWF0aW9uCjMuIEV2YWx1YXRlIGZpdCBhbmQgY29tcGFyZQo0LiAqKkZvciB0aGUgd2lubmluZyBtb2RlbDoqKiBDaGVjayBpZiBwYXJhbWV0ZXJzIGFyZSBjcmVkaWJsZSAoOTUlIEhESSkKCiMjIHsucXVlc3Rpb24tc2xpZGV9CgojIyMgV2hhdCBhcmUgeW91ciBxdWVzdGlvbnMgc28gZmFyPwo='), function(c) { return c.charCodeAt(0); })
+  );
+  window._input_filename = '/Users/gidonfrischkorn/Documents/GitHub/Workshop_SEM/slides_quarto/03_ModelFitting_Bayesian.qmd';
+  window._quarto_arrow_extension = true;
+  </script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Introduction to Structural Equation Modeling in R</h1>
+  <p class="subtitle">Part 3: Model Fitting &amp; Evaluation (Bayesian)</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Gidon Frischkorn 
+</div>
+        <p class="quarto-title-affiliation">
+            Psychologisches Institut, Universität Zürich
+          </p>
+    </div>
+</div>
+
+  <p class="date">2026-09-01</p>
+</section>
+<section id="sem-workshop-overview" class="slide level2">
+<h2>SEM Workshop: Overview</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Morning</th>
+<th>Afternoon</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Monday</strong></td>
+<td>Why SEM?</td>
+<td>SEM in Practice: CFA</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Specifying SEM</td>
+<td>SEM in Practice: Hierarchical vs.&nbsp;Bi-Factor</td>
+</tr>
+<tr class="odd">
+<td><strong>Tuesday</strong></td>
+<td>Fitting SEM: Frequentist</td>
+<td>SEM in Practice: Mediation</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Evaluating SEM Fit</td>
+<td>SEM in Practice: Trouble-shooting</td>
+</tr>
+<tr class="odd">
+<td><strong>Wednesday</strong></td>
+<td><strong>Fitting SEM: Bayesian</strong></td>
+<td>Practical Exercises</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><strong>Evaluating SEM Fit</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-to-fit-sem-bayesian-approach" class="slide level2 smaller">
+<h2>How to Fit SEM: Bayesian Approach</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="bayesian-model-fitting">Bayesian Model Fitting</h3>
+<p>Given a specified SEM and empirical data, find the <strong>most probable parameter set</strong> given the data:</p>
+<div class="formula-box">
+<p><span class="math display">\[P(\theta | D) \propto P(D | \theta) \cdot P(\theta)\]</span></p>
+<p>Posterior <span class="math inline">\(\propto\)</span> Likelihood <span class="math inline">\(\times\)</span> Prior</p>
+</div>
+<h3 id="key-components">Key Components</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Likelihood</strong></td>
+<td>How probable is the data given parameters?</td>
+</tr>
+<tr class="even">
+<td><strong>Prior</strong></td>
+<td>What do we know before seeing data?</td>
+</tr>
+<tr class="odd">
+<td><strong>Posterior</strong></td>
+<td>Updated belief after seeing data</td>
+</tr>
+<tr class="even">
+<td><strong>Marginal Likelihood</strong></td>
+<td>Overall model probability</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<h3 id="benefits-of-bayesian-estimation">Benefits of Bayesian Estimation</h3>
+<ul>
+<li class="fragment"><strong>Priors</strong> can restrict parameters to proper ranges</li>
+<li class="fragment"><strong>Avoid</strong> negative variances &amp; correlations &gt; 1</li>
+<li class="fragment"><strong>Posterior</strong> quantifies uncertainty of model fit and parameters</li>
+<li class="fragment">Direct probability statements about parameters</li>
+</ul>
+</div></div>
+</section>
+<section id="how-to-fit-bayesian-sem-in-lavaan" class="slide level2 smaller">
+<h2>How to Fit Bayesian SEM in lavaan</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="functions">Functions</h3>
+<ul>
+<li><code>bcfa()</code> – Bayesian CFA</li>
+<li><code>bsem()</code> – Bayesian SEM</li>
+</ul>
+<h3 id="data-input">Data Input</h3>
+<ul>
+<li><strong>Raw data</strong> – covariance structure calculated internally</li>
+<li><strong>Covariance matrix</strong> + sample size</li>
+</ul>
+<h3 id="under-the-hood">Under the Hood</h3>
+<p>Model is translated to <strong>Stan</strong> (probabilistic programming language), estimated via <strong>MCMC sampling</strong>.</p>
+</div><div class="column" style="width:50%;">
+<h3 id="key-arguments">Key Arguments</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a><span class="fu">library</span>(blavaan)</span>
+<span id="cb1-2"><a href=""></a></span>
+<span id="cb1-3"><a href=""></a>my_fit <span class="ot">&lt;-</span> <span class="fu">bsem</span>(model, data,</span>
+<span id="cb1-4"><a href=""></a>  <span class="at">std.lv  =</span> <span class="cn">TRUE</span><span class="sc">/</span><span class="cn">FALSE</span>,  <span class="co"># standardize LVs</span></span>
+<span id="cb1-5"><a href=""></a>  <span class="at">std.ov  =</span> <span class="cn">TRUE</span><span class="sc">/</span><span class="cn">FALSE</span>,  <span class="co"># standardize OVs</span></span>
+<span id="cb1-6"><a href=""></a>  <span class="at">estimator =</span> <span class="st">"BAYES"</span>    <span class="co"># default for bsem</span></span>
+<span id="cb1-7"><a href=""></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>The <code>blavaan</code> package extends <code>lavaan</code> with Bayesian estimation. Same model syntax, different estimation engine.</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="section" class="slide level2 question-slide">
+<h2></h2>
+<h3 id="what-are-your-questions-so-far">What are your questions so far?</h3>
+</section>
+<section id="exercise-bayesian-model-fitting" class="slide level2 exercise-slide smaller">
+<h2>Exercise: Bayesian Model Fitting</h2>
+<div class="callout-exercise">
+<p><strong>Task:</strong> Fit Models 1–4 via Bayesian estimation using <code>blavaan</code>.</p>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a><span class="fu">library</span>(blavaan)</span>
+<span id="cb2-2"><a href=""></a></span>
+<span id="cb2-3"><a href=""></a><span class="co"># fit SEM with Bayesian estimation</span></span>
+<span id="cb2-4"><a href=""></a>my_fit <span class="ot">&lt;-</span> <span class="fu">bsem</span>(model, data)</span>
+<span id="cb2-5"><a href=""></a><span class="fu">summary</span>(my_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h3 id="try-the-following">Try the following:</h3>
+<ul>
+<li>Fit <strong>different models</strong> to the same data</li>
+<li>Check the <strong>summary</strong> – what is different from frequentist estimation?</li>
+</ul>
+</section>
+<section id="evaluating-bayesian-sem-fit-posterior-predictive-check" class="slide level2 smaller">
+<h2>Evaluating Bayesian SEM Fit: Posterior Predictive Check</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="posterior-predictive-p-value-ppp">Posterior Predictive P-Value (PPp)</h3>
+<ol type="1">
+<li>Generate data from posterior model parameters</li>
+<li>Compute model-implied likelihood ratio tests (<span class="math inline">\(\text{LRT}_{\text{post}}\)</span>)</li>
+<li>Compare to observed LRT (<span class="math inline">\(\text{LRT}_{\text{obs}}\)</span>)</li>
+</ol>
+<div class="formula-box">
+<p>PPp = Proportion where <span class="math inline">\(\text{LRT}_{\text{post}} &gt; \text{LRT}_{\text{obs}}\)</span></p>
+</div>
+</div><div class="column" style="width:50%;">
+<h3 id="interpretation">Interpretation</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>PPp Value</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PPp <span class="math inline">\(\approx\)</span> .50</td>
+<td>Perfect fit</td>
+</tr>
+<tr class="even">
+<td>PPp &lt; .05</td>
+<td>Bad fit</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>PPp is automatically reported in <code>blavaan</code> output.</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="bayesian-model-fit-indices" class="slide level2 smaller">
+<h2>Bayesian Model Fit Indices</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="bayesian-rmsea">Bayesian RMSEA</h3>
+<ul>
+<li>Same interpretation as frequentist RMSEA</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Threshold</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RMSEA &lt; .05</td>
+<td>Good fit</td>
+</tr>
+<tr class="even">
+<td>RMSEA &lt; .08</td>
+<td>Acceptable fit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bayesian-cfi">Bayesian CFI</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Threshold</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CFI &gt; .95</td>
+<td>Good fit</td>
+</tr>
+<tr class="even">
+<td>CFI &gt; .90</td>
+<td>Acceptable fit</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Important</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Requirement:</strong> You must specify and estimate the <strong>null model yourself</strong> for Bayesian CFI.</p>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<h3 id="lavaan-implementation">lavaan Implementation</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a><span class="co"># null model</span></span>
+<span id="cb3-2"><a href=""></a>null_model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb3-3"><a href=""></a><span class="st">  X1 ~~ NA*X1</span></span>
+<span id="cb3-4"><a href=""></a><span class="st">  X2 ~~ NA*X2</span></span>
+<span id="cb3-5"><a href=""></a><span class="st">  X3 ~~ NA*X3</span></span>
+<span id="cb3-6"><a href=""></a><span class="st">  X4 ~~ NA*X4</span></span>
+<span id="cb3-7"><a href=""></a><span class="st">'</span></span>
+<span id="cb3-8"><a href=""></a></span>
+<span id="cb3-9"><a href=""></a><span class="co"># fit models</span></span>
+<span id="cb3-10"><a href=""></a>my_fit  <span class="ot">&lt;-</span> <span class="fu">bsem</span>(model, data)</span>
+<span id="cb3-11"><a href=""></a>my_fit0 <span class="ot">&lt;-</span> <span class="fu">bsem</span>(null_model, data)</span>
+<span id="cb3-12"><a href=""></a></span>
+<span id="cb3-13"><a href=""></a><span class="co"># compute Bayesian fit indices</span></span>
+<span id="cb3-14"><a href=""></a>bayes_fitIdx <span class="ot">&lt;-</span> <span class="fu">blavFitIndices</span>(</span>
+<span id="cb3-15"><a href=""></a>  my_fit,</span>
+<span id="cb3-16"><a href=""></a>  <span class="at">baseline.model =</span> my_fit0</span>
+<span id="cb3-17"><a href=""></a>)</span>
+<span id="cb3-18"><a href=""></a></span>
+<span id="cb3-19"><a href=""></a><span class="fu">summary</span>(bayes_fitIdx,</span>
+<span id="cb3-20"><a href=""></a>        <span class="at">central.tendency =</span> <span class="st">"mean"</span>,</span>
+<span id="cb3-21"><a href=""></a>        <span class="at">hpd =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> .<span class="dv">95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section id="bayesian-model-comparison" class="slide level2 smaller">
+<h2>Bayesian Model Comparison</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="information-criteria">Information Criteria</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 65%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Index</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>LOO</strong></td>
+<td>Leave-one-out cross validation</td>
+</tr>
+<tr class="even">
+<td><strong>WAIC</strong></td>
+<td>Widely Applicable Information Criterion (Bayesian generalization of AIC)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model with smaller values wins.</strong> Difference can be normalized with SE.</p>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Important</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>CFI / RMSEA</strong> are not well suited for model comparison.</p>
+<p><strong>Bayes Factors</strong> are not recommended for SEM model comparisons.</p>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<h3 id="lavaan-implementation-1">lavaan Implementation</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a><span class="co"># fit competing models</span></span>
+<span id="cb4-2"><a href=""></a>my_fit1 <span class="ot">&lt;-</span> <span class="fu">bsem</span>(model1, data)</span>
+<span id="cb4-3"><a href=""></a>my_fit2 <span class="ot">&lt;-</span> <span class="fu">bsem</span>(model2, data)</span>
+<span id="cb4-4"><a href=""></a></span>
+<span id="cb4-5"><a href=""></a><span class="co"># compare models</span></span>
+<span id="cb4-6"><a href=""></a><span class="fu">blavCompare</span>(my_fit1, my_fit2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section id="section-1" class="slide level2 question-slide">
+<h2></h2>
+<h3 id="what-are-your-questions-so-far-1">What are your questions so far?</h3>
+</section>
+<section id="exercise-evaluate-bayesian-model-fit" class="slide level2 exercise-slide smaller">
+<h2>Exercise: Evaluate Bayesian Model Fit</h2>
+<div class="callout-exercise">
+<p><strong>Task:</strong> Choose simulated data from one model, fit all four models with Bayesian estimation, and evaluate.</p>
+</div>
+<h3 id="steps">Steps</h3>
+<ol type="1">
+<li>Fit all four models using <code>bsem()</code></li>
+<li>Evaluate fit of every model (PPp, RMSEA, CFI)</li>
+<li>Compare models using <code>blavCompare()</code></li>
+<li><strong>Does the correct model win?</strong></li>
+</ol>
+</section>
+<section id="improper-solutions-bayesian-perspective" class="slide level2 smaller">
+<h2>Improper Solutions: Bayesian Perspective</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="we-have-a-well-fitting-model-now-what">We have a well-fitting model – now what?</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="fu">summary</span>(my_fit,</span>
+<span id="cb5-2"><a href=""></a>        <span class="at">fit.measures =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-3"><a href=""></a>        <span class="at">standardized =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h3 id="test-parameter-credibility">Test Parameter Credibility</h3>
+<p>Evaluate the <strong>95% Highest Posterior Density Interval (HDI)</strong>:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>95% HDI excludes 0</td>
+<td>Parameter is credibly different from zero</td>
+</tr>
+<tr class="even">
+<td>95% HDI includes 0</td>
+<td>Re-estimate with parameter = 0</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<h3 id="advantage-of-bayesian-estimation">Advantage of Bayesian Estimation</h3>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Improper solutions (negative variances, correlations &gt; 1) can often be <strong>avoided via informative priors</strong>.</p>
+<p>This is a key advantage over frequentist estimation!</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="exercise-parameter-credibility" class="slide level2 exercise-slide smaller">
+<h2>Exercise: Parameter Credibility</h2>
+<div class="callout-exercise">
+<p><strong>Task:</strong> For your winning model, check if all parameters are credible.</p>
+</div>
+<p>Repeat the previous exercise, but now:</p>
+<ol type="1">
+<li>Choose simulated data from one model</li>
+<li>Fit all four models with Bayesian estimation</li>
+<li>Evaluate fit and compare</li>
+<li><strong>For the winning model:</strong> Check if parameters are credible (95% HDI)</li>
+</ol>
+</section>
+<section id="section-2" class="slide level2 question-slide">
+<h2></h2>
+<h3 id="what-are-your-questions-so-far-2">What are your questions so far?</h3>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/revealeditable/editable.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="03_ModelFitting_Bayesian_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, Revealeditable, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

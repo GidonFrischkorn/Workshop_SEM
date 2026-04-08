@@ -1,0 +1,322 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Part 6: Assignment Work"
+author: "Gidon Frischkorn"
+institute: "Psychologisches Institut, Universität Zürich"
+date: "September 2026"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    transition: fade
+    code-fold: false
+    highlight-style: github
+    fig-align: center
+    width: 1280
+    height: 720
+    logo: images/uzh_logo.png
+    chalkboard: false
+    navigation-mode: linear
+    controls: true
+    progress: true
+revealjs-plugins:
+  - editable
+filters:
+  - editable
+execute:
+  echo: true
+  eval: false
+---
+
+## Afternoon Overview {.smaller}
+
+| Time | Activity |
+|------|----------|
+| 13:00 -- 13:30 | Assignment briefing |
+| 13:30 -- 14:30 | Exercise 9: Kickstart (scaffolded) |
+| 14:30 -- 14:45 | Break |
+| 14:45 -- 16:15 | Exercise 10: Independent work |
+| 16:15 -- 16:45 | Student presentations |
+| 16:45 -- 17:00 | Wrap-up & Q&A |
+
+::: {.notes}
+The whole afternoon is dedicated to the assignment. Briefing first, then guided walk-through, then independent work with instructor support. The goal is that you leave today with a solid start on your assignment.
+:::
+
+---
+
+## What elements do you notice? {.smaller}
+
+> The three-factor CFA was estimated using the `lavaan` package (v0.6-19; Rosseel, 2012) with [maximum likelihood estimation and full-information maximum likelihood for missing data]{style="background-color: #d4edda;"} (`missing = 'fiml'`). The model showed [acceptable fit]{style="background-color: #cce5ff;"}: $\chi^2$(24) = 85.31, *p* < .001, [CFI = .931, TLI = .896, RMSEA = .092, 90% CI [.071, .114], SRMR = .065]{style="background-color: #cce5ff;"}. [Standardized factor loadings ranged from .42 to .85]{style="background-color: #fff3cd;"}, with all loadings significant at *p* < .001. [The latent correlation between Visual and Textual was *r* = .41]{style="background-color: #e8daef;"}, while Speed showed weaker associations with both Visual (*r* = .26) and Textual (*r* = .17).
+
+::: {.notes}
+Callback to the morning's reporting section. Show the paragraph first without highlights, then ask students to identify the key elements. Then reveal the color coding: green = estimator and missing data handling, blue = fit indices with CIs, yellow = loading range, purple = factor correlations. Transition: "Your assignment should contain all these elements. Let's look at what you need to do."
+:::
+
+---
+
+## Research Questions
+
+::: {.incremental}
+
+1. Do complex span and updating tasks measure **different constructs**?
+
+2. How are WMC and updating **related to reasoning**?
+
+3. *(Optional)* Is measurement **invariant across universities**?
+
+:::
+
+::: {.notes}
+Walk through each question. Question 1 is about measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC+UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. Question 2 is about structural relationships: add regression paths from WMC and UPD to REA. Question 3 is optional: use the uni grouping variable to test measurement invariance.
+:::
+
+---
+
+## Assignment Data Structure {.editable}
+
+```{dot}
+//| fig-width: 11
+//| fig-height: 6
+digraph assignment_model {
+  rankdir=TB;
+  bgcolor="transparent";
+  node [fontname="Source Sans Pro", fontsize=14];
+  edge [fontname="Source Sans Pro", fontsize=11];
+
+  // Latent variables
+  WMC [shape=ellipse, style=filled, fillcolor="#e8ecf5", color="#0028a5",
+       label="WMC", fontcolor="#0028a5", penwidth=2];
+  UPD [shape=ellipse, style=filled, fillcolor="#e8ecf5", color="#0028a5",
+       label="UPD", fontcolor="#0028a5", penwidth=2];
+  REA [shape=ellipse, style=filled, fillcolor="#e8ecf5", color="#0028a5",
+       label="REA", fontcolor="#0028a5", penwidth=2];
+
+  // WMC indicators
+  ss [shape=box, label="SymSpan_Z", style=filled, fillcolor="white"];
+  rs [shape=box, label="RotSpan_Z", style=filled, fillcolor="white"];
+  rds [shape=box, label="ReadSpan_Z", style=filled, fillcolor="white"];
+  lns [shape=box, label="LNS_Z", style=filled, fillcolor="white"];
+
+  // UPD indicators
+  snb [shape=box, label="SpatNback_Z", style=filled, fillcolor="white"];
+  lnb [shape=box, label="LetNback_Z", style=filled, fillcolor="white"];
+  kt [shape=box, label="KeepTrack_Z", style=filled, fillcolor="white"];
+  tm [shape=box, label="ToneMon_Z", style=filled, fillcolor="white"];
+
+  // REA indicators
+  rav [shape=box, label="Ravens_Z", style=filled, fillcolor="white"];
+  cat [shape=box, label="Cattels_Z", style=filled, fillcolor="white"];
+  ls [shape=box, label="LetterSets_Z", style=filled, fillcolor="white"];
+  ns [shape=box, label="NumSeries_Z", style=filled, fillcolor="white"];
+
+  // Measurement model
+  WMC -> {ss rs rds lns} [color="#0028a5"];
+  UPD -> {snb lnb kt tm} [color="#0028a5"];
+  REA -> {rav cat ls ns} [color="#0028a5"];
+
+  // Structural paths
+  WMC -> REA [color="#c53030", penwidth=2.5, label="  "];
+  UPD -> REA [color="#c53030", penwidth=2.5, label="  "];
+
+  // Latent covariance
+  WMC -> UPD [dir=both, style=dashed, color="#0028a5",
+              constraint=false, penwidth=1.5];
+
+  // Layout helpers
+  {rank=same; WMC; UPD}
+  {rank=same; ss; rs; rds; lns; snb; lnb; kt; tm}
+  {rank=same; rav; cat; ls; ns}
+}
+```
+
+::: {.notes}
+This is the full hypothesized model. WMC has four complex span indicators, UPD has four updating indicators, and REA has four reasoning indicators. The red arrows are the structural paths from WMC and UPD to REA -- these answer Research Question 2. The dashed line between WMC and UPD is their covariance. Ask students: which relationships do you expect to be strongest?
+:::
+
+---
+
+## What to Submit -- Deliverables
+
+1. PDF report (max 10 pages)
+2. R script (reproduces all analyses)
+3. Data file (or link)
+4. One zip archive
+
+Deadline: **TBD**
+
+::: {.notes}
+Be explicit about deliverables. The R script is as important as the report -- it should be clean, commented, and reproducible. Recommend they organize their script following the step-by-step approach from the troubleshooting session.
+:::
+
+---
+
+## What to Submit -- Reproducibility
+
+::: {.callout-important}
+**Your R script must be fully reproducible.** Someone should be able to run it and get the same results.
+:::
+
+- Use `here()` for file paths
+- Set seed for simulations
+- Comment each analysis step
+
+::: {.notes}
+Reproducibility is a core requirement. The script should be clean enough that another student could run it and understand what is happening. Recommend organizing the script following the step-by-step approach from the troubleshooting session. Use here() for file paths so the script works on any machine.
+:::
+
+---
+
+## Grading Criteria {.smaller}
+
+| Criterion | Expectation |
+|-----------|------------|
+| Model specification | Described and justified clearly |
+| Model evaluation | Fit indices properly reported |
+| Model comparison | At least two models compared |
+| Interpretation | Substantive parameter interpretation given |
+| Reporting quality | APA-style, clear tables/figures |
+| R script | Reproducible, organized, commented code |
+
+::: {.notes}
+Walk through each criterion. Emphasize: it is not just about getting a model to converge. They need to justify their choices, report properly, and interpret substantively. A well-reported negative result (model does not fit) is better than a poorly reported positive one. The R script should be clean enough that another student could run it and understand what is happening.
+:::
+
+---
+
+## Exercise 9: Assignment Kickstart {.exercise-slide}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_09_AssignmentKickstart.R`
+
+**Time:** 60 minutes
+:::
+
+```{dot}
+//| fig-width: 11
+//| fig-height: 4.5
+digraph pipeline {
+  rankdir=LR;
+  bgcolor="transparent";
+  node [fontname="Source Sans Pro", fontsize=13, shape=box,
+        style="filled,rounded", fillcolor="#e8ecf5", color="#0028a5",
+        fontcolor="#0028a5", penwidth=1.5];
+  edge [color="#0028a5", penwidth=1.5];
+
+  load [label="1. Load data\nDescriptives"];
+  sep  [label="2. Separate\nCFAs"];
+  comb [label="3. Combined\n3-factor CFA"];
+  comp [label="4. Compare\n2- vs. 3-factor"];
+  stru [label="5. Structural\nREA ~ WMC + UPD"];
+  inv  [label="6. (Optional)\nInvariance", style="filled,rounded,dashed"];
+  rep  [label="7. Report"];
+
+  load -> sep -> comb -> comp -> stru -> inv -> rep;
+
+  // Label the RQ connections
+  comp -> rq1 [style=invis];
+  stru -> rq2 [style=invis];
+
+  rq1 [label="Answers RQ1", shape=plaintext, fillcolor="transparent",
+       fontcolor="#c53030", fontsize=12, color="transparent"];
+  rq2 [label="Answers RQ2", shape=plaintext, fillcolor="transparent",
+       fontcolor="#c53030", fontsize=12, color="transparent"];
+
+  {rank=same; comp; rq1}
+  {rank=same; stru; rq2}
+}
+```
+
+::: {.notes}
+Students follow the scaffolded exercise. Walk around and help. Common issues: missing data (use missing='fiml'), low loadings, fit problems. After 50 minutes, discuss preliminary findings together. The pipeline shows the seven steps: load data, fit separate CFAs, combined CFA, model comparison (RQ1), structural model (RQ2), optional invariance (RQ3), and reporting.
+:::
+
+---
+
+## Break {.section-divider}
+
+15 minutes
+
+::: {.notes}
+15-minute break. Use this time to check in with students who seemed stuck and prepare for the independent work session.
+:::
+
+---
+
+## Exercise 10: Independent Work {.exercise-slide}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_10_IndependentWork.R` and continue your analysis independently.
+
+**Time:** 90 minutes
+:::
+
+**Optional extensions:**
+
+- Measurement invariance across universities
+- Alternative structures (bifactor, hierarchical)
+- Bayesian estimation of preferred model
+- Using your own dataset
+
+::: {.notes}
+Independent work time. Circulate and help with individual problems. Some students may work ahead; others may need help with basics. Encourage them to try at least one extension beyond the core analysis. Students who finish early can try the bonus extensions or start drafting their report.
+:::
+
+---
+
+## Student Presentations {.question-slide}
+
+**Share your preliminary findings**
+
+::: {.incremental}
+- 3--5 minutes per student
+- What model did you test?
+- What challenges arose?
+- What results are you getting?
+:::
+
+::: {.notes}
+Have 3-5 students present briefly. Focus on: what model did you specify, did it converge, what fit did you get, any surprises? This is not graded -- it is a chance to learn from each other and get feedback. Encourage questions from the group after each presentation.
+:::
+
+---
+
+## Wrap-Up & Resources
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**Key Takeaways**
+
+1. SEM models covariance structures
+2. Always compare competing models
+3. Measurement first, then structure
+4. Report transparently and reproducibly
+:::
+
+::: {.column width="50%"}
+**Further Resources**
+
+- lavaan tutorial (in `background_literature/`)
+- semPower2 for power analysis
+- Background papers in repository
+- Email me with questions
+:::
+
+::::
+
+::: {.notes}
+Final content slide. Remind students of the submission deadline. Summarize the four key takeaways. Point them to the resources for after the workshop.
+:::
+
+---
+
+## Thank You! {.section-divider}
+
+Thank you for participating!
+
+Questions? Email me anytime.
+
+::: {.notes}
+Close the workshop. Thank students for their engagement and wish them well with their assignments.
+:::

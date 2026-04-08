@@ -17,3 +17,7 @@ inst/doc
 /tests/internal/cmdstanr_output/
 /tests/internal/*cache*
 .Rproj.user
+
+/.quarto/
+**/*.quarto_ipynb
+.positai

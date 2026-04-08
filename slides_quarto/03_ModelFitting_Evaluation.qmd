@@ -1,0 +1,699 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Part 3: Model Fitting & Evaluation"
+author: "Gidon Frischkorn"
+institute: "Psychologisches Institut, Universität Zürich"
+date: "September 2026"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    transition: fade
+    code-fold: false
+    highlight-style: github
+    fig-align: center
+    width: 1280
+    height: 720
+    logo: images/uzh_logo.png
+    chalkboard: false
+    navigation-mode: linear
+    controls: true
+    progress: true
+revealjs-plugins:
+  - editable
+filters:
+  - editable
+execute:
+  echo: true
+  eval: false
+---
+
+## Good model? {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+<div style="background: #1a1a2e; color: #e0e0e0; padding: 1em 1.2em; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.7em; line-height: 1.6;">
+<span style="color: #888;">lavaan 0.6-19 ended normally after 34 iterations</span><br><br>
+<span style="color: #aaa;">Model Test User Model:</span><br>
+&nbsp;&nbsp;Test statistic&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;12.340<br>
+&nbsp;&nbsp;Degrees of freedom&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;24<br>
+&nbsp;&nbsp;P-value (Chi-square)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.412<br><br>
+<span style="color: #aaa;">RMSEA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.020</span><br>
+<span style="color: #aaa;">CFI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #28a745; font-weight: bold;">0.999</span></span>
+</div>
+
+:::
+
+::: {.column width="50%"}
+
+::: {.fragment}
+<div style="background: #fff0f0; border: 2px solid #c53030; padding: 1em 1.2em; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.7em; line-height: 1.6;">
+<span style="color: #c53030; font-weight: bold;">Variances:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Estimate&nbsp;&nbsp;Std.Err&nbsp;&nbsp;z-value<br>
+&nbsp;&nbsp;.item_3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c53030; font-weight: bold;">-0.340</span>&nbsp;&nbsp;&nbsp;0.128&nbsp;&nbsp;&nbsp;-2.656<br>
+<br>
+<span style="color: #c53030; font-weight: bold;">WARNING: negative variance estimate!</span>
+</div>
+:::
+
+:::
+
+::::
+
+::: {.notes}
+Show the fit indices first and ask: "Good model?" Let students say "great fit!" Then click to reveal the Heywood case --- a negative variance. Lesson: fit indices alone are not enough. We return to this example at the end of the lecture (slide 21).
+:::
+
+## Day 2 Morning: Overview {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Yesterday we learned:
+
+<div style="opacity: 0.5;">
+
+- Path diagrams & equations
+- CFA tests factor structures
+- Assignment: 3 constructs, 4 each
+
+</div>
+:::
+
+::: {.column width="50%"}
+### Today:
+
+| Time | Topic |
+|------|-------|
+| 9:15--10:00 | How models are fitted (ML estimation) |
+| 10:15--11:00 | How to evaluate fit ($\chi^2$, RMSEA, CFI) |
+| 11:00--11:45 | Exercise 5: Fit, Evaluate, Compare |
+:::
+
+::::
+
+::: {.notes}
+Quick recap of Day 1 (grayed out). Then orient to today's content. The morning covers fitting mechanics, evaluation, and an exercise bringing it all together.
+:::
+
+## The Fitting Problem {.smaller}
+
+::: {.fragment fragment-index=1}
+::: {.formula-box}
+Find parameters $\theta$ such that: $\Sigma(\theta) \approx S$
+:::
+:::
+
+```{dot}
+//| eval: true
+//| echo: false
+//| fig-width: 10
+//| fig-height: 3
+digraph fitting {
+  rankdir=LR;
+  node [fontname="Source Sans Pro", fontsize=14];
+  edge [fontname="Source Sans Pro", fontsize=11];
+
+  implied [label="Σ(θ)\nModel-Implied\nCovariance Matrix\n\n  ?   ?   ?  \n  ?   ?   ?  \n  ?   ?   ?  ",
+           shape=box, style=filled, fillcolor="#e8ecf5", color="#0028a5",
+           fontsize=12, width=2.2, height=1.6];
+
+  minimize [label="Minimize\nDiscrepancy",
+            shape=diamond, style=filled, fillcolor="#fff8f0", color="#dc6800",
+            fontsize=11, width=1.5, height=1.0];
+
+  observed [label="S\nObserved\nCovariance Matrix\n\n .82  .45  .31\n .45  .71  .28\n .31  .28  .65",
+            shape=box, style=filled, fillcolor="#f0fff4", color="#28a745",
+            fontsize=12, width=2.2, height=1.6];
+
+  implied -> minimize [label="depends on θ"];
+  minimize -> observed [label="compare to data"];
+}
+```
+
+::: {.fragment fragment-index=2}
+**The optimization problem:** Find loadings, variances, and covariances ($\theta$) that make the implied matrix as close as possible to the observed matrix.
+:::
+
+::: {.notes}
+The core idea of model fitting: we have an observed covariance matrix from the data and a model that predicts what that matrix should look like. The parameters theta (loadings, variances, covariances) are chosen to minimize the discrepancy between implied and observed. This is an optimization problem.
+:::
+
+## Discrepancy Functions --- Overview {.smaller}
+
+<div style="font-size: 0.9em; margin-top: 1em;">
+
+| Method | Abbreviation | Description |
+|--------|:------------:|-------------|
+| Unweighted Least Squares | ULS | Simplest approach |
+| Generalized Least Squares | GLS | Scale independent |
+| **Maximum Likelihood** | **ML** | **lavaan default** |
+
+</div>
+
+::: {.fragment}
+::: {.callout-note}
+**ML** is the standard in SEM. For non-normal data: **MLR**. For categorical data: **WLSMV**.
+:::
+:::
+
+::: {.notes}
+Present the three methods briefly. Emphasize ML as the default. ULS is simplest but cannot produce a chi-square test and is not scale-independent. GLS and ML are both scale-independent and testable. For non-normal data, use MLR (robust ML with scaled chi-square). For categorical data with few levels, use WLSMV.
+:::
+
+## ML Discrepancy Function {.smaller}
+
+::: {.formula-box}
+$$F_{ML} = \log|\Sigma(\theta)| + \text{tr}(S \cdot \Sigma(\theta)^{-1}) - \log|S| - p$$
+:::
+
+::: {.fragment}
+- Software handles the math
+- Finds most likely parameters
+:::
+
+::: {.fragment}
+::: {.callout-important}
+You don't need to memorize this! The key idea: **ML finds the parameters that make the observed data most likely under the model.**
+:::
+:::
+
+::: {.notes}
+Show the formula but immediately reassure: you don't need to memorize this. The key idea is that ML finds the parameter values that maximize the likelihood of observing the data given the model. The software handles the optimization --- we just need to understand what it's doing conceptually.
+:::
+
+## Prerequisites for ML Estimation {.smaller}
+
+::: {.incremental}
+1. **Multivariate normality** assumed
+2. **Interval / ratio scale** required
+3. Violated? Use **MLR**
+:::
+
+::: {.fragment}
+::: {.callout-important}
+**If normality is violated:**
+
+- Use `estimator = "MLR"` (robust ML with scaled $\chi^2$ and robust SEs)
+- Or use **bootstrapping** (no distributional assumptions for SEs)
+- Ordinal data with $\geq$ 5 levels $\approx$ ok for ML
+:::
+:::
+
+::: {.notes}
+ML assumes multivariate normality. In practice, psychological data is often somewhat non-normal. With 5+ point Likert scales, ML works reasonably well. For severely non-normal data, use MLR which provides robust standard errors and a scaled chi-square test. For categorical data (binary or ordinal with few levels), use WLSMV instead.
+:::
+
+## Fitting SEM in lavaan {.smaller}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+### Functions & Data Input
+
+- `cfa()` or `sem()`
+- `missing = "fiml"` recommended
+- Input: raw data or cov matrix + N
+:::
+
+::: {.column width="55%"}
+### Key Arguments
+
+```r
+fit <- sem(model, data,
+  std.lv    = TRUE,     # standardize LVs
+  estimator = "ML",     # or "MLR", "GLS"
+  missing   = "fiml"    # handle missing data
+)
+```
+
+::: {.callout-important}
+Use `missing = "fiml"` for **Full Information Maximum Likelihood** --- handles missing data without listwise deletion.
+:::
+:::
+
+::::
+
+::: {.notes}
+Show the key arguments. std.lv=TRUE standardizes latent variables. The estimator argument selects the discrepancy function. missing='fiml' is important --- it uses all available data rather than deleting cases with any missing values. Sample size rules of thumb: at least 5 observations per parameter (Bentler & Chou, 1987), better N > 200 (Hoyle, 1995), best is simulation-based power analysis with semPower2.
+:::
+
+## {.question-slide}
+
+### What are your questions so far?
+
+::: {.notes}
+Pause for questions before moving to fit evaluation. This concludes Wave 1 on model fitting mechanics.
+:::
+
+---
+
+## How Good is My Model? {.section-divider}
+
+::: {.notes}
+Transition to fit evaluation. We've fitted the model --- now how do we know if it's any good? This is Wave 2.
+:::
+
+## The Problem: $F_{\min} > 0$ {.smaller}
+
+::: {.formula-box}
+After fitting, always some discrepancy remains: $F_{\min} > 0$
+:::
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.fragment}
+<div style="background: #fff0f0; border-left: 4px solid #c53030; padding: 0.8em 1em; border-radius: 0 6px 6px 0;">
+
+**Model is wrong**
+
+Misspecification
+
+</div>
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+<div style="background: #fff8f0; border-left: 4px solid #dc6800; padding: 0.8em 1em; border-radius: 0 6px 6px 0;">
+
+**Sampling error**
+
+Finite sample
+
+</div>
+:::
+:::
+
+::::
+
+::: {.fragment}
+**Fit indices help you distinguish these two possibilities.**
+:::
+
+::: {.notes}
+Even a correctly specified model won't fit perfectly because of sampling error. The question is: is the misfit small enough to be explained by chance, or is the model fundamentally wrong? This is the core problem that fit indices try to solve.
+:::
+
+## $\chi^2$ Test --- The Formula {.smaller}
+
+::: {.formula-box}
+$$\chi^2 = (N-1) \cdot F_{\min} \sim \chi^2(df)$$
+:::
+
+| Result | Interpretation |
+|--------|---------------|
+| $p > .05$ | Don't reject model |
+| $p < .05$ | Model doesn't fit |
+
+::: {.fragment}
+- Foundation of fit testing
+- Tests exact fit hypothesis
+:::
+
+::: {.notes}
+The chi-square test is the foundation of SEM fit evaluation. It tests whether the discrepancy between the model-implied and observed covariance matrix is larger than expected by chance alone. The degrees of freedom depend on how many unique elements the covariance matrix has minus the number of free parameters. A non-significant p-value means we cannot reject the model. But there is a critical problem with this test...
+:::
+
+## $\chi^2$ --- Sample Size Problem {.smaller}
+
+Same model, same $F_{\min}$ --- **different verdict:**
+
+:::: {.columns}
+
+::: {.column width="33%"}
+<div style="background: #f0fff4; border: 2px solid #28a745; padding: 1em; border-radius: 6px; text-align: center;">
+
+**N = 50**
+
+$\chi^2$ = 0.98, p = .45
+
+[Pass]{.fit-good}
+
+</div>
+:::
+
+::: {.column width="33%"}
+<div style="background: #fff8f0; border: 2px solid #dc6800; padding: 1em; border-radius: 6px; text-align: center;">
+
+**N = 500**
+
+$\chi^2$ = 9.98, p = .03
+
+[Borderline]{.fit-acceptable}
+
+</div>
+:::
+
+::: {.column width="33%"}
+<div style="background: #fff0f0; border: 2px solid #c53030; padding: 1em; border-radius: 6px; text-align: center;">
+
+**N = 5,000**
+
+$\chi^2$ = 99.8, p < .001
+
+[Reject]{.fit-poor}
+
+</div>
+:::
+
+::::
+
+::: {.fragment}
+::: {.callout-important}
+**Any model rejected eventually.** This is why we need approximate fit indices.
+:::
+:::
+
+::: {.notes}
+This is the interactive chi-square slide. Walk through: same model, same misspecification --- the only thing that changes is N. The chi-square is directly proportional to sample size. A trivially misspecified model will be rejected with large N. This is why we need approximate fit indices like RMSEA and CFI that are less sensitive to sample size.
+:::
+
+## $\chi^2$ Sensitivity: Interactive Demo {.smaller .scrollable}
+
+```{ojs}
+//| echo: false
+jStat = require("jstat@1.9.6")
+```
+
+```{ojs}
+//| echo: false
+viewof sampleSize = Inputs.range([20, 5000], {value: 200, step: 10, label: "Sample Size (N)"})
+viewof fMin = Inputs.range([0, 0.1], {value: 0.02, step: 0.002, label: "F_min (misfit)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const df = 24;
+  const chiSq = (sampleSize - 1) * fMin;
+  const pValue = 1 - jStat.chisquare.cdf(chiSq, df);
+  const reject = pValue < 0.05;
+
+  return html`
+    <div style="text-align: center; font-size: 1.2em; margin-top: 0.5em;">
+      <p style="margin: 0.3em 0;">
+        <strong>χ²(${df}) = ${chiSq.toFixed(2)}</strong>, &nbsp;
+        p = <strong style="color: ${reject ? '#c53030' : '#28a745'}">${pValue < 0.001 ? '< .001' : pValue.toFixed(4)}</strong>
+      </p>
+      <p style="font-size: 1.5em; font-weight: bold; margin: 0.4em 0;
+                color: ${reject ? '#c53030' : '#28a745'};">
+        ${reject ? '✗ REJECT — Model doesn\'t fit' : '✓ PASS — Model not rejected'}
+      </p>
+      <p style="font-size: 0.75em; color: #666; margin: 0.2em 0;">
+        Same misspecification (F_min = ${fMin.toFixed(3)}) — verdict depends entirely on sample size
+      </p>
+    </div>
+  `;
+}
+```
+
+::: {.notes}
+This interactive demo lets students manipulate sample size and model misfit directly. The key insight: with the same degree of misfit, increasing N will eventually reject the model. Try setting F_min to a small value like 0.02 and sliding N from 50 to 5000 --- watch the verdict flip from pass to reject. This is the fundamental limitation of the chi-square test.
+:::
+
+## RMSEA --- Absolute Fit {.smaller}
+
+:::: {.columns}
+
+::: {.column width="40%"}
+- Misfit per degree of freedom
+- Rewards model parsimony
+- Report 90% CI always
+:::
+
+::: {.column width="60%"}
+<div style="margin-top: 1em;">
+
+<div style="height: 40px; border-radius: 20px; overflow: hidden; display: flex; font-size: 0.7em; font-weight: 600;">
+  <div style="flex: 5; background: #28a745; text-align: center; color: white; line-height: 40px;">< .05 Good</div>
+  <div style="flex: 3; background: #dc6800; text-align: center; color: white; line-height: 40px;">.05 -- .08</div>
+  <div style="flex: 4; background: #c53030; text-align: center; color: white; line-height: 40px;">> .08 Poor</div>
+</div>
+
+</div>
+
+::: {.fragment}
+::: {.callout-note}
+Upper bound of 90% CI < .08 means reasonably confident in acceptable fit. Unreliable with small df (Kenny et al., 2015).
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+RMSEA adjusts for model complexity --- a more complex model needs to fit proportionally better. The confidence interval is important: if the upper bound is below .08, you can be reasonably confident the fit is acceptable. Kenny et al. (2015) caution that RMSEA can be unreliable with small degrees of freedom.
+:::
+
+## CFI --- Comparative Fit {.smaller}
+
+:::: {.columns}
+
+::: {.column width="40%"}
+- Compared to null model
+- Range 0 to 1
+- Not complexity-sensitive
+:::
+
+::: {.column width="60%"}
+<div style="margin-top: 1em;">
+
+<div style="height: 40px; border-radius: 20px; overflow: hidden; display: flex; direction: rtl; font-size: 0.7em; font-weight: 600;">
+  <div style="flex: 5; background: #28a745; text-align: center; color: white; line-height: 40px;">> .95 Good</div>
+  <div style="flex: 5; background: #dc6800; text-align: center; color: white; line-height: 40px;">.90 -- .95</div>
+  <div style="flex: 10; background: #c53030; text-align: center; color: white; line-height: 40px;">< .90 Poor</div>
+</div>
+
+</div>
+
+::: {.fragment}
+::: {.callout-note}
+CFI of .95 = model recovers **95% of covariance** the null model misses. Use RMSEA and CFI together.
+:::
+:::
+
+```r
+fitMeasures(fit,
+  c("cfi", "rmsea",
+    "rmsea.ci.lower",
+    "rmsea.ci.upper",
+    "srmr"))
+```
+:::
+
+::::
+
+::: {.notes}
+CFI compares your model to the worst possible model (null model where nothing correlates). A CFI of .95 means your model recovers 95% of the covariance that the null model misses. Unlike RMSEA, CFI doesn't reward parsimony. Use both together --- they capture different aspects of fit.
+:::
+
+## Fit Indices --- Decision Summary {.smaller}
+
+<div style="font-size: 0.85em;">
+
+| Index | [Good]{.fit-good} | [Acceptable]{.fit-acceptable} | [Poor]{.fit-poor} |
+|-------|:------------------:|:-----------------------------:|:-----------------:|
+| $\chi^2$ p-value | [> .05]{.fit-good} | --- | [< .05]{.fit-poor} |
+| RMSEA | [< .05]{.fit-good} | [< .08]{.fit-acceptable} | [> .08]{.fit-poor} |
+| CFI | [> .95]{.fit-good} | [> .90]{.fit-acceptable} | [< .90]{.fit-poor} |
+| SRMR | [< .05]{.fit-good} | [< .08]{.fit-acceptable} | [> .08]{.fit-poor} |
+
+</div>
+
+::: {.callout-important}
+**Guidelines, not strict rules.** Optimal cutoffs depend on the specific model (Hu & Bentler, 1999; Niemand & Mai, 2018). Use **multiple indices** and look for convergent evidence.
+:::
+
+::: {.notes}
+Present the table as a quick reference. Emphasize these are conventional guidelines, not hard rules. Hu and Bentler (1999) proposed these cutoffs based on specific simulation conditions that may not match your data. Niemand and Mai (2018) showed cutoffs are context-dependent. The key principle: use multiple indices and look for convergent evidence of good or poor fit.
+:::
+
+## {.question-slide}
+
+### What are your questions so far?
+
+::: {.notes}
+Pause for questions before moving to model comparison and diagnostics. This concludes Wave 2 on fit evaluation.
+:::
+
+---
+
+## Model Comparison --- Nested Models {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Likelihood Ratio Test (LRT)
+
+```{dot}
+//| eval: true
+//| echo: false
+//| fig-width: 5
+//| fig-height: 1.5
+digraph nested {
+  rankdir=LR;
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9];
+  M1 [label="Model 1\n(free loadings)", shape=box, style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+  M2 [label="Model 2\n(equal loadings)", shape=box, style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+  M1 -> M2 [label="constrain\nloadings"];
+}
+```
+:::
+
+::: {.column width="50%"}
+### Usage
+
+```r
+lavTestLRT(fit1, fit2)
+```
+
+- Likelihood ratio test (LRT)
+- One model constrains another
+
+::: {.callout-note}
+$p < .05$: Constraint worsens fit significantly $\rightarrow$ keep the more complex model.
+:::
+:::
+
+::::
+
+::: {.notes}
+For nested models (one is a restricted version of the other), use the likelihood ratio test. It tells you whether the added complexity of the less constrained model is justified. The chi-square difference test compares the fit of the two models directly.
+:::
+
+## Model Comparison --- Any Models {.smaller}
+
+::: {.formula-box}
+$$\text{AIC} = 2q - 2\text{LL} \qquad \qquad \text{BIC} = q \cdot \log(N) - 2\text{LL}$$
+:::
+
+- AIC penalizes parameters
+- BIC penalizes more strongly
+- Not CFI/RMSEA for comparison
+
+::: {.fragment}
+::: {.callout-important}
+**Lower = better.** AIC and BIC may disagree --- report both. CFI/RMSEA describe absolute fit, not relative model comparison.
+:::
+:::
+
+::: {.notes}
+For non-nested models (e.g., bifactor vs. hierarchical), use information criteria. AIC favors fit, BIC favors parsimony. They may disagree --- report both. Important: CFI and RMSEA describe how well a single model fits, but they are not designed for comparing models against each other. Use AIC/BIC or LRT for that purpose.
+:::
+
+## Parameter Significance {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Checking Parameters
+
+```r
+summary(fit,
+  standardized = TRUE)
+```
+
+$H_0$: parameter = 0
+:::
+
+::: {.column width="50%"}
+### Decision
+
+| Result | Action |
+|--------|--------|
+| $p < .05$ | Parameter significantly $\neq$ 0 |
+| $p > .05$ | Non-significant? Fix to zero |
+
+::: {.callout-note}
+After finding good global fit, always check individual parameter estimates for significance and interpretability.
+:::
+:::
+
+::::
+
+::: {.notes}
+After finding a well-fitting model, check that individual parameters are sensible. Each parameter is tested against the null hypothesis that it equals zero. Non-significant parameters may be candidates for removal --- fix them to zero and re-estimate. This simplifies the model without significantly worsening fit.
+:::
+
+## Heywood Cases {.smaller}
+
+::: {.callout-important}
+**Watch out for improper solutions:**
+
+- Estimated variance is **negative** (Heywood case)
+- Estimated correlation is **larger than 1**
+:::
+
+| Situation | Action |
+|-----------|--------|
+| Non-significant ($p > .05$) | Fix to zero, re-estimate |
+| Significant ($p < .05$) | Reconsider model |
+
+::: {.fragment}
+<div style="background: #fff0f0; border: 2px solid #c53030; padding: 0.8em 1.2em; border-radius: 6px; margin-top: 0.5em;">
+
+**Remember the CFI = 0.99 model?** This was hiding underneath. Always check parameter estimates, not just global fit.
+
+</div>
+:::
+
+::: {.notes}
+Connect back to the Einstieg (slide 2): "Remember the model with CFI = 0.99? This is what was hiding underneath. Always check parameter estimates, not just global fit." Negative variances are a red flag --- they can occur with small samples or misspecified models. Bayesian estimation with informative priors can prevent improper solutions --- we cover this on Day 3.
+:::
+
+## Exercise 5: Fit, Evaluate, Compare {.exercise-slide .smaller}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_05_FitEvaluateCompare.R`
+:::
+
+### Steps
+
+1. **Simulate data** from a known model
+2. **Fit 4 competing models** and extract fit indices
+3. **Build a comparison table** ($\chi^2$, df, p, CFI, RMSEA, AIC, BIC)
+4. **Interpret:** Which model wins and why?
+
+```r
+# compare fit across models
+sapply(list(fit1, fit2, fit3, fit4), fitMeasures,
+       fit.measures = c("chisq", "df", "pvalue", "cfi", "rmsea", "aic", "bic"))
+
+# compare nested models
+lavTestLRT(fit1, fit2)
+```
+
+::: {.fragment}
+**Bonus:** Vary sample size (N = 50 / 200 / 1000) --- how do fit indices change?
+:::
+
+::: {.notes}
+Students work through Exercise 5. The key learning: (1) the generating model should have the best fit, (2) the chi-square test becomes overly sensitive with large N, (3) CFI and RMSEA are more stable across sample sizes. Walk through results together after about 35 minutes. Bonus task reinforces the sample-size sensitivity lesson from the chi-square slides.
+:::
+
+## End-of-Morning Summary {.smaller}
+
+::: {.incremental}
+1. **ML minimizes discrepancy** between model-implied and observed covariance
+2. **$\chi^2$ sensitive to N** --- use approximate fit indices (RMSEA, CFI)
+3. **Use LRT or AIC/BIC** for model comparison, not CFI/RMSEA
+:::
+
+::: {.fragment}
+::: {.callout-note}
+Fit indices tell you how well the model fits globally. Always also check **individual parameter estimates** for significance and plausibility.
+:::
+:::
+
+## {.question-slide}
+
+### Questions before lunch?
+
+::: {.notes}
+Final questions before lunch. Summarize the three key takeaways: (1) ML estimation finds parameters that minimize the discrepancy between implied and observed covariance, (2) chi-square is sensitive to N so use approximate fit indices, (3) for model comparison use LRT or AIC/BIC not CFI/RMSEA. And always check individual parameters --- remember the CFI = 0.99 Heywood case.
+:::
