@@ -44,30 +44,30 @@ digraph hook {
   // LEFT panel: Observed correlation
   subgraph cluster_obs {
     label="Observed"; labeljust="c"; labelloc="t";
-    fontname="Source Sans Pro"; fontsize=14; fontcolor="#c53030";
-    style=dashed; color="#c53030";
+    fontname="Source Sans Pro"; fontsize=14; fontcolor="#333333";
+    style=dashed; color="black";
 
-    Xbar [label="X̄", pos="1,2!", shape=box, width=0.9, height=0.6, style=filled, fillcolor="#c0c8d4", fontsize=14];
-    Ybar [label="Ȳ", pos="4,2!", shape=box, width=0.9, height=0.6, style=filled, fillcolor="#c0c8d4", fontsize=14];
-    Xbar -> Ybar [dir=both, style=bold, color="#c53030", label="r = 0.42", fontcolor="#c53030", fontsize=13];
+    Xbar [label="X̄", pos="1,2!", shape=box, width=0.9, height=0.6, style="", color="black", penwidth=1.0, fontsize=14];
+    Ybar [label="Ȳ", pos="4,2!", shape=box, width=0.9, height=0.6, style="", color="black", penwidth=1.0, fontsize=14];
+    Xbar -> Ybar [dir=both, style=bold, color="black", label="r = 0.42", fontcolor="#333333", fontsize=13];
   }
 
   // RIGHT panel: Latent correlation
   subgraph cluster_lat {
     label="Latent"; labeljust="c"; labelloc="t";
-    fontname="Source Sans Pro"; fontsize=14; fontcolor="#0028a5";
-    style=dashed; color="#0028a5";
+    fontname="Source Sans Pro"; fontsize=14; fontcolor="black";
+    style=dashed; color="black";
 
-    xi  [label="ξ", pos="7,3!", shape=ellipse, width=1.0, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=14];
-    eta [label="η", pos="10,3!", shape=ellipse, width=1.0, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=14];
-    xi -> eta [dir=both, style=bold, color="#0028a5", label="φ = 0.60", fontcolor="#0028a5", fontsize=13];
+    xi  [label="ξ", pos="7,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
+    eta [label="η", pos="10,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
+    xi -> eta [dir=both, style=bold, color="black", label="φ = 0.60", fontcolor="black", fontsize=13];
 
-    x1 [label="X₁", pos="6,1!", shape=box, width=0.6, height=0.4, style=filled, fillcolor="#c0c8d4", fontsize=10];
-    x2 [label="X₂", pos="7,1!", shape=box, width=0.6, height=0.4, style=filled, fillcolor="#c0c8d4", fontsize=10];
-    x3 [label="X₃", pos="8,1!", shape=box, width=0.6, height=0.4, style=filled, fillcolor="#c0c8d4", fontsize=10];
-    y1 [label="Y₁", pos="9,1!", shape=box, width=0.6, height=0.4, style=filled, fillcolor="#c0c8d4", fontsize=10];
-    y2 [label="Y₂", pos="10,1!", shape=box, width=0.6, height=0.4, style=filled, fillcolor="#c0c8d4", fontsize=10];
-    y3 [label="Y₃", pos="11,1!", shape=box, width=0.6, height=0.4, style=filled, fillcolor="#c0c8d4", fontsize=10];
+    x1 [label="X₁", pos="6,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
+    x2 [label="X₂", pos="7,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
+    x3 [label="X₃", pos="8,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
+    y1 [label="Y₁", pos="9,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
+    y2 [label="Y₂", pos="10,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
+    y3 [label="Y₃", pos="11,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
 
     xi -> x1; xi -> x2; xi -> x3;
     eta -> y1; eta -> y2; eta -> y3;
@@ -77,6 +77,106 @@ digraph hook {
 
 ::: {.notes}
 This is the hook slide. Show these two numbers side by side and just ask the question. Don't explain yet. The observed correlation r=0.42 is attenuated by measurement error. The latent correlation phi=0.60 is the reliability-corrected estimate. We will come back to this after the "Why SEM" block to explain the difference.
+:::
+
+## The "bad controls" problem
+
+```{dot}
+//| eval: true
+//| echo: false
+//| fig-width: 8
+//| fig-height: 4
+digraph badcontrols {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
+  layout=neato; splines=true;
+  bgcolor="transparent";
+
+  L1 [label="L₁", pos="1,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  L2 [label="L₂", pos="5,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  Y2 [label="Y₂", pos="3,3!", shape=box, width=0.8, height=0.5, style="", color="black", penwidth=1.0];
+  X1 [label="X₁", pos="1,1!", shape=box, width=0.8, height=0.5, style="", color="black", penwidth=1.0];
+  Y1 [label="Y₁", pos="5,1!", shape=box, width=0.8, height=0.5, style="", color="black", penwidth=1.0];
+
+  eY2 [label="ε_Y₂", pos="3,4.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eX1 [label="ε_X₁", pos="1,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eY1 [label="ε_Y₁", pos="5,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+  L1 -> Y2; L2 -> Y2;
+  L1 -> X1; L2 -> Y1;
+  X1 -> Y1 [label="0.5", fontsize=11, penwidth=1.5];
+  eY2 -> Y2; eX1 -> X1; eY1 -> Y1;
+}
+```
+
+Adding Y₂ as a "control" halves the effect of X₁ on Y₁ (Bollen, 2026, Ch. 1)
+
+::: {.notes}
+This example comes from Bollen (2026, Chapter 1). Researchers often add control variables based on intuition: Y₂ correlates with both X₁ and Y₁, so surely we should control for it? But look at the actual data-generating model: X₁ has a direct effect of 0.5 on Y₁. Y₂ is caused by two latent variables L₁ and L₂. Adding Y₂ as a control halves the estimated coefficient of X₁. The correct analysis regresses Y₁ on X₁ only. This is the "impromptu specification" problem -- deciding what to include based on intuition rather than a model. SEM forces you to specify the full structure.
+:::
+
+## Measurement error = unobserved confounders
+
+```{dot}
+//| eval: true
+//| echo: false
+//| fig-width: 10
+//| fig-height: 4.5
+digraph meas_error {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
+  layout=neato; splines=true;
+  bgcolor="transparent";
+
+  subgraph cluster_left {
+    label="Ignoring measurement error"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=13; style=dashed; color="#333333";
+
+    X1a [label="X₁", pos="0.5,2!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    Y1a [label="Y₁", pos="2,3!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    Y2a [label="Y₂", pos="2,1!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    Y3a [label="Y₃", pos="3.5,2!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    eY3a [label="ε", pos="4.5,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+    X1a -> Y1a; X1a -> Y2a; X1a -> Y3a;
+    Y1a -> Y3a; Y2a -> Y3a;
+    eY3a -> Y3a;
+  }
+
+  subgraph cluster_right {
+    label="Modeling measurement error"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=13; style=dashed; color="#333333";
+
+    L1b [label="L₁", pos="7,3!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+    X1b [label="X₁", pos="6,2!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    Y1b [label="Y₁", pos="7.5,1.5!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    Y2b [label="Y₂", pos="8,3!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    Y3b [label="Y₃", pos="9.5,2!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+    eL1 [label="ε_L₁", pos="7,4.2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+    eY1b [label="ε", pos="7.5,0.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+    eY3b [label="ε", pos="10.5,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+    L1b -> Y1b; L1b -> Y2b;
+    X1b -> Y3b; Y2b -> Y3b;
+    eL1 -> L1b; eY1b -> Y1b; eY3b -> Y3b;
+  }
+}
+```
+
+::: {.notes}
+From Bollen (2026, Figures 1.2 and 1.3). Left: when we ignore measurement error, we treat Y₁ as if it's perfectly measured. Right: Y₁ actually contains measurement error, so the true influence comes from a latent variable L₁. Ignoring this creates an unobserved confounder problem -- L₁ influences both Y₁ and Y₂, creating a spurious association. Measurement error in explanatory variables biases ALL coefficients in the model, not just the variable with error. SEM solves this by building measurement models that explicitly separate reliable variance from error.
+:::
+
+## SEM addresses both problems
+
+::: {.incremental}
+1. **Impromptu specification** -- SEM forces you to specify the full structure before estimation
+2. **Measurement error** -- measurement models separate reliable signal from noise
+3. **Result:** more accurate, theory-driven parameter estimates
+:::
+
+::: {.notes}
+These two problems -- impromptu specification and ignoring measurement error -- are pervasive in empirical research. SEM addresses both. First, the model specification step forces researchers to think carefully about which variables belong in the model and how they relate. This prevents the "bad controls" problem. Second, measurement models handle measurement error by using multiple indicators per latent construct. Together, these features lead to more accurate parameter estimates. This is why the latent correlation (phi = 0.60) from our opening slide is more trustworthy than the observed correlation (r = 0.42).
 :::
 
 ## Who am I?
@@ -101,17 +201,17 @@ Go around the room. Ask each student: name, department, research topic, what the
 
 ## Workshop overview
 
-| | Morning | Afternoon |
+| | Morning (9--12) | Afternoon (13--17) |
 |---|---|---|
-| **Mon** | Why SEM + Specification | CFA + Hierarchical/Bifactor |
+| **Mon** | Why SEM + Specification | CFA + Factor Structures |
 | | *Ex 1: Specify & Simulate* | *Ex 2--4: CFA* |
-| **Tue** | Fitting: Frequentist | Mediation + Invariance |
-| | *Ex 5: Fit & Compare* | *Ex 6--7: Troubleshooting* |
-| **Wed** | Fitting: Bayesian | Assignment Work |
-| | *Ex 8: Bayesian CFA* | *Ex 9--10: Independent* |
+| **Tue** | Model Fitting + Evaluation | Mediation + Invariance + Reporting |
+| | *Ex 5: Fit & Compare* | *Ex 6--7: Applied* |
+| **Wed** | Optional Modules (your choice) | Assignment Work |
+| | *Bayesian / DAGs / Regression* | *Ex 9--10: Independent* |
 
 ::: {.notes}
-Brief overview of the 3-day structure. Every input block is followed by a hands-on exercise. The assignment data is introduced already on Day 1 afternoon so students have time to work with it throughout the workshop.
+Three-day structure. Monday and Tuesday cover the necessary basics that everyone needs. Wednesday morning is flexible: you choose from self-contained optional modules (Bayesian SEM, DAGs & Causal Reasoning, or Regression as SEM). Wednesday afternoon is dedicated assignment work time. The assignment data is introduced already on Day 1 afternoon.
 :::
 
 ## What are SEM?
@@ -126,15 +226,15 @@ digraph whatSEM {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=true;
 
-  e1 [label="", pos="0,2!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  e2 [label="", pos="0,1!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  e3 [label="", pos="0,0!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
+  e1 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="ε₃", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  X1 [pos="1.2,2!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,1!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,0!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
+  X1 [pos="1.2,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
 
-  Psi [label="ξ", pos="3,1!", shape=ellipse, width=1.0, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=14];
+  Psi [label="ξ", pos="3,1!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
   Psi -> X1; Psi -> X2; Psi -> X3;
@@ -160,15 +260,15 @@ digraph whatDo {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=true;
 
-  e1 [label="ε₁", pos="0,2!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e2 [label="ε₂", pos="0,1!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e3 [label="ε₃", pos="0,0!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
+  e1 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="ε₃", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  X1 [pos="1.3,2!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.3,1!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.3,0!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
+  X1 [pos="1.3,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.3,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.3,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
 
-  Psi [label="ξ", pos="3.2,1!", shape=ellipse, width=1.0, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=14];
+  Psi [label="ξ", pos="3.2,1!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
   Psi -> X1 [label="λ₁"]; Psi -> X2 [label="λ₂"]; Psi -> X3 [label="λ₃"];
@@ -183,15 +283,46 @@ digraph whatDo {
 SEM do three things. First, they isolate measurement error from reliable signal by separating the error terms from the latent variable. Second, they let you specify exactly how latent constructs are measured by observed indicators, with different factor loadings. Third, they let you test relationships between latent constructs at the construct level, not the observed level.
 :::
 
-## What SEM don't provide
+## Myths about SEM (Bollen, 2026)
 
-::: {.callout-important}
-- Not theory tests
-- Not behavior explanations
-:::
+| Myth | Reality |
+|------|---------|
+| SEM proves causality from data | Causal assumptions are **inputs**, not outputs |
+| SEM is just regression | Structural equations carry causal meaning |
+| No causation without manipulation | Causal reasoning extends beyond experiments |
+| SEM assumes linear Gaussian | Explicit functional form, not necessarily Gaussian |
 
 ::: {.notes}
-Important caveat: SEM test structural relationships between constructs, but they don't prove theories. A well-fitting model means the data are consistent with that structure, not that the theory is correct. Multiple models can fit equally well. SEM also don't explain behavior; they describe statistical relationships among variables.
+Four persistent myths about SEM, drawn from Bollen (2026, Section 1.4) and Bollen & Pearl (2013). Myth 1: SEM does NOT derive causality from correlations -- researchers INPUT causal assumptions into the model, and the data can be consistent or inconsistent with them. Myth 2: A structural equation includes causal assumptions about which variables cause which; a regression equation does not. Myth 3: Causation does not require experimental manipulation. Myth 4: SEMs use explicit functional forms and specific estimators may assume normality for errors, but the model framework itself is broader.
+:::
+
+## Strengths and vulnerabilities of SEM
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**Strengths**
+
+- Models explicit, not implicit
+- Measurement error modeled
+- Latent constructs testable
+- Mediation analysis built-in
+- Causal assumptions testable
+:::
+
+::: {.column width="50%"}
+**Vulnerabilities**
+
+- Requires substantive theory
+- Fit ≠ validity
+- Equivalent models exist
+- Specification often incomplete
+:::
+
+::::
+
+::: {.notes}
+From Bollen (2026, Section 1.5). Key strengths: SEM makes all assumptions explicit and testable via path diagrams and equations. Measurement error is modeled, not ignored. Mediation and direct/indirect effects are naturally handled. Key vulnerabilities: SEM requires strong subject-matter knowledge for specification -- garbage in, garbage out. A well-fitting model does NOT prove the model is correct -- other models may fit equally well. And researchers' theoretical knowledge is rarely detailed enough to specify the complete model confidently. These vulnerabilities are important to acknowledge upfront.
 :::
 
 ## Non-SEM workflow
@@ -202,14 +333,14 @@ Important caveat: SEM test structural relationships between constructs, but they
 //| fig-width: 10
 //| fig-height: 2.5
 digraph nonsem {
-  node [fontname="Source Sans Pro", fontsize=12, shape=box, style="filled,rounded", fillcolor="#c0c8d4", height=0.6, width=1.8];
+  node [fontname="Source Sans Pro", fontsize=12, shape=box, style="rounded", color="black", penwidth=1.0, height=0.6, width=1.8];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
   rankdir=LR;
 
   A [label="Collect Data"];
   B [label="Compute Scores"];
   C [label="Correlate"];
-  D [label="Interpret\n+ Reliability?", fillcolor="#fff8f0", style="filled,rounded", color="#dc6800"];
+  D [label="Interpret\n+ Reliability?", style="rounded", color="black", penwidth=1.5];
 
   A -> B -> C -> D;
 }
@@ -227,12 +358,12 @@ The standard non-SEM pipeline that most students know: collect data, compute sca
 //| fig-width: 10
 //| fig-height: 2.5
 digraph semflow {
-  node [fontname="Source Sans Pro", fontsize=12, shape=box, style="filled,rounded", fillcolor="#c0c8d4", height=0.6, width=1.8];
+  node [fontname="Source Sans Pro", fontsize=12, shape=box, style="rounded", color="black", penwidth=1.0, height=0.6, width=1.8];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
   rankdir=LR;
 
   A [label="Collect Data"];
-  B [label="Measurement\nModel", fillcolor="#e8ecf5", style="filled,rounded", color="#0028a5", penwidth=2.5];
+  B [label="Measurement\nModel", style="rounded", color="black", penwidth=2.5];
   C [label="Latent\nCorrelations"];
   D [label="Interpret"];
 
@@ -269,37 +400,37 @@ digraph MW {
   layout=neato; splines=true;
 
   // Residuals
-  eUI1 [label="", pos="0,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eUI2 [label="", pos="1,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eUI3 [label="", pos="2,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eUI4 [label="", pos="3,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI1  [label="", pos="-2.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI2  [label="", pos="-1.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI3  [label="", pos="-0.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI4  [label="", pos="0.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA1 [label="", pos="2.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA2 [label="", pos="3.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA3 [label="", pos="4.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA4 [label="", pos="5.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
+  eUI1 [label="ε", pos="0,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI2 [label="ε", pos="1,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI3 [label="ε", pos="2,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI4 [label="ε", pos="3,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI1  [label="ε", pos="-2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI2  [label="ε", pos="-1.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI3  [label="ε", pos="-0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI4  [label="ε", pos="0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA1 [label="ε", pos="2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA2 [label="ε", pos="3.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA3 [label="ε", pos="4.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA4 [label="ε", pos="5.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
   // Indicators
-  UI1 [pos="0,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  UI2 [pos="1,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  UI3 [pos="2,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  UI4 [pos="3,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I1  [pos="-2.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I2  [pos="-1.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I3  [pos="-0.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I4  [pos="0.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA1 [pos="2.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA2 [pos="3.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA3 [pos="4.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA4 [pos="5.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
+  UI1 [pos="0,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI2 [pos="1,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI3 [pos="2,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI4 [pos="3,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I1  [pos="-2.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  I2  [pos="-1.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  I3  [pos="-0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  I4  [pos="0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  MA1 [pos="2.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA2 [pos="3.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA3 [pos="4.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA4 [pos="5.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
 
   // Latent variables
-  UI [label="UI-MW", pos="1.5,4.3!", shape=ellipse, width=1.2, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  I  [label="I-MW",  pos="-1,0.3!", shape=ellipse, width=1.1, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  MA [label="MA-MW", pos="4,0.3!", shape=ellipse, width=1.3, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
+  UI [label="UI-MW", pos="1.5,4.3!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  I  [label="I-MW",  pos="-1,0.3!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  MA [label="MA-MW", pos="4,0.3!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
 
   // Errors -> Indicators
   eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
@@ -312,9 +443,9 @@ digraph MW {
   MA -> MA1; MA -> MA2; MA -> MA3; MA -> MA4;
 
   // Correlations
-  UI -> I  [dir=both, style=bold, color="#cc0033"];
-  UI -> MA [dir=both, style=bold, color="#cc0033"];
-  I  -> MA [dir=both, style=bold, color="#cc0033"];
+  UI -> I  [dir=both, style=bold, color="black"];
+  UI -> MA [dir=both, style=bold, color="black"];
+  I  -> MA [dir=both, style=bold, color="black"];
 }
 ```
 
@@ -372,9 +503,9 @@ digraph eye {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
   layout=neato; splines=true;
-  e1 [label="", pos="0,1!", shape=circle, width=0.2, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  X1 [pos="1,1!", shape=box, width=0.5, height=0.35, style=filled, fillcolor="#c0c8d4"];
-  F [label="F", pos="2.2,1!", shape=ellipse, width=0.7, height=0.5, style=filled, fillcolor="#0028a5", fontcolor="white"];
+  e1 [label="ε₁", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1,1!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
+  F [label="F", pos="2.2,1!", shape=ellipse, width=0.7, height=0.5, style="", color="black", fontcolor="black", penwidth=1.5];
   e1 -> X1; F -> X1;
 }
 ```
@@ -406,35 +537,35 @@ digraph CFA {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=true;
 
-  eUI1 [label="", pos="0,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eUI2 [label="", pos="1,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eUI3 [label="", pos="2,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eUI4 [label="", pos="3,6.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI1  [label="", pos="-2.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI2  [label="", pos="-1.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI3  [label="", pos="-0.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eI4  [label="", pos="0.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA1 [label="", pos="2.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA2 [label="", pos="3.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA3 [label="", pos="4.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
-  eMA4 [label="", pos="5.5,2.5!", shape=circle, width=0.25, fixedsize=true, style=filled, fillcolor="#6688bb"];
+  eUI1 [label="ε", pos="0,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI2 [label="ε", pos="1,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI3 [label="ε", pos="2,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI4 [label="ε", pos="3,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI1  [label="ε", pos="-2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI2  [label="ε", pos="-1.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI3  [label="ε", pos="-0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI4  [label="ε", pos="0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA1 [label="ε", pos="2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA2 [label="ε", pos="3.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA3 [label="ε", pos="4.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA4 [label="ε", pos="5.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  UI1 [pos="0,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  UI2 [pos="1,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  UI3 [pos="2,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  UI4 [pos="3,5.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I1  [pos="-2.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I2  [pos="-1.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I3  [pos="-0.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  I4  [pos="0.5,1.5!", shape=box, width=0.45, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA1 [pos="2.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA2 [pos="3.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA3 [pos="4.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  MA4 [pos="5.5,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
+  UI1 [pos="0,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI2 [pos="1,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI3 [pos="2,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI4 [pos="3,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I1  [pos="-2.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  I2  [pos="-1.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  I3  [pos="-0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  I4  [pos="0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
+  MA1 [pos="2.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA2 [pos="3.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA3 [pos="4.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA4 [pos="5.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
 
-  UI [label="UI-MW", pos="1.5,4.3!", shape=ellipse, width=1.2, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  I  [label="I-MW",  pos="-1,0.3!", shape=ellipse, width=1.1, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  MA [label="MA-MW", pos="4,0.3!", shape=ellipse, width=1.3, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
+  UI [label="UI-MW", pos="1.5,4.3!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  I  [label="I-MW",  pos="-1,0.3!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  MA [label="MA-MW", pos="4,0.3!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
 
   eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
   eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
@@ -445,9 +576,9 @@ digraph CFA {
   I -> I3 [label="λ₇"]; I -> I4 [label="λ₈"];
   MA -> MA1 [label="λ₉"]; MA -> MA2 [label="λ₁₀"];
   MA -> MA3 [label="λ₁₁"]; MA -> MA4 [label="λ₁₂"];
-  UI -> I  [dir=both, style=bold, color="#cc0033", label="ψ₁₂"];
-  UI -> MA [dir=both, style=bold, color="#cc0033", label="ψ₁₃"];
-  I  -> MA [dir=both, style=bold, color="#cc0033", label="ψ₂₃"];
+  UI -> I  [dir=both, style=bold, color="black", label="ψ₁₂"];
+  UI -> MA [dir=both, style=bold, color="black", label="ψ₁₃"];
+  I  -> MA [dir=both, style=bold, color="black", label="ψ₂₃"];
 }
 ```
 
@@ -466,9 +597,9 @@ digraph legend_vars {
   node [fontname="Source Sans Pro", fontsize=12];
   layout=neato; splines=false;
 
-  obs [label="Observed", pos="1,1!", shape=box, width=1.4, height=0.6, style=filled, fillcolor="#c0c8d4"];
-  lat [label="Latent", pos="4,1!", shape=ellipse, width=1.4, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  res [label="", pos="7,1!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb"];
+  obs [label="Observed", pos="1,1!", shape=box, width=1.4, height=0.6, style="", color="black", penwidth=1.0];
+  lat [label="Latent", pos="4,1!", shape=ellipse, width=1.4, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  res [label="ε", pos="7,1!", shape=plaintext, fontcolor="#333333", fontsize=12];
   res_label [label="Residual", pos="8.2,1!", shape=none, fontsize=12];
 }
 ```
@@ -495,13 +626,13 @@ digraph legend_paths {
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
   layout=neato; splines=true;
 
-  A [label="A", pos="0,1!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  B [label="B", pos="2.5,1!", shape=box, width=0.7, height=0.5, style=filled, fillcolor="#c0c8d4"];
+  A [label="A", pos="0,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+  B [label="B", pos="2.5,1!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
   A -> B [label="regression"];
 
-  C [label="C", pos="5,1!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  D [label="D", pos="7.5,1!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  C -> D [dir=both, style=bold, color="#cc0033", label="correlation"];
+  C [label="C", pos="5,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+  D [label="D", pos="7.5,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+  C -> D [dir=both, style=bold, color="black", label="correlation"];
 }
 ```
 
@@ -543,9 +674,9 @@ digraph endoexo {
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
   layout=neato; splines=true;
 
-  exo [label="Exogenous\n(ξ)", pos="1,1!", shape=ellipse, width=1.5, height=0.9, style=filled, fillcolor="#0028a5", fontcolor="white"];
-  endo [label="Endogenous\n(η)", pos="5,1!", shape=ellipse, width=1.5, height=0.9, style=filled, fillcolor="#e8ecf5", fontcolor="#0028a5", color="#0028a5"];
-  res [label="ζ", pos="5,2.5!", shape=circle, width=0.4, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white"];
+  exo [label="Exogenous\n(ξ)", pos="1,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
+  endo [label="Endogenous\n(η)", pos="5,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
+  res [label="ζ", pos="5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
   exo -> endo [label="directed path"];
   res -> endo;
@@ -585,15 +716,15 @@ digraph singlefactor {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=true;
 
-  e1 [label="e1", pos="0,3!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e2 [label="e2", pos="0,2!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e3 [label="e3", pos="0,1!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e4 [label="e4", pos="0,0!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  X1 [label="X1", pos="1.2,3!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [label="X2", pos="1.2,2!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [label="X3", pos="1.2,1!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X4 [label="X4", pos="1.2,0!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=14];
+  e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e3", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="e4", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [label="X1", pos="1.2,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [label="X2", pos="1.2,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [label="X3", pos="1.2,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [label="X4", pos="1.2,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
 
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1 [label="b₁"]; Psi -> X2 [label="b₂"];
@@ -621,15 +752,15 @@ digraph two_models {
   layout=neato; splines=true;
 
   // --- Single Factor Model (left half) ---
-  se1 [label="e1", pos="0,3!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  se2 [label="e2", pos="0,2!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  se3 [label="e3", pos="0,1!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  se4 [label="e4", pos="0,0!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  sX1 [label="X1", pos="1.2,3!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  sX2 [label="X2", pos="1.2,2!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  sX3 [label="X3", pos="1.2,1!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  sX4 [label="X4", pos="1.2,0!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=12];
+  se1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  se2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  se3 [label="e3", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  se4 [label="e4", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  sX1 [label="X1", pos="1.2,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  sX2 [label="X2", pos="1.2,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  sX3 [label="X3", pos="1.2,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  sX4 [label="X4", pos="1.2,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
 
   se1 -> sX1; se2 -> sX2; se3 -> sX3; se4 -> sX4;
   Psi -> sX1 [label="b1"]; Psi -> sX2 [label="b2"];
@@ -639,21 +770,21 @@ digraph two_models {
   lab1 [label="Single Factor", pos="1.5,-1!", shape=none, fontsize=12, fontname="Source Sans Pro"];
 
   // --- Two Factor Model (right half) ---
-  te1 [label="e1", pos="5.5,3!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  te2 [label="e2", pos="5.5,2!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  te3 [label="e3", pos="5.5,1!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  te4 [label="e4", pos="5.5,0!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  tX1 [label="X1", pos="6.7,3!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  tX2 [label="X2", pos="6.7,2!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  tX3 [label="X3", pos="6.7,1!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  tX4 [label="X4", pos="6.7,0!", shape=box, width=0.55, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  LV1 [label="LV1", pos="8.5,2.5!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=11];
-  LV2 [label="LV2", pos="8.5,0.5!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=11];
+  te1 [label="e1", pos="5.5,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  te2 [label="e2", pos="5.5,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  te3 [label="e3", pos="5.5,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  te4 [label="e4", pos="5.5,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  tX1 [label="X1", pos="6.7,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  tX2 [label="X2", pos="6.7,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  tX3 [label="X3", pos="6.7,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  tX4 [label="X4", pos="6.7,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  LV1 [label="LV1", pos="8.5,2.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+  LV2 [label="LV2", pos="8.5,0.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
 
   te1 -> tX1; te2 -> tX2; te3 -> tX3; te4 -> tX4;
   LV1 -> tX1 [label="b1"]; LV1 -> tX2 [label="b2"];
   LV2 -> tX3 [label="b3"]; LV2 -> tX4 [label="b4"];
-  LV1 -> LV2 [dir=both, style=bold, color="#cc0033"];
+  LV1 -> LV2 [dir=both, style=bold, color="black"];
 
   // Label
   lab2 [label="Two Factors", pos="7,-1!", shape=none, fontsize=12, fontname="Source Sans Pro"];
@@ -769,18 +900,18 @@ digraph scaling {
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
   layout=neato; splines=true;
 
-  e1 [label="e1", pos="0,3!", shape=circle, width=0.38, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=9];
-  e2 [label="e2", pos="0,2!", shape=circle, width=0.38, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=9];
-  e3 [label="e3", pos="0,1!", shape=circle, width=0.38, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=9];
-  X1 [pos="1.5,3!", shape=box, width=0.55, height=0.45, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.5,2!", shape=box, width=0.55, height=0.45, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.5,1!", shape=box, width=0.55, height=0.45, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ\nVar = ?", pos="3.5,2!", shape=ellipse, width=1.2, height=0.9, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=11];
+  e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e3", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.5,3!", shape=box, width=0.55, height=0.45, style="", color="black", penwidth=1.0];
+  X2 [pos="1.5,2!", shape=box, width=0.55, height=0.45, style="", color="black", penwidth=1.0];
+  X3 [pos="1.5,1!", shape=box, width=0.55, height=0.45, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ\nVar = ?", pos="3.5,2!", shape=ellipse, width=1.2, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
-  Psi -> X1 [label="?", fontcolor="#c53030", color="#c53030"];
-  Psi -> X2 [label="?", fontcolor="#c53030", color="#c53030"];
-  Psi -> X3 [label="?", fontcolor="#c53030", color="#c53030"];
+  Psi -> X1 [label="?", fontcolor="#333333", color="black"];
+  Psi -> X2 [label="?", fontcolor="#333333", color="black"];
+  Psi -> X3 [label="?", fontcolor="#333333", color="black"];
 }
 ```
 
@@ -808,16 +939,16 @@ digraph norm {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=true;
 
-  e1 [label="e1", pos="0,2.5!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e2 [label="e2", pos="0,1.5!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e3 [label="e3", pos="0,0.5!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  X1 [pos="1.2,2.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,0.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=12];
+  e1 [label="e1", pos="0,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e2", pos="0,1.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e3", pos="0,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,2.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,0.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
-  Psi -> X1 [label="1", fontcolor="#c53030", color="#c53030"];
+  Psi -> X1 [label="1", fontcolor="#333333", color="black"];
   Psi -> X2 [label="b₂"]; Psi -> X3 [label="b₃"];
 }
 ```
@@ -838,13 +969,13 @@ digraph stand {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=true;
 
-  e1 [label="e1", pos="0,2.5!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e2 [label="e2", pos="0,1.5!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e3 [label="e3", pos="0,0.5!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  X1 [pos="1.2,2.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,1.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,0.5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ\nVar=1", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=10];
+  e1 [label="e1", pos="0,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e2", pos="0,1.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e3", pos="0,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,2.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,0.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ\nVar=1", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
   Psi -> X1 [label="b₁"]; Psi -> X2 [label="b₂"]; Psi -> X3 [label="b₃"];
@@ -959,15 +1090,15 @@ Two ways to control parameters. To constrain parameters to be equal, give them t
 //| fig-height: 3
 digraph m1 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
-  e1 [label="e1", pos="0,3!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e2 [label="e2", pos="0,2!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e3 [label="e3", pos="0,1!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e4 [label="e4", pos="0,0!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=11];
+  e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e3", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="e4", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1 [label="b1"]; Psi -> X2 [label="b2"]; Psi -> X3 [label="b3"]; Psi -> X4 [label="b4"];
 }
@@ -984,15 +1115,15 @@ digraph m1 {
 //| fig-height: 3
 digraph m2 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
-  e1 [label="e1", pos="0,3!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e2 [label="e1", pos="0,2!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e3 [label="e1", pos="0,1!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e4 [label="e1", pos="0,0!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=11];
+  e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e1", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e1", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="e1", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1 [label="1"]; Psi -> X2 [label="1"]; Psi -> X3 [label="1"]; Psi -> X4 [label="1"];
 }
@@ -1023,19 +1154,19 @@ First part of Exercise 1. Model 1 is a standard single-factor model with all loa
 //| fig-height: 4
 digraph m3 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
-  e1 [label="e1", pos="0,3!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e2 [label="e1", pos="0,2!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e3 [label="e2", pos="0,1!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e4 [label="e2", pos="0,0!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  S1 [pos="3,2.5!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=10];
-  S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=10];
-  SR1 [label="SR1", pos="4.2,2.5!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#999999", fontcolor="white", fontsize=7];
-  SR2 [label="SR2", pos="4.2,0.5!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#999999", fontcolor="white", fontsize=7];
-  T [pos="4.8,1.5!", shape=ellipse, width=0.7, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=11];
+  e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e1", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e2", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="e2", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  S1 [pos="3,2.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
+  S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
+  SR1 [label="SR1", pos="4.2,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  SR2 [label="SR2", pos="4.2,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  T [pos="4.8,1.5!", shape=ellipse, width=0.7, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   S1 -> X1 [label="1"]; S1 -> X2 [label="1"];
   S2 -> X3 [label="1"]; S2 -> X4 [label="1"];
@@ -1055,17 +1186,17 @@ digraph m3 {
 //| fig-height: 3.5
 digraph m4 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
-  e1 [label="e1", pos="0,3!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e2 [label="e1", pos="0,2!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e3 [label="e2", pos="0,1!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  e4 [label="e2", pos="0,0!", shape=circle, width=0.3, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=7];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  S1 [pos="3,2.5!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=10];
-  S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=10];
-  SR2 [label="SR2", pos="4.2,0.5!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#999999", fontcolor="white", fontsize=7];
+  e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e1", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e2", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="e2", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  S1 [pos="3,2.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
+  S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
+  SR2 [label="SR2", pos="4.2,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   S1 -> X1 [label="1"]; S1 -> X2 [label="1"];
   S2 -> X3 [label="1"]; S2 -> X4 [label="1"];
@@ -1129,27 +1260,27 @@ dat <- simulateData(model,
 digraph sim {
   node [fontname="Source Sans Pro", fontsize=10]; edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7]; layout=neato; splines=true;
 
-  e1 [label="e1", pos="0,5!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e2 [label="e2", pos="0,4!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e3 [label="e3", pos="0,3!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e4 [label="e4", pos="0,2!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e5 [label="e5", pos="0,1!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
-  e6 [label="e6", pos="0,0!", shape=circle, width=0.35, fixedsize=true, style=filled, fillcolor="#6688bb", fontcolor="white", fontsize=8];
+  e1 [label="e1", pos="0,5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="e2", pos="0,4!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="e3", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="e4", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e5 [label="e5", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e6 [label="e6", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  X1 [pos="1.3,5!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X2 [pos="1.3,4!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  X3 [pos="1.3,3!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Y1 [pos="1.3,2!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Y2 [pos="1.3,1!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
-  Y3 [pos="1.3,0!", shape=box, width=0.5, height=0.4, style=filled, fillcolor="#c0c8d4"];
+  X1 [pos="1.3,5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.3,4!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.3,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Y1 [pos="1.3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Y2 [pos="1.3,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Y3 [pos="1.3,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
 
-  X [pos="3.3,4!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=12];
-  Y [pos="3.3,1!", shape=ellipse, width=0.9, height=0.7, style=filled, fillcolor="#0028a5", fontcolor="white", fontsize=12];
+  X [pos="3.3,4!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
+  Y [pos="3.3,1!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
 
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> Y1; e5 -> Y2; e6 -> Y3;
   X -> X1 [label="0.8"]; X -> X2 [label="0.7"]; X -> X3 [label="0.9"];
   Y -> Y1 [label="0.6"]; Y -> Y2 [label="0.5"]; Y -> Y3 [label="0.7"];
-  X -> Y [dir=both, style=bold, color="#cc0033", label="0.60"];
+  X -> Y [dir=both, style=bold, color="black", label="0.60"];
 }
 ```
 :::

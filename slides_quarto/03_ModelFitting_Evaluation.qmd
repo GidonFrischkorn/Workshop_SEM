@@ -98,6 +98,21 @@ Show the fit indices first and ask: "Good model?" Let students say "great fit!" 
 Quick recap of Day 1 (grayed out). Then orient to today's content. The morning covers fitting mechanics, evaluation, and an exercise bringing it all together.
 :::
 
+## How models imply covariances
+
+Your model parameters (loadings, variances) **predict** a specific covariance pattern:
+
+::: {.incremental}
+- Factor loading $\lambda_1 = 0.7$ and $\lambda_2 = 0.8$ with factor variance $\phi = 1.0$
+- **Predicted covariance:** $\text{Cov}(X_1, X_2) = \lambda_1 \cdot \lambda_2 \cdot \phi = 0.7 \times 0.8 \times 1.0 = 0.56$
+- The full set of predictions = the **implied covariance matrix** $\Sigma(\theta)$
+- Estimation finds $\theta$ that makes $\Sigma(\theta)$ match the observed data $S$
+:::
+
+::: {.notes}
+This is the conceptual bridge from model specification to model fitting. Every model implies a specific pattern of covariances. Each element of the implied covariance matrix is a function of model parameters. For example, the covariance between two indicators of the same factor equals the product of their loadings times the factor variance. The full implied covariance matrix collects all these predictions. Model fitting is the process of finding parameter values that make these predictions match the observed data as closely as possible. This is the core insight from Bollen (2026, Chapters 3-5).
+:::
+
 ## The Fitting Problem {.smaller}
 
 ::: {.fragment fragment-index=1}
@@ -117,15 +132,15 @@ digraph fitting {
   edge [fontname="Source Sans Pro", fontsize=11];
 
   implied [label="Σ(θ)\nModel-Implied\nCovariance Matrix\n\n  ?   ?   ?  \n  ?   ?   ?  \n  ?   ?   ?  ",
-           shape=box, style=filled, fillcolor="#e8ecf5", color="#0028a5",
+           shape=box, style="", color="black", penwidth=1.5,
            fontsize=12, width=2.2, height=1.6];
 
   minimize [label="Minimize\nDiscrepancy",
-            shape=diamond, style=filled, fillcolor="#fff8f0", color="#dc6800",
+            shape=diamond, style="", color="black", penwidth=1.0,
             fontsize=11, width=1.5, height=1.0];
 
   observed [label="S\nObserved\nCovariance Matrix\n\n .82  .45  .31\n .45  .71  .28\n .31  .28  .65",
-            shape=box, style=filled, fillcolor="#f0fff4", color="#28a745",
+            shape=box, style="", color="black", penwidth=1.5,
             fontsize=12, width=2.2, height=1.6];
 
   implied -> minimize [label="depends on θ"];
@@ -154,8 +169,8 @@ The core idea of model fitting: we have an observed covariance matrix from the d
 </div>
 
 ::: {.fragment}
-::: {.callout-note}
-**ML** is the standard in SEM. For non-normal data: **MLR**. For categorical data: **WLSMV**.
+::: {.callout-important}
+**ML** is the standard in SEM. For non-normal data: **MLR** (robust SEs + scaled chi-square). For ordinal/binary data (fewer than 5 categories): **WLSMV** via `ordered = TRUE` in lavaan (see Bollen, 2026, Ch. 7).
 :::
 :::
 
@@ -538,8 +553,8 @@ digraph nested {
   rankdir=LR;
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9];
-  M1 [label="Model 1\n(free loadings)", shape=box, style=filled, fillcolor="#e8ecf5", color="#0028a5"];
-  M2 [label="Model 2\n(equal loadings)", shape=box, style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+  M1 [label="Model 1\n(free loadings)", shape=box, style="", color="black", penwidth=1.5];
+  M2 [label="Model 2\n(equal loadings)", shape=box, style="", color="black", penwidth=1.5];
   M1 -> M2 [label="constrain\nloadings"];
 }
 ```

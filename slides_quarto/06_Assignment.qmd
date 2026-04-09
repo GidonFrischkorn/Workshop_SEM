@@ -85,12 +85,12 @@ digraph assignment_model {
   edge [fontname="Source Sans Pro", fontsize=11];
 
   // Latent variables
-  WMC [shape=ellipse, style=filled, fillcolor="#e8ecf5", color="#0028a5",
-       label="WMC", fontcolor="#0028a5", penwidth=2];
-  UPD [shape=ellipse, style=filled, fillcolor="#e8ecf5", color="#0028a5",
-       label="UPD", fontcolor="#0028a5", penwidth=2];
-  REA [shape=ellipse, style=filled, fillcolor="#e8ecf5", color="#0028a5",
-       label="REA", fontcolor="#0028a5", penwidth=2];
+  WMC [shape=ellipse, style="", color="black", penwidth=1.5,
+       label="WMC", fontcolor="black", penwidth=2];
+  UPD [shape=ellipse, style="", color="black", penwidth=1.5,
+       label="UPD", fontcolor="black", penwidth=2];
+  REA [shape=ellipse, style="", color="black", penwidth=1.5,
+       label="REA", fontcolor="black", penwidth=2];
 
   // WMC indicators
   ss [shape=box, label="SymSpan_Z", style=filled, fillcolor="white"];
@@ -111,16 +111,16 @@ digraph assignment_model {
   ns [shape=box, label="NumSeries_Z", style=filled, fillcolor="white"];
 
   // Measurement model
-  WMC -> {ss rs rds lns} [color="#0028a5"];
-  UPD -> {snb lnb kt tm} [color="#0028a5"];
-  REA -> {rav cat ls ns} [color="#0028a5"];
+  WMC -> {ss rs rds lns} [color="black"];
+  UPD -> {snb lnb kt tm} [color="black"];
+  REA -> {rav cat ls ns} [color="black"];
 
   // Structural paths
-  WMC -> REA [color="#c53030", penwidth=2.5, label="  "];
-  UPD -> REA [color="#c53030", penwidth=2.5, label="  "];
+  WMC -> REA [color="black", penwidth=2.5, label="  "];
+  UPD -> REA [color="black", penwidth=2.5, label="  "];
 
   // Latent covariance
-  WMC -> UPD [dir=both, style=dashed, color="#0028a5",
+  WMC -> UPD [dir=both, style=dashed, color="black",
               constraint=false, penwidth=1.5];
 
   // Layout helpers
@@ -199,9 +199,9 @@ digraph pipeline {
   rankdir=LR;
   bgcolor="transparent";
   node [fontname="Source Sans Pro", fontsize=13, shape=box,
-        style="filled,rounded", fillcolor="#e8ecf5", color="#0028a5",
-        fontcolor="#0028a5", penwidth=1.5];
-  edge [color="#0028a5", penwidth=1.5];
+        style="filled,rounded", fillcolor="white", color="black",
+        fontcolor="black", penwidth=1.5];
+  edge [color="black", penwidth=1.5];
 
   load [label="1. Load data\nDescriptives"];
   sep  [label="2. Separate\nCFAs"];
@@ -218,9 +218,9 @@ digraph pipeline {
   stru -> rq2 [style=invis];
 
   rq1 [label="Answers RQ1", shape=plaintext, fillcolor="transparent",
-       fontcolor="#c53030", fontsize=12, color="transparent"];
+       fontcolor="#333333", fontsize=12, color="transparent"];
   rq2 [label="Answers RQ2", shape=plaintext, fillcolor="transparent",
-       fontcolor="#c53030", fontsize=12, color="transparent"];
+       fontcolor="#333333", fontsize=12, color="transparent"];
 
   {rank=same; comp; rq1}
   {rank=same; stru; rq2}

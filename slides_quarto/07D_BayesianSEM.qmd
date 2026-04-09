@@ -1,0 +1,462 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Optional Module D: Bayesian SEM"
+author: "Gidon Frischkorn"
+institute: "Psychologisches Institut, Universität Zürich"
+date: "September 2026"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    transition: fade
+    code-fold: false
+    highlight-style: github
+    fig-align: center
+    width: 1280
+    height: 720
+    logo: images/uzh_logo.png
+    chalkboard: false
+    navigation-mode: linear
+    controls: true
+    progress: true
+revealjs-plugins:
+  - editable
+filters:
+  - editable
+execute:
+  echo: true
+  eval: false
+---
+
+## Day 3 Morning: Overview {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Yesterday {style="opacity: 0.6;"}
+
+- ML estimation minimizes discrepancy
+- Fit indices: $\chi^2$, RMSEA, CFI
+- Applied: mediation, invariance, troubleshooting
+:::
+
+::: {.column width="50%"}
+### Today
+
+| Time | Topic |
+|------|-------|
+| 9:15--10:00 | Bayesian estimation |
+| 10:15--10:45 | Bayesian fit & comparison |
+| 10:45--11:30 | Exercise 8: Bayesian CFA |
+| 11:30--12:00 | Reporting SEM results |
+:::
+
+::::
+
+::: {.notes}
+Quick Day 2 recap. Today covers Bayesian estimation as an alternative to ML, then wraps up with practical reporting advice.
+:::
+
+## Same Model, Different Result {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Frequentist (ML)
+
+::: {.fragment}
+```
+Variances:
+                   Estimate  Std.Err  z-value
+    .item3          -0.024    0.031   -0.774
+```
+
+[Negative variance -- impossible!]{style="color: #c53030; font-weight: 600; font-size: 1.1em;"}
+:::
+:::
+
+::: {.column width="50%"}
+### Bayesian (blavaan)
+
+::: {.fragment}
+```
+Variances:
+                   Estimate  Post.SD  95% CI
+    .item3           0.038    0.021   [0.006, 0.084]
+```
+
+[Proper positive estimate]{style="color: #28a745; font-weight: 600; font-size: 1.1em;"}
+:::
+:::
+
+::::
+
+::: {.fragment}
+[What changed?]{style="font-size: 1.4em; font-weight: 700; color: #0028a5; display: block; text-align: center; margin-top: 0.5em;"}
+:::
+
+::: {.notes}
+This is the hook. Both outputs come from the same model and data. The frequentist solution produces an impossible negative variance. The Bayesian solution, with a prior constraining variances to be positive, gives a sensible result. This motivates the entire Bayesian section.
+:::
+
+## {.section-divider}
+
+### A Different Way to Fit Models: Bayesian Estimation
+
+::: {.notes}
+We now move from frequentist to Bayesian estimation. The key question is: what changes, what stays the same, and when should you choose one over the other?
+:::
+
+## Frequentist vs. Bayesian -- The Core Difference {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Frequentist (ML)
+
+::: {.fragment}
+Point estimate with confidence interval
+
+*"What value maximizes the likelihood?"*
+
+Single best estimate + error bars
+:::
+:::
+
+::: {.column width="50%"}
+### Bayesian
+
+::: {.fragment}
+Full posterior distribution
+
+*"What values are plausible?"*
+
+Entire distribution of plausible values
+:::
+:::
+
+::::
+
+::: {.fragment}
+::: {.formula-box}
+$$P(\theta | D) \propto P(D | \theta) \cdot P(\theta)$$
+
+Posterior $\propto$ Likelihood $\times$ Prior
+:::
+:::
+
+::: {.notes}
+Frequentist gives a point estimate. Bayesian gives the full distribution of plausible values. With large samples and weak priors, both converge.
+:::
+
+## The Three Components {.smaller}
+
+::: {.fragment}
+[Prior $P(\theta)$]{style="background-color: #0028a5; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Belief before seeing data
+
+- Wide/flat = vague; Narrow = informative
+:::
+
+::: {.fragment}
+[Likelihood $P(D|\theta)$]{style="background-color: #c53030; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Data's contribution (same as ML)
+
+- Larger samples = sharper likelihood
+:::
+
+::: {.fragment}
+[Posterior $P(\theta|D)$]{style="background-color: #7c3aed; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Updated belief after data
+
+- More data = posterior dominated by likelihood
+:::
+
+::: {.fragment}
+::: {.formula-box}
+[Prior]{style="color: #0028a5; font-weight: 600;"} $\times$ [Likelihood]{style="color: #c53030; font-weight: 600;"} $\rightarrow$ [Posterior]{style="color: #7c3aed; font-weight: 600;"}
+:::
+:::
+
+::: {.notes}
+Three components in single-column layout. Prior encodes expectations -- blavaan defaults are uninformative. Likelihood is the same function as ML. Posterior combines both. More data means the posterior is dominated by likelihood.
+:::
+
+## Prior $\times$ Likelihood $=$ Posterior {.smaller .scrollable}
+
+```{ojs}
+//| echo: false
+viewof priorMu = Inputs.range([-2, 2], {value: 0, step: 0.1, label: "Prior Mean"})
+viewof priorSigma = Inputs.range([0.1, 5], {value: 1, step: 0.1, label: "Prior SD"})
+viewof N = Inputs.range([5, 500], {value: 50, step: 5, label: "Sample Size (N)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const trueMean = 0.6;
+  const likeSigma = 2 / Math.sqrt(N);
+
+  // Posterior (conjugate normal-normal)
+  const postPrec = 1/(priorSigma**2) + 1/(likeSigma**2);
+  const postMu = (priorMu/(priorSigma**2) + trueMean/(likeSigma**2)) / postPrec;
+  const postSigma = Math.sqrt(1/postPrec);
+
+  // Generate x values
+  const xMin = Math.min(priorMu - 3*priorSigma, trueMean - 3*likeSigma, postMu - 3*postSigma);
+  const xMax = Math.max(priorMu + 3*priorSigma, trueMean + 3*likeSigma, postMu + 3*postSigma);
+  const xs = d3.range(xMin, xMax, (xMax-xMin)/200);
+
+  function dnorm(x, mu, sigma) {
+    return Math.exp(-0.5*((x-mu)/sigma)**2) / (sigma * Math.sqrt(2*Math.PI));
+  }
+
+  const data = xs.flatMap(x => [
+    {x, y: dnorm(x, priorMu, priorSigma), dist: "Prior"},
+    {x, y: dnorm(x, trueMean, likeSigma), dist: "Likelihood"},
+    {x, y: dnorm(x, postMu, postSigma), dist: "Posterior"}
+  ]);
+
+  return Plot.plot({
+    marks: [
+      Plot.line(data, {x: "x", y: "y", stroke: "dist", strokeWidth: 2.5}),
+      Plot.ruleY([0])
+    ],
+    color: {domain: ["Prior", "Likelihood", "Posterior"],
+            range: ["#0028a5", "#c53030", "#7c3aed"],
+            legend: true},
+    width: 700, height: 350,
+    x: {label: "Parameter value (\u03b8)"},
+    y: {label: "Density"}
+  });
+}
+```
+
+**Key insight:** With large N, the prior barely matters. With small N, informative priors can prevent improper solutions.
+
+::: {.notes}
+Most important slide for intuition. Let students play with the sliders. Start with a narrow prior and small N -- the prior dominates. Increase N -- data takes over. Widen the prior -- posterior approximates likelihood even at small N. Key lesson: prior influence is inversely proportional to sample size.
+:::
+
+## Why Bayesian for SEM? {.smaller}
+
+| Advantage | Explanation |
+|-----------|-------------|
+| No improper solutions | Priors constrain variances, correlations |
+| Small sample support | Prior supplements limited data |
+| Direct probability statements | "95% probability loading $\in$ [.5, .8]" |
+| Flexible model comparison | LOO-IC works for non-nested models |
+
+::: {.notes}
+Four practical advantages in a compact table. The first is most relevant: priors prevent Heywood cases. The third appeals to researchers: credible intervals have direct probability interpretation.
+:::
+
+## blavaan -- Bayesian lavaan {.smaller}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+### Key Differences
+
+- `bcfa()` replaces `cfa()`
+- Same model syntax
+- Uses **Stan** (MCMC) internally
+:::
+
+::: {.column width="55%"}
+### Code
+
+```r
+library(blavaan)
+
+fit <- bcfa(model, data = data,
+            std.lv = TRUE,
+            sample = 1000,    # MCMC samples
+            burnin = 500)     # warmup samples
+
+summary(fit, standardized = TRUE)
+```
+
+::: {.callout-important}
+MCMC is slow! Workshop: 1000 samples. Real analysis: 5000+.
+:::
+:::
+
+::::
+
+::: {.notes}
+blavaan is a drop-in replacement. Only the function name changes. Under the hood, it translates to Stan code.
+:::
+
+## MCMC Diagnostics -- Traceplots {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Good Traceplot
+
+"Fuzzy caterpillar" -- chains mixing well
+
+```r
+plot(fit, "trace")
+```
+:::
+
+::: {.column width="50%"}
+### Bad Traceplot
+
+Trending or stuck chains -- not converged
+
+Chains drifting, not overlapping
+:::
+
+::::
+
+::: {.fragment}
+[Always check traceplots before interpreting!]{style="font-size: 1.2em; font-weight: 700; color: #0028a5; display: block; text-align: center; margin-top: 0.5em;"}
+:::
+
+::: {.notes}
+Traceplot should look like a hairy caterpillar -- random fluctuation around a stable mean. Trending or stuck chains mean non-convergence; increase burnin or sample.
+:::
+
+## MCMC Diagnostics -- Statistics {.smaller}
+
+| Diagnostic | Target | Meaning |
+|------------|--------|---------|
+| R-hat (PSR) | $\approx 1.00$ | Chains have converged |
+| $n_{\text{eff}}$ | > 400 | Enough effective samples |
+| Traceplots | "Caterpillar" | Visual convergence check |
+
+::: {.callout-important}
+R-hat > 1.05 $\rightarrow$ do **not** interpret results
+:::
+
+::: {.notes}
+PSR (Potential Scale Reduction, R-hat) should be close to 1.00. Effective sample size (neff) should be at least 400 for reliable estimates.
+:::
+
+## Bayesian Fit Evaluation {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### PPp (Posterior Predictive p)
+
+| PPp Value | Interpretation |
+|-----------|---------------|
+| PPp $\approx$ .50 | Good fit |
+| PPp < .05 | Poor fit |
+
+Reported automatically by `blavaan`.
+:::
+
+::: {.column width="50%"}
+### Bayesian RMSEA & CFI
+
+Same interpretation as frequentist. Requires fitting a **null model manually**.
+
+```r
+# Fit null model separately
+fit_null <- bcfa(null_model, data = data)
+
+# Compute Bayesian fit indices
+blavFitIndices(fit,
+  baseline.model = fit_null)
+```
+:::
+
+::::
+
+::: {.notes}
+PPp is the primary Bayesian fit index. Near .50 means good fit. Unlike frequentist chi-square, PPp is not directly sample-size sensitive.
+:::
+
+## Bayesian Model Comparison {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Use These
+
+| Index | Description |
+|-------|-------------|
+| **LOO-IC** | Leave-one-out IC |
+| **WAIC** | Widely applicable IC |
+
+**Lower = better** (same as AIC/BIC)
+
+```r
+blavCompare(fit1, fit2)
+```
+:::
+
+::: {.column width="50%"}
+### Avoid These
+
+::: {.callout-important}
+**Bayes Factors:** Computationally unreliable for SEM
+
+**Frequentist LRT:** Does not apply to Bayesian models
+:::
+:::
+
+::::
+
+::: {.notes}
+LOO-IC and WAIC are the Bayesian analogues of AIC/BIC. blavCompare() reports the difference and SE.
+:::
+
+## Exercise 8: Bayesian CFA {.exercise-slide .smaller}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_08_BayesianCFA.R`
+:::
+
+### Steps
+
+1. Fit 3-factor and 1-factor models with `bcfa()`
+2. Check MCMC diagnostics (traceplots, R-hat)
+3. Compute Bayesian fit indices with `blavFitIndices()`
+4. Compare models using `blavCompare()`
+5. **Compare to your frequentist results**
+
+**Time:** ~45 minutes (includes MCMC computation time)
+
+::: {.notes}
+MCMC takes ~2-3 minutes per model. While waiting, students can review their frequentist results. Key question: are Bayesian and frequentist estimates similar? With N=301 and weak priors, they should be nearly identical.
+:::
+
+## {.question-slide}
+
+### What are your questions about Bayesian SEM?
+
+::: {.notes}
+Open the floor for questions before moving to the reporting section.
+:::
+
+## Frequentist vs. Bayesian -- When? {.smaller}
+
+| Scenario | Recommendation |
+|----------|---------------|
+| Large N, normal data | Either approach works |
+| Small N (< 100) | Bayesian (priors help) |
+| Heywood cases | Bayesian (priors prevent) |
+| Complex multi-group model | Bayesian (better convergence) |
+| Fast computation needed | Frequentist (ML is fast) |
+| Direct probability statements | Bayesian (credible intervals) |
+
+::: {.notes}
+Practical decision guide. With typical N > 200 and well-specified models, both give similar results. Choose Bayesian when it solves a specific problem. Bollen (2026, Section 6.8) discusses Bayesian SEM as a way to incorporate prior information, handle small samples, and avoid improper solutions through constrained priors.
+:::
+
+## Module Summary {.smaller}
+
+### Three Takeaways
+
+::: {.incremental}
+1. Bayesian SEM = tool in your toolbox, not a replacement for ML
+2. Large N + weak priors → results converge with frequentist
+3. Choose Bayesian when it solves a specific problem (small N, Heywood, complex models)
+:::
+
+::: {.notes}
+Wrap up the Bayesian module. The key message is pragmatic: Bayesian estimation is a powerful alternative that solves specific problems. It is not inherently better or worse than ML. With sufficient data and well-specified models, both approaches give very similar results. Use Bayesian when you have a concrete reason to do so.
+:::

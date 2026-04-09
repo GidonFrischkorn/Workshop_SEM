@@ -77,40 +77,40 @@ digraph med {
   layout=neato; splines=true;
 
   M [label="M", pos="2.5,2.5!", shape=ellipse, width=1.2, height=0.8,
-     style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=14];
+     style="", color="black", penwidth=1.5, fontsize=14];
   X [label="X", pos="0,0!", shape=ellipse, width=1.2, height=0.8,
-     style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=14];
+     style="", color="black", penwidth=1.5, fontsize=14];
   Y [label="Y", pos="5,0!", shape=ellipse, width=1.2, height=0.8,
-     style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=14];
+     style="", color="black", penwidth=1.5, fontsize=14];
 
   // Indicators for X
   x1 [label="x1", pos="-1.2,-1.2!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   x2 [label="x2", pos="0,-1.2!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   x3 [label="x3", pos="1.2,-1.2!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
 
   // Indicators for M
   m1 [label="m1", pos="1.3,3.7!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   m2 [label="m2", pos="2.5,3.7!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   m3 [label="m3", pos="3.7,3.7!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
 
   // Indicators for Y
   y1 [label="y1", pos="3.8,-1.2!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y2 [label="y2", pos="5,-1.2!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y3 [label="y3", pos="6.2,-1.2!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
 
   // Structural paths
-  X -> M [label="a", fontsize=13, color="#0028a5", penwidth=2.0];
-  M -> Y [label="b", fontsize=13, color="#0028a5", penwidth=2.0];
-  X -> Y [label="c", fontsize=13, color="#0028a5", penwidth=2.0];
+  X -> M [label="a", fontsize=13, color="black", penwidth=2.0];
+  M -> Y [label="b", fontsize=13, color="black", penwidth=2.0];
+  X -> Y [label="c", fontsize=13, color="black", penwidth=2.0];
 
   // Measurement paths
   X -> x1; X -> x2; X -> x3;
@@ -200,44 +200,44 @@ digraph poldem {
 
   // Latent variables
   eco60 [label="eco60", pos="0,2!", shape=ellipse, width=1.2, height=0.7,
-         style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=12];
+         style="", color="black", penwidth=1.5, fontsize=12];
   dem60 [label="dem60", pos="3.5,2!", shape=ellipse, width=1.2, height=0.7,
-         style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=12];
+         style="", color="black", penwidth=1.5, fontsize=12];
   dem65 [label="dem65", pos="7,2!", shape=ellipse, width=1.2, height=0.7,
-         style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=12];
+         style="", color="black", penwidth=1.5, fontsize=12];
 
   // eco60 indicators
   x1 [label="x1", pos="-0.8,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   x2 [label="x2", pos="0,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   x3 [label="x3", pos="0.8,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
 
   // dem60 indicators
   y1 [label="y1", pos="2.5,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y2 [label="y2", pos="3.2,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y3 [label="y3", pos="3.8,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y4 [label="y4", pos="4.5,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
 
   // dem65 indicators
   y5 [label="y5", pos="6,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y6 [label="y6", pos="6.7,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y7 [label="y7", pos="7.3,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   y8 [label="y8", pos="8,0.5!", shape=box, width=0.5, height=0.35,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
 
   // Structural paths
-  eco60 -> dem60 [label="a", color="#0028a5", penwidth=1.8];
-  dem60 -> dem65 [label="b", color="#0028a5", penwidth=1.8];
-  eco60 -> dem65 [label="c", color="#0028a5", penwidth=1.8];
+  eco60 -> dem60 [label="a", color="black", penwidth=1.8];
+  dem60 -> dem65 [label="b", color="black", penwidth=1.8];
+  eco60 -> dem65 [label="c", color="black", penwidth=1.8];
 
   // Measurement paths
   eco60 -> x1; eco60 -> x2; eco60 -> x3;
@@ -245,10 +245,10 @@ digraph poldem {
   dem65 -> y5; dem65 -> y6; dem65 -> y7; dem65 -> y8;
 
   // Residual correlations (same items at two time points)
-  y1 -> y5 [dir=both, style=dashed, color="#0028a5", constraint=false];
-  y2 -> y6 [dir=both, style=dashed, color="#0028a5", constraint=false];
-  y3 -> y7 [dir=both, style=dashed, color="#0028a5", constraint=false];
-  y4 -> y8 [dir=both, style=dashed, color="#0028a5", constraint=false];
+  y1 -> y5 [dir=both, style=dashed, color="black", constraint=false];
+  y2 -> y6 [dir=both, style=dashed, color="black", constraint=false];
+  y3 -> y7 [dir=both, style=dashed, color="black", constraint=false];
+  y4 -> y8 [dir=both, style=dashed, color="black", constraint=false];
 }
 ```
 
@@ -305,34 +305,34 @@ digraph invariance_q {
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FA [label="F", pos="1.5,2!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     a1 [label="x1", pos="0.5,0.5!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a2 [label="x2", pos="1.5,0.5!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.5,0.5!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     FA -> a1; FA -> a2; FA -> a3;
   }
 
   // Question mark
   Q [label="=?", pos="4,1.5!", shape=plaintext, fontsize=28,
-     fontcolor="#0028a5", fontname="Source Sans Pro"];
+     fontcolor="black", fontname="Source Sans Pro"];
 
   // Group B
   subgraph cluster_B {
     label="Group B"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FB [label="F", pos="6.5,2!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     b1 [label="x1", pos="5.5,0.5!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b2 [label="x2", pos="6.5,0.5!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.5,0.5!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     FB -> b1; FB -> b2; FB -> b3;
   }
 }
@@ -385,15 +385,15 @@ digraph configural {
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     FA -> a1 [label="λ₁ₐ", fontsize=8];
     FA -> a2 [label="λ₂ₐ", fontsize=8];
     FA -> a3 [label="λ₃ₐ", fontsize=8];
@@ -402,15 +402,15 @@ digraph configural {
   // Group B
   subgraph cluster_B {
     label="Group B"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     FB -> b1 [label="λ₁ᵦ", fontsize=8];
     FB -> b2 [label="λ₂ᵦ", fontsize=8];
     FB -> b3 [label="λ₃ᵦ", fontsize=8];
@@ -445,40 +445,40 @@ digraph metric {
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
-    FA -> a1 [label="λ₁", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FA -> a2 [label="λ₂", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FA -> a3 [label="λ₃", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
+        style="", color="black", penwidth=1.0];
+    FA -> a1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
   }
 
   // Group B
   subgraph cluster_B {
     label="Group B"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
-    FB -> b1 [label="λ₁", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FB -> b2 [label="λ₂", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FB -> b3 [label="λ₃", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
+        style="", color="black", penwidth=1.0];
+    FB -> b1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
   }
 
   // Equality sign
   eq [label="λ =", pos="4,1.8!", shape=plaintext, fontsize=16,
-      fontcolor="#c53030", fontname="Source Sans Pro"];
+      fontcolor="#333333", fontname="Source Sans Pro"];
 
   // Label
   lbl [label="Loadings constrained equal (red)", pos="4,0!", shape=plaintext,
@@ -509,56 +509,56 @@ digraph scalar {
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
-    FA -> a1 [label="λ₁", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FA -> a2 [label="λ₂", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FA -> a3 [label="λ₃", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
+        style="", color="black", penwidth=1.0];
+    FA -> a1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
 
     // Intercepts
     ia1 [label="τ₁", pos="-0.3,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#dc6800"];
+         fontcolor="black"];
     ia2 [label="τ₂", pos="0.9,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#dc6800"];
+         fontcolor="black"];
     ia3 [label="τ₃", pos="2.1,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#dc6800"];
+         fontcolor="black"];
   }
 
   // Group B
   subgraph cluster_B {
     label="Group B"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
-    FB -> b1 [label="λ₁", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FB -> b2 [label="λ₂", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FB -> b3 [label="λ₃", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
+        style="", color="black", penwidth=1.0];
+    FB -> b1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
 
     // Intercepts
     ib1 [label="τ₁", pos="4.7,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#dc6800"];
+         fontcolor="black"];
     ib2 [label="τ₂", pos="5.9,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#dc6800"];
+         fontcolor="black"];
     ib3 [label="τ₃", pos="7.1,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#dc6800"];
+         fontcolor="black"];
   }
 
   // Labels
   eq [label="λ = , τ =", pos="4,1.8!", shape=plaintext, fontsize=14,
-      fontcolor="#dc6800", fontname="Source Sans Pro"];
+      fontcolor="black", fontname="Source Sans Pro"];
   lbl [label="Loadings (red) + intercepts (orange) constrained", pos="4,0!",
        shape=plaintext, fontsize=11, fontcolor="#4a5568"];
 }
@@ -587,56 +587,56 @@ digraph strict_inv {
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
-    FA -> a1 [label="λ₁", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FA -> a2 [label="λ₂", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FA -> a3 [label="λ₃", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
+        style="", color="black", penwidth=1.0];
+    FA -> a1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
 
     // Residuals
     ea1 [label="θ₁", pos="-0.3,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#28a745"];
+         fontcolor="black"];
     ea2 [label="θ₂", pos="0.9,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#28a745"];
+         fontcolor="black"];
     ea3 [label="θ₃", pos="2.1,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#28a745"];
+         fontcolor="black"];
   }
 
   // Group B
   subgraph cluster_B {
     label="Group B"; fontname="Source Sans Pro"; fontsize=12;
-    style=rounded; color="#0028a5";
+    style=rounded; color="black";
     FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
-        style=filled, fillcolor="#e8ecf5", color="#0028a5"];
+        style="", color="black", penwidth=1.5];
     b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
+        style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
-        style=filled, fillcolor="#c0c8d4"];
-    FB -> b1 [label="λ₁", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FB -> b2 [label="λ₂", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
-    FB -> b3 [label="λ₃", fontsize=8, color="#c53030", fontcolor="#c53030", penwidth=2.0];
+        style="", color="black", penwidth=1.0];
+    FB -> b1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
 
     // Residuals
     eb1 [label="θ₁", pos="4.7,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#28a745"];
+         fontcolor="black"];
     eb2 [label="θ₂", pos="5.9,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#28a745"];
+         fontcolor="black"];
     eb3 [label="θ₃", pos="7.1,0.3!", shape=plaintext, fontsize=8,
-         fontcolor="#28a745"];
+         fontcolor="black"];
   }
 
   // Labels
   eq [label="λ = , τ = , θ =", pos="4,1.8!", shape=plaintext, fontsize=14,
-      fontcolor="#28a745", fontname="Source Sans Pro"];
+      fontcolor="black", fontname="Source Sans Pro"];
   lbl [label="All measurement parameters constrained equal", pos="4,0!",
        shape=plaintext, fontsize=11, fontcolor="#4a5568"];
 }
@@ -704,22 +704,22 @@ digraph flowchart {
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   rankdir=TB;
 
-  start [label="Fit configural\nmodel", shape=box, fillcolor="#e8ecf5",
-         color="#0028a5"];
-  metric [label="Add metric\nconstraints", shape=box, fillcolor="#e8ecf5",
-          color="#0028a5"];
-  mtest [label="Delta-CFI\n< .01?", shape=diamond, fillcolor="#fff8f0",
-         color="#dc6800"];
-  scalar [label="Add scalar\nconstraints", shape=box, fillcolor="#e8ecf5",
-          color="#0028a5"];
-  stest [label="Delta-CFI\n< .01?", shape=diamond, fillcolor="#fff8f0",
-         color="#dc6800"];
-  mhold [label="Metric\nholds!", shape=box, fillcolor="#f0fff4",
-         color="#28a745"];
-  shold [label="Scalar\nholds!", shape=box, fillcolor="#f0fff4",
-         color="#28a745"];
+  start [label="Fit configural\nmodel", shape=box, fillcolor="white",
+         color="black"];
+  metric [label="Add metric\nconstraints", shape=box, fillcolor="white",
+          color="black"];
+  mtest [label="Delta-CFI\n< .01?", shape=diamond, fillcolor="white",
+         color="black"];
+  scalar [label="Add scalar\nconstraints", shape=box, fillcolor="white",
+          color="black"];
+  stest [label="Delta-CFI\n< .01?", shape=diamond, fillcolor="white",
+         color="black"];
+  mhold [label="Metric\nholds!", shape=box, fillcolor="white",
+         color="black"];
+  shold [label="Scalar\nholds!", shape=box, fillcolor="white",
+         color="black"];
   partial [label="Check modindices\nFree worst item\nTest partial invariance",
-           shape=box, fillcolor="#fff0f0", color="#c53030"];
+           shape=box, fillcolor="white", color="black"];
 
   start -> metric;
   metric -> mtest;
@@ -905,21 +905,21 @@ digraph heywood {
   layout=neato; splines=true;
 
   F [label="F", pos="2,2.5!", shape=ellipse, width=1.0, height=0.7,
-     style=filled, fillcolor="#e8ecf5", color="#0028a5", fontsize=13];
+     style="", color="black", penwidth=1.5, fontsize=13];
 
   x1 [label="x1", pos="0.5,0.8!", shape=box, width=0.6, height=0.4,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   x2 [label="x2", pos="2,0.8!", shape=box, width=0.6, height=0.4,
-      style=filled, fillcolor="#c0c8d4"];
+      style="", color="black", penwidth=1.0];
   x3 [label="x3", pos="3.5,0.8!", shape=box, width=0.6, height=0.4,
-      style=filled, fillcolor="#fff0f0", color="#c53030", penwidth=2.0];
+      style=filled, fillcolor="white", color="black", penwidth=2.0];
 
   F -> x1; F -> x2;
-  F -> x3 [color="#c53030", penwidth=2.0];
+  F -> x3 [color="black", penwidth=2.0];
 
   // Negative residual
   neg [label="θ₃ < 0", pos="3.5,0!", shape=plaintext, fontsize=10,
-       fontcolor="#c53030"];
+       fontcolor="#333333"];
 }
 ```
 
@@ -945,18 +945,18 @@ digraph heywood_decision {
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
   rankdir=TB;
 
-  problem [label="Negative variance\nestimate detected", fillcolor="#fff0f0",
-           color="#c53030", width=3];
+  problem [label="Negative variance\nestimate detected", fillcolor="white",
+           color="black", width=3];
   test [label="Is the estimate\nsignificantly < 0?\n(p < .05?)", shape=diamond,
-        fillcolor="#fff8f0", color="#dc6800", width=3];
-  fix [label="Fix variance to zero\n(boundary estimate)", fillcolor="#f0fff4",
-       color="#28a745", width=3];
-  recon [label="Reconsider model\nstructure", fillcolor="#fff0f0",
-         color="#c53030", width=3];
-  merge [label="Merge highly\ncorrelated factors?", fillcolor="#e8ecf5",
-         color="#0028a5", width=3];
-  bayes [label="Try Bayesian priors\non variances", fillcolor="#e8ecf5",
-         color="#0028a5", width=3];
+        fillcolor="white", color="black", width=3];
+  fix [label="Fix variance to zero\n(boundary estimate)", fillcolor="white",
+       color="black", width=3];
+  recon [label="Reconsider model\nstructure", fillcolor="white",
+         color="black", width=3];
+  merge [label="Merge highly\ncorrelated factors?", fillcolor="white",
+         color="black", width=3];
+  bayes [label="Try Bayesian priors\non variances", fillcolor="white",
+         color="black", width=3];
 
   problem -> test;
   test -> fix [label="p > .05"];
@@ -1043,23 +1043,23 @@ digraph strategy {
   rankdir=TB;
 
   step1 [label="Step 1: Fit measurement models\nSEPARATELY for each construct",
-         fillcolor="#e8ecf5", color="#0028a5", width=4];
+         fillcolor="white", color="black", width=4];
   check1 [label="Loadings significant?\nFit acceptable?",
-          shape=diamond, fillcolor="#fff8f0", color="#dc6800", width=3];
+          shape=diamond, fillcolor="white", color="black", width=3];
   fix1 [label="Fix issues:\nRemove weak items\nCheck cross-loadings",
-        fillcolor="#fff0f0", color="#c53030", width=3];
+        fillcolor="white", color="black", width=3];
   step2 [label="Step 2: Combine all constructs\ninto one CFA",
-         fillcolor="#e8ecf5", color="#0028a5", width=4];
+         fillcolor="white", color="black", width=4];
   check2 [label="Combined fit OK?\nDiscriminant validity?",
-          shape=diamond, fillcolor="#fff8f0", color="#dc6800", width=3];
+          shape=diamond, fillcolor="white", color="black", width=3];
   fix2 [label="Fix issues:\nMerge overlapping factors\nAdd justified covariances",
-        fillcolor="#fff0f0", color="#c53030", width=3];
+        fillcolor="white", color="black", width=3];
   step3 [label="Step 3: Add structural paths\n(regressions between latent variables)",
-         fillcolor="#e8ecf5", color="#0028a5", width=4];
+         fillcolor="white", color="black", width=4];
   check3 [label="Structural fit OK?\nPaths significant?",
-          shape=diamond, fillcolor="#fff8f0", color="#dc6800", width=3];
+          shape=diamond, fillcolor="white", color="black", width=3];
   done [label="Interpret & report",
-        fillcolor="#f0fff4", color="#28a745", width=3];
+        fillcolor="white", color="black", width=3];
 
   step1 -> check1;
   check1 -> step2 [label="Yes"];
@@ -1123,14 +1123,87 @@ Reduce complexity
 Wrap up the troubleshooting section with four practical keywords. First, search the literature and internet -- many people have had the same problem and posted solutions on forums like lavaan's Google Group or Cross Validated. Second, be patient -- SEM troubleshooting takes time and iteration. Third, build step by step: measurement first, then structural. Fourth, reduce complexity when needed: fewer parameters, item parcels, or simpler factor structures. Bayesian estimation, which we cover tomorrow morning, provides another powerful tool -- informative priors can regularize estimates and prevent boundary violations.
 :::
 
+## Outliers and Influential Cases {.smaller}
+
+::: {.callout-important}
+A single outlying case can distort fit indices and parameter estimates (Bollen, 2026, Sections 5.8 & 6.6).
+:::
+
+::: {.incremental}
+- **Mahalanobis distance:** detect multivariate outliers before fitting
+- **Case-level contributions:** `lavInspect(fit, "case.idx")` identifies influential cases
+- **Sensitivity check:** refit without flagged cases -- do conclusions change?
+- **Never delete without justification** -- document any exclusions
+:::
+
+::: {.notes}
+Bollen (2026) devotes sections in both the CFA and full SEM chapters to outliers and influential cases. In SEM, a single observation can disproportionately affect fit statistics and parameter estimates. Practical advice: compute Mahalanobis distances on the raw data to flag multivariate outliers. After fitting, use lavaan's case diagnostics to identify influential observations. Then refit without them as a sensitivity analysis. If conclusions change substantially, investigate those cases carefully. Never silently delete observations.
+:::
+
+---
+
+## {.section-divider}
+
+### Reporting SEM Results
+
+::: {.notes}
+Before we finish Day 2, let's cover how to report SEM results. This ensures everyone has the reporting framework regardless of which optional module they choose tomorrow.
+:::
+
+---
+
+## A Well-Written Results Paragraph {.smaller}
+
+::: {.fragment fragment-index=1}
+> "A three-factor CFA with Working Memory Capacity (4 indicators), Updating (4 indicators), and Reasoning (4 indicators) was fitted using [maximum likelihood estimation in lavaan 0.6-19 (Rosseel, 2012)]{.fragment .highlight-blue fragment-index=3}. [Missing data were handled using full information maximum likelihood (FIML)]{.fragment .highlight-blue fragment-index=4}. The model showed acceptable fit, [$\chi^2$(51) = 85.31, p = .002, CFI = .953, RMSEA = .047 [90% CI: .028, .065], SRMR = .041]{.fragment .highlight-blue fragment-index=5}. All [standardized factor loadings were significant and ranged from .42 to .81]{.fragment .highlight-blue fragment-index=6} (all ps < .001). The [correlation between WMC and Updating was r = .72 [95% CI: .63, .81]]{.fragment .highlight-blue fragment-index=7}, suggesting substantial but not complete overlap between these constructs."
+:::
+
+::: {.fragment fragment-index=2}
+[What elements do you notice?]{style="font-size: 1.3em; font-weight: 700; display: block; text-align: center; margin-top: 0.5em;"}
+:::
+
+::: {.notes}
+Before giving the checklist, let students discover the elements themselves. This activates their analytical reading. They should notice: software version, estimator, missing data note, fit indices with CIs, loading range, factor correlations.
+:::
+
+## Methods Checklist {.smaller}
+
+::: {.incremental}
+1. **Software and version** reported
+2. **Estimator** specified (ML, MLR, Bayesian)
+3. **Missing data** handling described
+4. **Model specification** justified
+5. **Fit evaluation criteria** stated
+6. **Model comparison strategy** described
+7. **Sample size justification** provided
+:::
+
+::: {.notes}
+Seven items for the methods section. Be specific: 'lavaan 0.6-19 in R 4.4.0', not just 'lavaan'. Specify MLR if using robust SEs. State FIML vs. listwise. Describe which fit indices and thresholds you use. Sample size justification is increasingly expected by reviewers.
+:::
+
+## Results Reporting Sequence {.smaller}
+
+::: {.fragment}
+**1.** Descriptive statistics & correlations $\rightarrow$ **2.** Measurement model $\rightarrow$ **3.** Model comparison $\rightarrow$ **4.** Structural results $\rightarrow$ **5.** Path diagram
+:::
+
+::: {.callout-note}
+Always report: $\chi^2$(df), p, CFI, RMSEA + 90% CI, SRMR
+:::
+
+::: {.notes}
+Results follow a logical sequence. Start with descriptives. Then measurement model -- if it fails, structural results are uninterpretable. Then comparison and structural results. Always include a path diagram.
+:::
+
 ---
 
 ## {.question-slide}
 
 ### Questions? Preview of Day 3
 
-Tomorrow: Bayesian SEM + Assignment
+Tomorrow: Optional Modules (your choice) + Assignment
 
 ::: {.notes}
-Final questions for Day 2. Preview Day 3: Bayesian SEM in the morning -- an alternative estimation approach that can help with several problems we discussed today, including non-convergence and Heywood cases. Informative priors act as soft constraints that prevent impossible estimates. Then the full afternoon is reserved for assignment work, where students will apply everything from all three days to their own research questions or provided datasets.
+Final questions for Day 2. Preview Day 3: Wednesday morning offers optional modules -- you'll choose from Bayesian SEM, DAGs & Causal Reasoning, or Regression as SEM. The afternoon is reserved for assignment work, where you'll apply everything from all three days to your own analysis.
 :::

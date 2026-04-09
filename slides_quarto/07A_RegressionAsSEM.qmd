@@ -1,0 +1,227 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Optional Module A: Regression as SEM & Measurement Error"
+author: "Gidon Frischkorn"
+institute: "Psychologisches Institut, Universitat Zurich"
+date: "September 2026"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    transition: fade
+    code-fold: false
+    highlight-style: github
+    fig-align: center
+    width: 1280
+    height: 720
+    logo: images/uzh_logo.png
+    chalkboard: false
+    navigation-mode: linear
+    controls: true
+    progress: true
+revealjs-plugins:
+  - editable
+filters:
+  - editable
+execute:
+  echo: true
+  eval: false
+---
+
+## Module Overview {.smaller}
+
+| Time | Content |
+|------|---------|
+| 0:00--0:20 | Regression as a special case of SEM |
+| 0:20--0:35 | Consequences of measurement error |
+| 0:35--1:15 | Exercise: OLS vs. SEM comparison |
+
+**Prerequisites:** Sessions 1--3 (Specification, CFA, Fitting).
+
+::: {.notes}
+This module shows that ordinary regression is a special case of SEM where all variables are observed. We then demonstrate what happens when regression ignores measurement error in predictors -- biased coefficients -- and how SEM corrects this. Based on Bollen (2026, Chapters 3.2, 3.3, and 3.9).
+:::
+
+## Regression as SEM {.smaller}
+
+```{dot}
+//| eval: true
+//| echo: false
+//| fig-width: 9
+//| fig-height: 3.5
+digraph reg_sem {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
+  layout=neato; splines=true;
+  bgcolor="transparent";
+
+  subgraph cluster_reg {
+    label="Regression (all observed)"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=13; style=dashed; color="#333333";
+
+    X1a [label="X₁", pos="0.5,1!", shape=box, style="", color="black", penwidth=1.0];
+    X2a [label="X₂", pos="0.5,2.5!", shape=box, style="", color="black", penwidth=1.0];
+    Ya [label="Y", pos="3,1.75!", shape=box, style="", color="black", penwidth=1.0];
+    ea [label="ε", pos="4.5,1.75!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+    X1a -> Ya [label="β₁"];
+    X2a -> Ya [label="β₂"];
+    ea -> Ya;
+    X1a -> X2a [dir=both, style=bold];
+  }
+
+  subgraph cluster_sem {
+    label="Full SEM (with latent variables)"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=13; style=dashed; color="#333333";
+
+    LX1 [label="ξ₁", pos="6,2.5!", shape=ellipse, style="", color="black", penwidth=1.5];
+    LX2 [label="ξ₂", pos="6,1!", shape=ellipse, style="", color="black", penwidth=1.5];
+    LY [label="η", pos="9,1.75!", shape=ellipse, style="", color="black", penwidth=1.5];
+    eL [label="ζ", pos="10.5,1.75!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+    LX1 -> LY [label="β₁"];
+    LX2 -> LY [label="β₂"];
+    eL -> LY;
+    LX1 -> LX2 [dir=both, style=bold];
+  }
+}
+```
+
+Same structure, different assumptions about measurement error
+
+::: {.notes}
+Bollen (2026, Section 3.2) shows that multiple regression is a special case of SEM. On the left: standard regression where X₁, X₂, and Y are all observed. On the right: the full SEM with latent variables. The structural relationships are identical (same beta coefficients). The difference: regression assumes variables are measured perfectly. SEM can include measurement models to account for error. When measurement is perfect, both give identical results.
+:::
+
+## What regression assumes {.smaller}
+
+::: {.incremental}
+- All variables measured **without error**
+- Or equivalently: reliability = 1.0 for all predictors
+- Consequence: if reliability < 1.0, coefficients are **biased**
+:::
+
+::: {.fragment}
+::: {.callout-important}
+"Ignoring measurement errors in explanatory variables typically biases estimates to an unknown degree, and this bias can spread to explanatory variables without measurement error" (Bollen, 2026, p. 4)
+:::
+:::
+
+::: {.notes}
+This is the critical insight from Bollen (2026, Chapter 1 and Section 3.9). Regression implicitly assumes perfect measurement. When this assumption is violated -- and it almost always is in psychology -- the coefficients are biased. The bias is typically toward zero (attenuation), but it can go in either direction. Worse, measurement error in one predictor can bias the coefficients of OTHER predictors, even perfectly measured ones.
+:::
+
+## Attenuation bias: the mechanism {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**True model:**
+
+$$Y = \beta \cdot \xi + \zeta$$
+
+where $\xi$ is the true (latent) predictor.
+:::
+
+::: {.column width="50%"}
+**What we estimate:**
+
+$$Y = \beta^* \cdot X + \varepsilon$$
+
+where $X = \xi + \delta$ (measured with error).
+:::
+
+::::
+
+::: {.fragment}
+::: {.formula-box}
+$$\beta^* = \beta \cdot \text{reliability}(X)$$
+:::
+:::
+
+::: {.fragment}
+If reliability = 0.7, the regression coefficient is attenuated by 30%.
+:::
+
+::: {.notes}
+The attenuation formula shows exactly how measurement error biases regression coefficients. The OLS estimate beta-star equals the true beta multiplied by the reliability of X. If reliability is 0.7 (typical for many psychological measures), the coefficient is 30% too small. This is not a minor nuance -- it can completely change substantive conclusions about effect sizes, relative importance of predictors, and mediation effects.
+:::
+
+## SEM corrects the bias {.smaller}
+
+```{dot}
+//| eval: true
+//| echo: false
+//| fig-width: 8
+//| fig-height: 4
+digraph sem_correction {
+  node [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=true;
+  bgcolor="transparent";
+
+  LX [label="ξ", pos="1,2!", shape=ellipse, style="", color="black", penwidth=1.5, fontsize=14];
+  LY [label="η", pos="5,2!", shape=ellipse, style="", color="black", penwidth=1.5, fontsize=14];
+  zeta [label="ζ", pos="6.5,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+  X1 [label="X₁", pos="0,0.5!", shape=box, style="", color="black", penwidth=1.0];
+  X2 [label="X₂", pos="1,0.5!", shape=box, style="", color="black", penwidth=1.0];
+  X3 [label="X₃", pos="2,0.5!", shape=box, style="", color="black", penwidth=1.0];
+
+  Y1 [label="Y₁", pos="4,0.5!", shape=box, style="", color="black", penwidth=1.0];
+  Y2 [label="Y₂", pos="5,0.5!", shape=box, style="", color="black", penwidth=1.0];
+  Y3 [label="Y₃", pos="6,0.5!", shape=box, style="", color="black", penwidth=1.0];
+
+  e1 [label="ε₁", pos="0,-0.5!", shape=plaintext, fontcolor="#333333", fontsize=9];
+  e2 [label="ε₂", pos="1,-0.5!", shape=plaintext, fontcolor="#333333", fontsize=9];
+  e3 [label="ε₃", pos="2,-0.5!", shape=plaintext, fontcolor="#333333", fontsize=9];
+  e4 [label="ε₄", pos="4,-0.5!", shape=plaintext, fontcolor="#333333", fontsize=9];
+  e5 [label="ε₅", pos="5,-0.5!", shape=plaintext, fontcolor="#333333", fontsize=9];
+  e6 [label="ε₆", pos="6,-0.5!", shape=plaintext, fontcolor="#333333", fontsize=9];
+
+  LX -> LY [label="β (unbiased)", penwidth=1.5];
+  zeta -> LY;
+  LX -> X1; LX -> X2; LX -> X3;
+  LY -> Y1; LY -> Y2; LY -> Y3;
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  e4 -> Y1; e5 -> Y2; e6 -> Y3;
+}
+```
+
+Measurement models separate true signal from error $\rightarrow$ unbiased $\beta$
+
+::: {.notes}
+SEM corrects attenuation bias by building measurement models. Instead of regressing Y on X (both measured with error), we regress the latent eta on latent xi. The measurement models handle the error separation. The structural coefficient beta is now estimated at the latent level, free from measurement error bias. This is exactly the same logic as the latent correlation example from Day 1.
+:::
+
+## Exercise: OLS vs. SEM {.exercise-slide .smaller}
+
+::: {.callout-note}
+Open `Exercise_OM_A_RegressionAsSEM.R`
+:::
+
+**Tasks:**
+
+1. Simulate data where X predicts Y ($\beta$ = 0.5) with varying reliability
+2. Estimate $\beta$ using OLS regression with scale means
+3. Estimate $\beta$ using SEM with latent variables
+4. Compare bias across reliability levels (0.5, 0.7, 0.9)
+5. Bonus: add a second predictor and show bias "spreading"
+
+**Timing:** ~40 minutes
+
+::: {.notes}
+Students will see first-hand that OLS regression is biased when reliability is imperfect, while SEM recovers the true coefficient. The bonus task shows Bollen's more subtle point: measurement error in one predictor can bias the coefficient of another, even perfectly measured predictor.
+:::
+
+## Module Summary {.smaller}
+
+::: {.incremental}
+1. Regression is a **special case** of SEM (all observed, no latent variables)
+2. Ignoring measurement error biases regression coefficients **toward zero**
+3. SEM corrects this by estimating relationships at the **latent level**
+:::
+
+::: {.notes}
+Three takeaways. Regression and SEM are not competing frameworks -- regression is a restricted version of SEM where measurement is assumed perfect. When that assumption is violated (almost always in psychology), SEM provides more accurate estimates by separating measurement error from reliable variance. This is perhaps the most practical argument for using SEM in empirical research.
+:::

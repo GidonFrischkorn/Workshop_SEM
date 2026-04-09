@@ -26,7 +26,7 @@ plot_sem_model <- function(fit,
                            layout = "tree2",
                            residuals = TRUE,
                            title = NULL,
-                           palette = "uzh",
+                           palette = "bollen",
                            edge_label_size = 0.9,
                            node_man = 7,
                            node_lat = 10,
@@ -38,6 +38,11 @@ plot_sem_model <- function(fit,
 
   # Color palettes
   palettes <- list(
+    bollen = list(
+      lat = "#ffffff", man = "#ffffff",
+      border = "#000000", edge = "#000000",
+      title_col = "#000000"
+    ),
     uzh = list(
       lat = "#d4e1f5", man = "#f5f5f5",
       border = "#0028a5", edge = "#444444",
@@ -50,7 +55,7 @@ plot_sem_model <- function(fit,
     )
   )
   pal <- palettes[[palette]]
-  if (is.null(pal)) pal <- palettes[["uzh"]]
+  if (is.null(pal)) pal <- palettes[["bollen"]]
 
   # Extra top margin for title
   top_mar <- if (!is.null(title)) 6 else 2

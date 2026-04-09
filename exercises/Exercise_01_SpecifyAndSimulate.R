@@ -149,6 +149,76 @@ round(cov2cor(fitted(sem(model4, data = data4))$cov), 2)
 
 
 # =============================================================================
+# Part D: Measurement Error Consequences (Bollen, 2026) (10 min)
+# =============================================================================
+# Bollen (2026, Ch. 1 & 3.9) shows that ignoring measurement error in
+# explanatory variables biases coefficient estimates -- often downward.
+# Here we demonstrate the attenuation effect at different reliability levels.
+
+# Step 1: Define a simple regression model: Y = 0.5*X + error
+#   Reliability controls how much of X's variance is true vs. error.
+#   Higher reliability -> loadings closer to 1, less error variance.
+
+reliabilities <- c(0.50, 0.70, 0.90)
+true_beta <- 0.50  # true regression coefficient
+n <- 500
+
+results <- data.frame(
+  reliability = reliabilities,
+  ols_beta = NA,
+  sem_beta = NA
+)
+
+for (i in seq_along(reliabilities)) {
+  rel <- reliabilities[i]
+  # Loadings for 3 indicators: sqrt(reliability) gives standardized loading
+  lam <- round(sqrt(rel), 2)
+
+  sim_model <- paste0("
+    LX =~ ", lam, "*X1 + ", lam, "*X2 + ", lam, "*X3
+    LY =~ 0.8*Y1 + 0.8*Y2 + 0.8*Y3
+    LY ~ ", true_beta, "*LX
+    X1 ~~ ", round(1 - rel, 2), "*X1
+    X2 ~~ ", round(1 - rel, 2), "*X2
+    X3 ~~ ", round(1 - rel, 2), "*X3
+    Y1 ~~ 0.36*Y1
+    Y2 ~~ 0.36*Y2
+    Y3 ~~ 0.36*Y3
+  ")
+
+  d <- simulateData(sim_model, sample.nobs = n)
+
+  # OLS regression with scale means (ignores measurement error)
+  d$X_mean <- rowMeans(d[, c("X1", "X2", "X3")])
+  d$Y_mean <- rowMeans(d[, c("Y1", "Y2", "Y3")])
+  results$ols_beta[i] <- coef(lm(Y_mean ~ X_mean, data = d))["X_mean"]
+
+  # SEM with latent variables (models measurement error)
+  sem_spec <- "
+    LX =~ X1 + X2 + X3
+    LY =~ Y1 + Y2 + Y3
+    LY ~ LX
+  "
+  fit <- sem(sem_spec, data = d, std.lv = TRUE)
+  pe <- parameterEstimates(fit)
+  results$sem_beta[i] <- subset(pe, lhs == "LY" & op == "~" &
+                                  rhs == "LX")$est
+}
+
+cat("\n--- Measurement Error Consequences ---\n")
+cat("True beta = 0.50\n\n")
+print(round(results, 3))
+
+# Q: What happens to the OLS estimate as reliability decreases?
+#    Does the SEM estimate show the same bias? Why?
+#
+# Key insight: OLS with scale means is biased downward when reliability
+# is low. SEM recovers the true coefficient because measurement error
+# is explicitly modeled. This is a core argument for using SEM
+# (Bollen, 2026, Section 3.9).
+
+
+# =============================================================================
 # BONUS (Take-home): Replication Study
 # =============================================================================
 # Run 500 replications to see how the three estimation approaches compare
