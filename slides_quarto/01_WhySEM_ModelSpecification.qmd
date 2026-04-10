@@ -38,7 +38,7 @@ execute:
 digraph hook {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   // LEFT panel: Observed correlation
@@ -89,7 +89,7 @@ This is the hook slide. Show these two numbers side by side and just ask the que
 digraph badcontrols {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   L1 [label="L₁", pos="1,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
@@ -125,7 +125,7 @@ This example comes from Bollen (2026, Chapter 1). Researchers often add control 
 digraph meas_error {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   subgraph cluster_left {
@@ -224,7 +224,7 @@ Three-day structure. Monday and Tuesday cover the necessary basics that everyone
 digraph whatSEM {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   e1 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -258,7 +258,7 @@ SEM are a class of statistical models that model the covariance structure of obs
 digraph whatDo {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   e1 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -397,55 +397,55 @@ Three key assumptions differ between the approaches. In non-SEM analyses, we ass
 digraph MW {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
-  // Residuals
-  eUI1 [label="ε", pos="0,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI2 [label="ε", pos="1,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI3 [label="ε", pos="2,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI4 [label="ε", pos="3,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI1  [label="ε", pos="-2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI2  [label="ε", pos="-1.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI3  [label="ε", pos="-0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI4  [label="ε", pos="0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA1 [label="ε", pos="2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA2 [label="ε", pos="3.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA3 [label="ε", pos="4.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA4 [label="ε", pos="5.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  // Latent variables at TOP (horizontal row)
+  UI [label="UI-MW", pos="1.5,4!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  I  [label="I-MW",  pos="5,4!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  MA [label="MA-MW", pos="8.5,4!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
 
-  // Indicators
-  UI1 [pos="0,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI2 [pos="1,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI3 [pos="2,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI4 [pos="3,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I1  [pos="-2.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  I2  [pos="-1.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  I3  [pos="-0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  I4  [pos="0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  MA1 [pos="2.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA2 [pos="3.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA3 [pos="4.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA4 [pos="5.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  // Indicators in MIDDLE (below their factors)
+  UI1 [pos="0,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI2 [pos="1,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI3 [pos="2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI4 [pos="3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I1  [pos="3.7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I2  [pos="4.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I3  [pos="5.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I4  [pos="6.3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA1 [pos="7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA2 [pos="8,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA3 [pos="9,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA4 [pos="10,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
 
-  // Latent variables
-  UI [label="UI-MW", pos="1.5,4.3!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  I  [label="I-MW",  pos="-1,0.3!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  MA [label="MA-MW", pos="4,0.3!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  // Residuals at BOTTOM
+  eUI1 [label="ε", pos="0,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI2 [label="ε", pos="1,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI3 [label="ε", pos="2,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI4 [label="ε", pos="3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI1  [label="ε", pos="3.7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI2  [label="ε", pos="4.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI3  [label="ε", pos="5.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI4  [label="ε", pos="6.3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA1 [label="ε", pos="7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA2 [label="ε", pos="8,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA3 [label="ε", pos="9,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA4 [label="ε", pos="10,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  // Errors -> Indicators
-  eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
-  eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
-  eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
-
-  // Latent -> Indicators
+  // Factor loadings (top to middle)
   UI -> UI1; UI -> UI2; UI -> UI3; UI -> UI4;
   I -> I1; I -> I2; I -> I3; I -> I4;
   MA -> MA1; MA -> MA2; MA -> MA3; MA -> MA4;
 
-  // Correlations
-  UI -> I  [dir=both, style=bold, color="black"];
-  UI -> MA [dir=both, style=bold, color="black"];
-  I  -> MA [dir=both, style=bold, color="black"];
+  // Residual arrows (bottom to middle)
+  eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
+  eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
+  eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
+
+  // Factor correlations (between latent variables at top)
+  UI -> I  [dir=both, style=dashed, color="black", constraint=false];
+  UI -> MA [dir=both, style=dashed, color="black", constraint=false];
+  I  -> MA [dir=both, style=dashed, color="black", constraint=false];
 }
 ```
 
@@ -502,7 +502,7 @@ Transition slide. We now move from why SEM to how to specify them. Two tools: pa
 digraph eye {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   e1 [label="ε₁", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
   X1 [pos="1,1!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
   F [label="F", pos="2.2,1!", shape=ellipse, width=0.7, height=0.5, style="", color="black", fontcolor="black", penwidth=1.5];
@@ -535,50 +535,58 @@ SEM can be specified in two complementary ways. Path diagrams are the visual rep
 digraph CFA {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
-  eUI1 [label="ε", pos="0,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI2 [label="ε", pos="1,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI3 [label="ε", pos="2,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI4 [label="ε", pos="3,6.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI1  [label="ε", pos="-2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI2  [label="ε", pos="-1.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI3  [label="ε", pos="-0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI4  [label="ε", pos="0.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA1 [label="ε", pos="2.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA2 [label="ε", pos="3.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA3 [label="ε", pos="4.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA4 [label="ε", pos="5.5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  // Latent variables at TOP (horizontal row)
+  UI [label="UI-MW", pos="1.5,4!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  I  [label="I-MW",  pos="5,4!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  MA [label="MA-MW", pos="8.5,4!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
 
-  UI1 [pos="0,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI2 [pos="1,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI3 [pos="2,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI4 [pos="3,5.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I1  [pos="-2.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  I2  [pos="-1.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  I3  [pos="-0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  I4  [pos="0.5,1.5!", shape=box, width=0.45, height=0.4, style="", color="black", penwidth=1.0];
-  MA1 [pos="2.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA2 [pos="3.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA3 [pos="4.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA4 [pos="5.5,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  // Indicators in MIDDLE
+  UI1 [pos="0,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI2 [pos="1,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI3 [pos="2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI4 [pos="3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I1  [pos="3.7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I2  [pos="4.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I3  [pos="5.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  I4  [pos="6.3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA1 [pos="7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA2 [pos="8,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA3 [pos="9,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  MA4 [pos="10,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
 
-  UI [label="UI-MW", pos="1.5,4.3!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  I  [label="I-MW",  pos="-1,0.3!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  MA [label="MA-MW", pos="4,0.3!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  // Residuals at BOTTOM
+  eUI1 [label="ε", pos="0,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI2 [label="ε", pos="1,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI3 [label="ε", pos="2,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eUI4 [label="ε", pos="3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI1  [label="ε", pos="3.7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI2  [label="ε", pos="4.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI3  [label="ε", pos="5.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eI4  [label="ε", pos="6.3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA1 [label="ε", pos="7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA2 [label="ε", pos="8,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA3 [label="ε", pos="9,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  eMA4 [label="ε", pos="10,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
-  eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
-  eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
+  // Factor loadings with labels (top to middle)
   UI -> UI1 [label="λ₁"]; UI -> UI2 [label="λ₂"];
   UI -> UI3 [label="λ₃"]; UI -> UI4 [label="λ₄"];
   I -> I1 [label="λ₅"]; I -> I2 [label="λ₆"];
   I -> I3 [label="λ₇"]; I -> I4 [label="λ₈"];
   MA -> MA1 [label="λ₉"]; MA -> MA2 [label="λ₁₀"];
   MA -> MA3 [label="λ₁₁"]; MA -> MA4 [label="λ₁₂"];
-  UI -> I  [dir=both, style=bold, color="black", label="ψ₁₂"];
-  UI -> MA [dir=both, style=bold, color="black", label="ψ₁₃"];
-  I  -> MA [dir=both, style=bold, color="black", label="ψ₂₃"];
+
+  // Residual arrows (bottom to middle)
+  eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
+  eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
+  eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
+
+  // Factor correlations with labels (between latent variables at top)
+  UI -> I  [dir=both, style=dashed, color="black", label="ψ₁₂", constraint=false];
+  UI -> MA [dir=both, style=dashed, color="black", label="ψ₁₃", constraint=false];
+  I  -> MA [dir=both, style=dashed, color="black", label="ψ₂₃", constraint=false];
 }
 ```
 
@@ -624,7 +632,7 @@ Three types of variables in path diagrams. Squares (or rectangles) represent obs
 digraph legend_paths {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   A [label="A", pos="0,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
   B [label="B", pos="2.5,1!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
@@ -672,7 +680,7 @@ Three types of parameters. Free parameters are estimated from the data and label
 digraph endoexo {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   exo [label="Exogenous\n(ξ)", pos="1,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
   endo [label="Endogenous\n(η)", pos="5,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
@@ -714,7 +722,7 @@ $$\text{Cov}(e_i, e_j) = \text{Cov}(\Psi, e_i) = 0$$
 digraph singlefactor {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -749,7 +757,7 @@ Each observed variable is defined as a weighted combination of the latent factor
 digraph two_models {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // --- Single Factor Model (left half) ---
   se1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -898,7 +906,7 @@ Model identification asks: can we uniquely estimate all parameters? Count the nu
 digraph scaling {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -937,7 +945,7 @@ Latent variables have no inherent metric or scale. If all loadings and the facto
 digraph norm {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   e1 [label="e1", pos="0,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e2", pos="0,1.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -967,7 +975,7 @@ Normalization (lavaan default)
 digraph stand {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   e1 [label="e1", pos="0,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e2", pos="0,1.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1089,7 +1097,7 @@ Two ways to control parameters. To constrain parameters to be equal, give them t
 //| fig-width: 4
 //| fig-height: 3
 digraph m1 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
+  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e2", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e3 [label="e3", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1114,7 +1122,7 @@ digraph m1 {
 //| fig-width: 4
 //| fig-height: 3
 digraph m2 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
+  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e1", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e3 [label="e1", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1153,7 +1161,7 @@ First part of Exercise 1. Model 1 is a standard single-factor model with all loa
 //| fig-width: 5
 //| fig-height: 4
 digraph m3 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
+  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e1", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e3 [label="e2", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1185,7 +1193,7 @@ digraph m3 {
 //| fig-width: 5
 //| fig-height: 3.5
 digraph m4 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=true;
+  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e1", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e3 [label="e2", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1258,7 +1266,7 @@ dat <- simulateData(model,
 //| fig-width: 5
 //| fig-height: 4
 digraph sim {
-  node [fontname="Source Sans Pro", fontsize=10]; edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7]; layout=neato; splines=true;
+  node [fontname="Source Sans Pro", fontsize=10]; edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7]; layout=neato; splines=line;
 
   e1 [label="e1", pos="0,5!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e2 [label="e2", pos="0,4!", shape=plaintext, fontcolor="#333333", fontsize=10];

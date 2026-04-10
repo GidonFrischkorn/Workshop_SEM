@@ -53,7 +53,7 @@ This module connects SEM to the broader causal inference literature. We explore 
 digraph causal_q {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   X [label="X", pos="1,1!", shape=box, width=0.8, height=0.5, style="", color="black", penwidth=1.0];
@@ -108,7 +108,7 @@ Bollen (2026, Section 4.10 and footnote 5 on p.12) discusses the relationship be
 digraph dag_example {
   node [fontname="Source Sans Pro", fontsize=12, shape=box, style="", color="black", penwidth=1.0];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   X [label="Treatment\n(X)", pos="1,2!"];
@@ -142,7 +142,7 @@ DAGs provide rules for deciding what to control for. Confounders create spurious
 digraph collider {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   subgraph cluster_wrong {

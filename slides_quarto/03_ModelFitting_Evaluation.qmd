@@ -451,11 +451,13 @@ This interactive demo lets students manipulate sample size and model misfit dire
 
 </div>
 
-::: {.fragment}
+<div class="fragment">
+
 ::: {.callout-note}
 Upper bound of 90% CI < .08 means reasonably confident in acceptable fit. Unreliable with small df (Kenny et al., 2015).
 :::
-:::
+
+</div>
 :::
 
 ::::
@@ -485,11 +487,13 @@ RMSEA adjusts for model complexity --- a more complex model needs to fit proport
 
 </div>
 
-::: {.fragment}
+<div class="fragment">
+
 ::: {.callout-note}
 CFI of .95 = model recovers **95% of covariance** the null model misses. Use RMSEA and CFI together.
 :::
-:::
+
+</div>
 
 ```r
 fitMeasures(fit,

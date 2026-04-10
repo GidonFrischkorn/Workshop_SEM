@@ -52,7 +52,7 @@ This module shows that ordinary regression is a special case of SEM where all va
 digraph reg_sem {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   subgraph cluster_reg {
@@ -157,7 +157,7 @@ The attenuation formula shows exactly how measurement error biases regression co
 digraph sem_correction {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
   bgcolor="transparent";
 
   LX [label="ξ", pos="1,2!", shape=ellipse, style="", color="black", penwidth=1.5, fontsize=14];

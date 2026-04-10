@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="07B_DAGs_CausalSEM_files/libs/clipboard/clipboard.min.js"></script>
+<script src="07B_DAGs_CausalSEM_files/libs/quarto-html/tabby.min.js"></script>
+<script src="07B_DAGs_CausalSEM_files/libs/quarto-html/popper.min.js"></script>
+<script src="07B_DAGs_CausalSEM_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="07B_DAGs_CausalSEM_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="07B_DAGs_CausalSEM_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="07B_DAGs_CausalSEM_files/libs/quarto-html/quarto-syntax-highlighting-8b4baf804e461d9b72633f0de59a0cac.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.8.27">
+
+  <meta name="author" content="Gidon Frischkorn">
+  <meta name="dcterms.date" content="2026-09-01">
+  <title>Introduction to Structural Equation Modeling in R</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="07B_DAGs_CausalSEM_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="07B_DAGs_CausalSEM_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="07B_DAGs_CausalSEM_files/libs/revealjs/dist/theme/quarto-14fcf7fbb82d8ecc40a1ea19074bb521.css">
+  <link href="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/revealeditable/editable.css" rel="stylesheet">
+  <link href="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script>
+  window._input_file = new TextDecoder('utf-8').decode(
+    Uint8Array.from(atob('LS0tCnRpdGxlOiAiSW50cm9kdWN0aW9uIHRvIFN0cnVjdHVyYWwgRXF1YXRpb24gTW9kZWxpbmcgaW4gUiIKc3VidGl0bGU6ICJPcHRpb25hbCBNb2R1bGUgQjogREFHcywgQ2F1c2FsIFJlYXNvbmluZywgYW5kIFNFTSIKYXV0aG9yOiAiR2lkb24gRnJpc2Noa29ybiIKaW5zdGl0dXRlOiAiUHN5Y2hvbG9naXNjaGVzIEluc3RpdHV0LCBVbml2ZXJzaXRhdCBadXJpY2giCmRhdGU6ICJTZXB0ZW1iZXIgMjAyNiIKZm9ybWF0OgogIHJldmVhbGpzOgogICAgdGhlbWU6IFtkZWZhdWx0LCBjdXN0b20uc2Nzc10KICAgIHNsaWRlLW51bWJlcjogdHJ1ZQogICAgdHJhbnNpdGlvbjogZmFkZQogICAgY29kZS1mb2xkOiBmYWxzZQogICAgaGlnaGxpZ2h0LXN0eWxlOiBnaXRodWIKICAgIGZpZy1hbGlnbjogY2VudGVyCiAgICB3aWR0aDogMTI4MAogICAgaGVpZ2h0OiA3MjAKICAgIGxvZ286IGltYWdlcy91emhfbG9nby5wbmcKICAgIGNoYWxrYm9hcmQ6IGZhbHNlCiAgICBuYXZpZ2F0aW9uLW1vZGU6IGxpbmVhcgogICAgY29udHJvbHM6IHRydWUKICAgIHByb2dyZXNzOiB0cnVlCnJldmVhbGpzLXBsdWdpbnM6CiAgLSBlZGl0YWJsZQpmaWx0ZXJzOgogIC0gZWRpdGFibGUKZXhlY3V0ZToKICBlY2hvOiB0cnVlCiAgZXZhbDogZmFsc2UKLS0tCgojIyBNb2R1bGUgT3ZlcnZpZXcgey5zbWFsbGVyfQoKfCBUaW1lIHwgQ29udGVudCB8CnwtLS0tLS18LS0tLS0tLS0tfAp8IDA6MDAtLTA6MTUgfCBQYXRoIGRpYWdyYW1zIHZzLiBEQUdzIHwKfCAwOjE1LS0wOjMwIHwgQ2F1c2FsIHJlYXNvbmluZyBpbiBTRU0gfAp8IDA6MzAtLTA6NDUgfCBUaGUgYmFkIGNvbnRyb2xzIHByb2JsZW0gcmV2aXNpdGVkIHwKfCAwOjQ1LS0xOjE1IHwgRXhlcmNpc2U6IERBR3Mgd2l0aCBkYWdpdHR5IHwKCioqUHJlcmVxdWlzaXRlczoqKiBTZXNzaW9uIDEgKE1vZGVsIFNwZWNpZmljYXRpb24pIG9ubHkuCgo6Ojogey5ub3Rlc30KVGhpcyBtb2R1bGUgY29ubmVjdHMgU0VNIHRvIHRoZSBicm9hZGVyIGNhdXNhbCBpbmZlcmVuY2UgbGl0ZXJhdHVyZS4gV2UgZXhwbG9yZSBob3cgcGF0aCBkaWFncmFtcyByZWxhdGUgdG8gRGlyZWN0ZWQgQWN5Y2xpYyBHcmFwaHMgKERBR3MpLCB3aGVuIFNFTSBjYW4gc3VwcG9ydCBjYXVzYWwgY2xhaW1zLCBhbmQgdGhlIHByYWN0aWNhbCBwcm9ibGVtIG9mIGltcHJvbXB0dSBzcGVjaWZpY2F0aW9uLiBUaGUgZXhlcmNpc2UgdXNlcyBkYWdpdHR5IGFuZCBnZ2RhZyBpbiBSLgo6OjoKCiMjIFdoZW4gZG9lcyBhIG1vZGVsIGJlY29tZSBjYXVzYWw/IHsuc21hbGxlcn0KCmBgYHtkb3R9Ci8vfCBldmFsOiB0cnVlCi8vfCBlY2hvOiBmYWxzZQovL3wgZmlnLXdpZHRoOiA4Ci8vfCBmaWctaGVpZ2h0OiAzCmRpZ3JhcGggY2F1c2FsX3EgewogIG5vZGUgW2ZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iLCBmb250c2l6ZT0xMl07CiAgZWRnZSBbZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRzaXplPTEwLCBhcnJvd3NpemU9MC43XTsKICBsYXlvdXQ9bmVhdG87IHNwbGluZXM9bGluZTsKICBiZ2NvbG9yPSJ0cmFuc3BhcmVudCI7CgogIFggW2xhYmVsPSJYIiwgcG9zPSIxLDEhIiwgc2hhcGU9Ym94LCB3aWR0aD0wLjgsIGhlaWdodD0wLjUsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogIFkgW2xhYmVsPSJZIiwgcG9zPSI0LDEhIiwgc2hhcGU9Ym94LCB3aWR0aD0wLjgsIGhlaWdodD0wLjUsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogIFggLT4gWSBbbGFiZWw9Ij8iXTsKfQpgYGAKCklzIHRoaXMgYXJyb3cgYSAqKmNhdXNhbCBjbGFpbSoqIG9yIGEgKipzdGF0aXN0aWNhbCBjb252ZW5pZW5jZSoqPwoKOjo6IHsubm90ZXN9ClRoZSBjZW50cmFsIHF1ZXN0aW9uIG9mIHRoaXMgbW9kdWxlLiBBIHNpbmdsZS1oZWFkZWQgYXJyb3cgaW4gYSBwYXRoIGRpYWdyYW0gY2FuIG1lYW4gdHdvIGRpZmZlcmVudCB0aGluZ3M6ICgxKSBhIGNhdXNhbCBhc3N1bXB0aW9uIC0tIFggY2F1c2VzIFksIG9yICgyKSBhIHByZWRpY3RpdmUvZGVzY3JpcHRpdmUgcmVsYXRpb25zaGlwLiBJbiBTRU0sIHRoZSBhcnJvd3MgcmVwcmVzZW50IGNhdXNhbCBBU1NVTVBUSU9OUyBpbnB1dCBieSB0aGUgcmVzZWFyY2hlciwgbm90IGNvbmNsdXNpb25zIGZyb20gZGF0YS4gVGhpcyBpcyBCb2xsZW4ncyBNeXRoICMxOiBTRU0gZG9lcyBub3QgZGVyaXZlIGNhdXNhbGl0eSBmcm9tIGFzc29jaWF0aW9ucy4KOjo6CgojIyBQYXRoIGRpYWdyYW1zIHZzLiBEQUdzIHsuc21hbGxlcn0KCjo6Ojogey5jb2x1bW5zfQoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQoqKlNFTSBwYXRoIGRpYWdyYW1zKioKCi0gVmFyaWFibGVzOiBvYnNlcnZlZCArIGxhdGVudAotIEFycm93cyBjYXJyeSBwYXJhbWV0ZXJzICgkXGxhbWJkYSQsICRcYmV0YSQpCi0gRG91YmxlLWhlYWRlZCBhcnJvd3MgPSBjb3JyZWxhdGlvbnMKLSBFeHBsaWNpdCBmdW5jdGlvbmFsIGZvcm0KLSBFcnJvciB0ZXJtcyBpbmNsdWRlZAo6OjoKCjo6OiB7LmNvbHVtbiB3aWR0aD0iNTAlIn0KKipEQUdzIChEaXJlY3RlZCBBY3ljbGljIEdyYXBocykqKgoKLSBWYXJpYWJsZXM6IGFueSAobm8gbGF0ZW50L29ic2VydmVkIGRpc3RpbmN0aW9uKQotIEFycm93cyA9IGNhdXNhbCBkaXJlY3Rpb24gb25seQotIE5vIGRvdWJsZS1oZWFkZWQgYXJyb3dzCi0gTm8gcGFyYW1ldHJpYyBhc3N1bXB0aW9ucwotIE5vIGVycm9yIHRlcm1zIHNob3duCjo6OgoKOjo6OgoKOjo6IHsubm90ZXN9CkJvbGxlbiAoMjAyNiwgU2VjdGlvbiA0LjEwIGFuZCBmb290bm90ZSA1IG9uIHAuMTIpIGRpc2N1c3NlcyB0aGUgcmVsYXRpb25zaGlwIGJldHdlZW4gcGF0aCBkaWFncmFtcyBhbmQgREFHcy4gUGF0aCBkaWFncmFtcyB3ZXJlIHRoZSBwcmVjdXJzb3JzIHRvIERBR3MgLS0gU2V3YWxsIFdyaWdodCBkZXZlbG9wZWQgdGhlbSBpbiB0aGUgMTkyMHMuIEJvdGggdXNlIGRpcmVjdGVkIGFycm93cyB0byByZXByZXNlbnQgYXNzdW1lZCBjYXVzYWwgcmVsYXRpb25zaGlwcy4gS2V5IGRpZmZlcmVuY2VzOiAoMSkgREFHcyBhcmUgbm9ucGFyYW1ldHJpYyAtLSB0aGV5IGRvbid0IHNwZWNpZnkgZnVuY3Rpb25hbCBmb3JtcyBvciBwYXJhbWV0ZXJzLiAoMikgSW4gREFHcywgY3VydmVkIGRvdWJsZS1oZWFkZWQgYXJyb3dzIHNwZWNpZmljYWxseSBtZWFuIGEgY29tbW9uIGNhdXNlIChjb25mb3VuZGVyKSwgbm90IGp1c3QgYW55IGFzc29jaWF0aW9uLiAoMykgUGF0aCBkaWFncmFtcyBkaXN0aW5ndWlzaCBsYXRlbnQgZnJvbSBvYnNlcnZlZCB2YXJpYWJsZXM7IERBR3MgdHlwaWNhbGx5IGRvbid0Lgo6OjoKCiMjIFdoYXQgREFHcyB0ZWxsIHVzIHsuc21hbGxlcn0KCmBgYHtkb3R9Ci8vfCBldmFsOiB0cnVlCi8vfCBlY2hvOiBmYWxzZQovL3wgZmlnLXdpZHRoOiA5Ci8vfCBmaWctaGVpZ2h0OiAzLjUKZGlncmFwaCBkYWdfZXhhbXBsZSB7CiAgbm9kZSBbZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRzaXplPTEyLCBzaGFwZT1ib3gsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogIGVkZ2UgW2ZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iLCBmb250c2l6ZT0xMCwgYXJyb3dzaXplPTAuN107CiAgbGF5b3V0PW5lYXRvOyBzcGxpbmVzPWxpbmU7CiAgYmdjb2xvcj0idHJhbnNwYXJlbnQiOwoKICBYIFtsYWJlbD0iVHJlYXRtZW50XG4oWCkiLCBwb3M9IjEsMiEiXTsKICBZIFtsYWJlbD0iT3V0Y29tZVxuKFkpIiwgcG9zPSI1LDIhIl07CiAgQyBbbGFiZWw9IkNvbmZvdW5kZXJcbihDKSIsIHBvcz0iMywzLjUhIl07CiAgTSBbbGFiZWw9Ik1lZGlhdG9yXG4oTSkiLCBwb3M9IjMsMC41ISJdOwoKICBYIC0+IE0gLT4gWTsKICBYIC0+IFk7CiAgQyAtPiBYOyBDIC0+IFk7Cn0KYGBgCgo6Ojogey5pbmNyZW1lbnRhbH0KLSAqKkNvbmZvdW5kZXJzKiogKEMpOiBtdXN0IGFkanVzdCBmb3IgdG8gZXN0aW1hdGUgWCAkXHJpZ2h0YXJyb3ckIFkKLSAqKk1lZGlhdG9ycyoqIChNKTogbXVzdCBOT1QgYWRqdXN0IGZvciBpZiB5b3Ugd2FudCB0b3RhbCBlZmZlY3QKLSAqKkNvbGxpZGVycyoqOiBhZGp1c3RpbmcgQ1JFQVRFUyBiaWFzICh0aGUgImJhZCBjb250cm9scyIgcHJvYmxlbSkKOjo6Cgo6Ojogey5ub3Rlc30KREFHcyBwcm92aWRlIHJ1bGVzIGZvciBkZWNpZGluZyB3aGF0IHRvIGNvbnRyb2wgZm9yLiBDb25mb3VuZGVycyBjcmVhdGUgc3B1cmlvdXMgYXNzb2NpYXRpb25zIGFuZCBtdXN0IGJlIGFkanVzdGVkIGZvci4gTWVkaWF0b3JzIHRyYW5zbWl0IHRoZSBlZmZlY3QgYW5kIHNob3VsZCBub3QgYmUgYWRqdXN0ZWQgZm9yIGlmIHlvdSB3YW50IHRoZSB0b3RhbCBlZmZlY3QuIENvbGxpZGVycyAtLSB2YXJpYWJsZXMgY2F1c2VkIGJ5IGJvdGggWCBhbmQgWSAtLSBjcmVhdGUgYXNzb2NpYXRpb25zIHdoZW4gY29uZGl0aW9uZWQgb24sIGV2ZW4gd2hlbiBub25lIGV4aXN0ZWQuIFRoaXMgaXMgcmVsYXRlZCB0byB0aGUgImJhZCBjb250cm9scyIgcHJvYmxlbSBmcm9tIEJvbGxlbiAoMjAyNiwgQ2guIDEpLgo6OjoKCiMjIFRoZSBiYWQgY29udHJvbHMgcHJvYmxlbSAtLSBmb3JtYWxseSB7LnNtYWxsZXJ9CgpgYGB7ZG90fQovL3wgZXZhbDogdHJ1ZQovL3wgZWNobzogZmFsc2UKLy98IGZpZy13aWR0aDogMTAKLy98IGZpZy1oZWlnaHQ6IDQKZGlncmFwaCBjb2xsaWRlciB7CiAgbm9kZSBbZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRzaXplPTEyXTsKICBlZGdlIFtmb250bmFtZT0iU291cmNlIFNhbnMgUHJvIiwgZm9udHNpemU9MTAsIGFycm93c2l6ZT0wLjddOwogIGxheW91dD1uZWF0bzsgc3BsaW5lcz1saW5lOwogIGJnY29sb3I9InRyYW5zcGFyZW50IjsKCiAgc3ViZ3JhcGggY2x1c3Rlcl93cm9uZyB7CiAgICBsYWJlbD0iQ29udHJvbGxpbmcgZm9yIFnigoIgKHdyb25nKSI7IGxhYmVsanVzdD0iYyI7IGxhYmVsbG9jPSJ0IjsKICAgIGZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iOyBmb250c2l6ZT0xMzsgc3R5bGU9ZGFzaGVkOyBjb2xvcj0iIzMzMzMzMyI7CgogICAgWDFhIFtsYWJlbD0iWOKCgSIsIHBvcz0iMSwxISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgICBZMWEgW2xhYmVsPSJZ4oKBIiwgcG9zPSIzLDEhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKICAgIFkyYSBbbGFiZWw9IlnigoIiLCBwb3M9IjIsMi41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuNV07CiAgICBYMWEgLT4gWTFhIFtsYWJlbD0iYmlhc2VkIl07CiAgICBYMWEgLT4gWTJhOyBZMWEgLT4gWTJhOwogIH0KCiAgc3ViZ3JhcGggY2x1c3Rlcl9yaWdodCB7CiAgICBsYWJlbD0iTm90IGNvbnRyb2xsaW5nIGZvciBZ4oKCIChjb3JyZWN0KSI7IGxhYmVsanVzdD0iYyI7IGxhYmVsbG9jPSJ0IjsKICAgIGZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iOyBmb250c2l6ZT0xMzsgc3R5bGU9ZGFzaGVkOyBjb2xvcj0iIzMzMzMzMyI7CgogICAgWDFiIFtsYWJlbD0iWOKCgSIsIHBvcz0iNiwxISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgICBZMWIgW2xhYmVsPSJZ4oKBIiwgcG9zPSI4LDEhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKICAgIFkyYiBbbGFiZWw9IlnigoIiLCBwb3M9IjcsMi41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgICBYMWIgLT4gWTFiIFtsYWJlbD0idW5iaWFzZWQiLCBwZW53aWR0aD0xLjVdOwogICAgWDFiIC0+IFkyYjsgWTFiIC0+IFkyYjsKICB9Cn0KYGBgCgpZ4oKCIGlzIGEgKipjb2xsaWRlcioqIC0tIGNvbmRpdGlvbmluZyBvbiBpdCBvcGVucyBhIHNwdXJpb3VzIHBhdGgKCjo6OiB7Lm5vdGVzfQpUaGlzIGZvcm1hbGl6ZXMgdGhlIGV4YW1wbGUgZnJvbSBCb2xsZW4gKDIwMjYsIENoLiAxKSB1c2luZyBEQUcgdGVybWlub2xvZ3kuIFdoZW4gYm90aCBY4oKBIGFuZCBZ4oKBIGNhdXNlIFnigoIsIFnigoIgaXMgYSBjb2xsaWRlciBvbiB0aGUgcGF0aCBY4oKBIOKGkiBZ4oKCIOKGkCBZ4oKBLiBCeSBkZWZhdWx0LCB0aGlzIHBhdGggaXMgYmxvY2tlZC4gQnV0IHdoZW4geW91IGNvbnRyb2wgZm9yIHRoZSBjb2xsaWRlciAoYWRkIFnigoIgdG8gdGhlIHJlZ3Jlc3Npb24pLCB5b3Ugb3BlbiB0aGlzIHBhdGgsIGNyZWF0aW5nIGEgc3B1cmlvdXMgYXNzb2NpYXRpb24gYmV0d2VlbiBY4oKBIGFuZCBZ4oKBLiBUaGlzIGlzIHdoeSBhZGRpbmcgWeKCgiBiaWFzZWQgdGhlIGNvZWZmaWNpZW50IC0tIGl0J3Mgbm90IGEgY29uZm91bmRlciwgaXQncyBhIGNvbGxpZGVyLiBEQUdzIGdpdmUgdXMgY2xlYXIgcnVsZXMgdG8gZGlzdGluZ3Vpc2ggdGhlIHR3by4KOjo6CgojIyBXaGVuIGNhbiBTRU0gc3VwcG9ydCBjYXVzYWwgY2xhaW1zPyB7LnNtYWxsZXJ9Cgo6Ojogey5pbmNyZW1lbnRhbH0KMS4gKipNb2RlbCBzcGVjaWZpY2F0aW9uKiogZW5jb2RlcyBjYXVzYWwgYXNzdW1wdGlvbnMgKG5vdCBjb25jbHVzaW9ucykKMi4gKipPdmVyaWRlbnRpZmljYXRpb24gdGVzdHMqKiBjaGVjayBjb25zaXN0ZW5jeSB3aXRoIGRhdGEKMy4gKipEYXRhIGNhbm5vdCBwcm92ZSBjYXVzYXRpb24qKiAtLSBvbmx5IHJlamVjdCBpbmNvbnNpc3RlbnQgbW9kZWxzCjQuICoqU3Ryb25nZXN0IGV2aWRlbmNlOioqIGNvbWJpbmVzIFNFTSB3aXRoIGV4cGVyaW1lbnRhbCBkZXNpZ24sIHRlbXBvcmFsIG9yZGVyaW5nLCBvciBkb21haW4ga25vd2xlZGdlCjo6OgoKOjo6IHsuY2FsbG91dC1pbXBvcnRhbnR9CiJTRU0gaXMgYW4gaW5mZXJlbmNlIGVuZ2luZSB0aGF0IHRha2VzIGluIHR3byBpbnB1dHMsIHF1YWxpdGF0aXZlIGNhdXNhbCBhc3N1bXB0aW9ucyBhbmQgZW1waXJpY2FsIGRhdGEsIGFuZCBkZXJpdmVzIHR3byBsb2dpY2FsIGNvbnNlcXVlbmNlcyIgKEJvbGxlbiAmIFBlYXJsLCAyMDEzLCBwLiAzMDkpCjo6OgoKOjo6IHsubm90ZXN9CkJvbGxlbiAoMjAyNiwgU2VjdGlvbiAxLjQuMSkgaXMgY2xlYXI6IHJlc2VhcmNoZXJzIElOUFVUIGNhdXNhbCBhc3N1bXB0aW9ucy4gVGhlIGRhdGEgY2FuIGJlIGNvbnNpc3RlbnQgb3IgaW5jb25zaXN0ZW50IHdpdGggdGhvc2UgYXNzdW1wdGlvbnMsIGJ1dCBjb25zaXN0ZW5jeSBkb2VzIG5vdCBwcm92ZSBjYXVzYXRpb24uIE11bHRpcGxlIG1vZGVscyBjYW4gZml0IGVxdWFsbHkgd2VsbC4gVGhlIHN0cm9uZ2VzdCBjYXVzYWwgZXZpZGVuY2UgY29tYmluZXMgU0VNIHdpdGggZXhwZXJpbWVudGFsIGRlc2lnbiAocmFuZG9taXplZCB0cmVhdG1lbnQpLCB0ZW1wb3JhbCBvcmRlcmluZyAobG9uZ2l0dWRpbmFsIGRhdGEpLCBhbmQgc3Ryb25nIGRvbWFpbiBrbm93bGVkZ2UuCjo6OgoKIyMgRXhlcmNpc2U6IERBR3Mgd2l0aCBkYWdpdHR5IHsuZXhlcmNpc2Utc2xpZGUgLnNtYWxsZXJ9Cgo6Ojogey5jYWxsb3V0LW5vdGV9Ck9wZW4gYEV4ZXJjaXNlX09NX0JfREFHc0FuZFNFTS5SYAo6OjoKCioqVGFza3M6KioKCjEuIEluc3RhbGwgYGRhZ2l0dHlgIGFuZCBgZ2dkYWdgIHBhY2thZ2VzCjIuIERyYXcgdGhlIEJvbGxlbiAoMjAyNikgImJhZCBjb250cm9scyIgZXhhbXBsZSBhcyBhIERBRwozLiBVc2UgYGFkanVzdG1lbnRTZXRzKClgIHRvIGlkZW50aWZ5IHdoYXQgdG8gY29udHJvbCBmb3IKNC4gU2ltdWxhdGUgZGF0YSBhbmQgY29tcGFyZTogcmVncmVzc2lvbiB3aXRoIFnigoIgdnMuIHdpdGhvdXQgWeKCggo1LiBUcmFuc2xhdGUgdGhlIERBRyBpbnRvIGEgbGF2YWFuIFNFTSBzcGVjaWZpY2F0aW9uCgoqKlRpbWluZzoqKiB+MzAgbWludXRlcwoKOjo6IHsubm90ZXN9ClN0dWRlbnRzIHVzZSBkYWdpdHR5IHRvIGZvcm1hbGl6ZSB0aGUgY2F1c2FsIHJlYXNvbmluZyBmcm9tIHRoZSBsZWN0dXJlLiBUaGV5IGRyYXcgREFHcywgaWRlbnRpZnkgYWRqdXN0bWVudCBzZXRzLCBhbmQgc2VlIGhvdyB0aGlzIGNvbm5lY3RzIHRvIFNFTSBzcGVjaWZpY2F0aW9uLiBUaGUga2V5IGluc2lnaHQ6IHRoZSBEQUcgdGVsbHMgeW91IHdoYXQgYmVsb25ncyBpbiB5b3VyIG1vZGVsLCBwcmV2ZW50aW5nIGltcHJvbXB0dSBzcGVjaWZpY2F0aW9uIGVycm9ycy4KOjo6CgojIyBNb2R1bGUgU3VtbWFyeSB7LnNtYWxsZXJ9Cgo6Ojogey5pbmNyZW1lbnRhbH0KMS4gUGF0aCBkaWFncmFtcyBhbmQgREFHcyBzaGFyZSByb290cyBidXQgaGF2ZSBkaWZmZXJlbnQgYXNzdW1wdGlvbnMKMi4gREFHcyBwcm92aWRlIGZvcm1hbCBydWxlcyBmb3Igd2hhdCB0byBjb250cm9sIGZvcgozLiBTRU0gZW5jb2RlcyBjYXVzYWwgYXNzdW1wdGlvbnMgLS0gZGF0YSB0ZXN0cyBjb25zaXN0ZW5jeSwgbm90IHRydXRoCjo6OgoKOjo6IHsubm90ZXN9ClRocmVlIHRha2Vhd2F5cy4gUGF0aCBkaWFncmFtcyBhbmQgREFHcyBib3RoIG9yaWdpbmF0ZWQgd2l0aCBXcmlnaHQgYnV0IGRpdmVyZ2VkOiBEQUdzIGFyZSBub25wYXJhbWV0cmljLCBwYXRoIGRpYWdyYW1zIGFyZSBwYXJhbWV0cmljLiBEQUdzIGdpdmUgdXMgZC1zZXBhcmF0aW9uIHJ1bGVzIHRvIGRlY2lkZSB3aGF0IHRvIGNvbnRyb2wgZm9yLiBTRU0gaXMgYSB0b29sIGZvciB0ZXN0aW5nIHdoZXRoZXIgZGF0YSBhcmUgY29uc2lzdGVudCB3aXRoIGNhdXNhbCBhc3N1bXB0aW9ucyAtLSBub3QgZm9yIHByb3ZpbmcgY2F1c2F0aW9uLgo6OjoK'), function(c) { return c.charCodeAt(0); })
+  );
+  window._input_filename = '/Users/gidonfrischkorn/Documents/GitHub/Workshop_SEM/slides_quarto/07B_DAGs_CausalSEM.qmd';
+  window._quarto_arrow_extension = true;
+  </script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Introduction to Structural Equation Modeling in R</h1>
+  <p class="subtitle">Optional Module B: DAGs, Causal Reasoning, and SEM</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Gidon Frischkorn 
+</div>
+        <p class="quarto-title-affiliation">
+            Psychologisches Institut, Universitat Zurich
+          </p>
+    </div>
+</div>
+
+  <p class="date">2026-09-01</p>
+</section>
+<section id="module-overview" class="slide level2 smaller">
+<h2>Module Overview</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Time</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0:00–0:15</td>
+<td>Path diagrams vs.&nbsp;DAGs</td>
+</tr>
+<tr class="even">
+<td>0:15–0:30</td>
+<td>Causal reasoning in SEM</td>
+</tr>
+<tr class="odd">
+<td>0:30–0:45</td>
+<td>The bad controls problem revisited</td>
+</tr>
+<tr class="even">
+<td>0:45–1:15</td>
+<td>Exercise: DAGs with dagitty</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerequisites:</strong> Session 1 (Model Specification) only.</p>
+<aside class="notes">
+<p>This module connects SEM to the broader causal inference literature. We explore how path diagrams relate to Directed Acyclic Graphs (DAGs), when SEM can support causal claims, and the practical problem of impromptu specification. The exercise uses dagitty and ggdag in R.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="when-does-a-model-become-causal" class="slide level2 smaller">
+<h2>When does a model become causal?</h2>
+<div class="cell" data-eval="true" data-fig-width="8" data-fig-height="3" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="768" height="288" viewbox="0.00 0.00 282.00 44.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 40)">
+<title>causal_q</title>
+<!-- X -->
+<g id="node1" class="node">
+<title>X</title>
+<polygon fill="none" stroke="black" points="58,-36 0,-36 0,0 58,0 58,-36"></polygon>
+<text text-anchor="middle" x="29" y="-14.4" font-family="Source Sans Pro" font-size="12.00">X</text>
+</g>
+<!-- Y -->
+<g id="node2" class="node">
+<title>Y</title>
+<polygon fill="none" stroke="black" points="274,-36 216,-36 216,0 274,0 274,-36"></polygon>
+<text text-anchor="middle" x="245" y="-14.4" font-family="Source Sans Pro" font-size="12.00">Y</text>
+</g>
+<!-- X&#45;&gt;Y -->
+<g id="edge1" class="edge">
+<title>X-&gt;Y</title>
+<path fill="none" stroke="black" d="M58.13,-18C97.21,-18 166.58,-18 208.92,-18"></path>
+<polygon fill="black" stroke="black" points="208.99,-20.45 215.99,-18 208.99,-15.55 208.99,-20.45"></polygon>
+<text text-anchor="middle" x="131.31" y="-21" font-family="Source Sans Pro" font-size="10.00">?</text>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Is this arrow a <strong>causal claim</strong> or a <strong>statistical convenience</strong>?</p>
+<aside class="notes">
+<p>The central question of this module. A single-headed arrow in a path diagram can mean two different things: (1) a causal assumption – X causes Y, or (2) a predictive/descriptive relationship. In SEM, the arrows represent causal ASSUMPTIONS input by the researcher, not conclusions from data. This is Bollen’s Myth #1: SEM does not derive causality from associations.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="path-diagrams-vs.-dags" class="slide level2 smaller">
+<h2>Path diagrams vs.&nbsp;DAGs</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>SEM path diagrams</strong></p>
+<ul>
+<li>Variables: observed + latent</li>
+<li>Arrows carry parameters (<span class="math inline">\(\lambda\)</span>, <span class="math inline">\(\beta\)</span>)</li>
+<li>Double-headed arrows = correlations</li>
+<li>Explicit functional form</li>
+<li>Error terms included</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>DAGs (Directed Acyclic Graphs)</strong></p>
+<ul>
+<li>Variables: any (no latent/observed distinction)</li>
+<li>Arrows = causal direction only</li>
+<li>No double-headed arrows</li>
+<li>No parametric assumptions</li>
+<li>No error terms shown</li>
+</ul>
+</div></div>
+<aside class="notes">
+<p>Bollen (2026, Section 4.10 and footnote 5 on p.12) discusses the relationship between path diagrams and DAGs. Path diagrams were the precursors to DAGs – Sewall Wright developed them in the 1920s. Both use directed arrows to represent assumed causal relationships. Key differences: (1) DAGs are nonparametric – they don’t specify functional forms or parameters. (2) In DAGs, curved double-headed arrows specifically mean a common cause (confounder), not just any association. (3) Path diagrams distinguish latent from observed variables; DAGs typically don’t.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-dags-tell-us" class="slide level2 smaller">
+<h2>What DAGs tell us</h2>
+<div class="cell" data-eval="true" data-fig-width="9" data-fig-height="3.5" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="864" height="336" viewbox="0.00 0.00 358.65 260.80" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 256.8)">
+<title>dag_example</title>
+<!-- X -->
+<g id="node1" class="node">
+<title>X</title>
+<polygon fill="none" stroke="black" points="65.46,-144.7 -0.15,-144.7 -0.15,-108.1 65.46,-108.1 65.46,-144.7"></polygon>
+<text text-anchor="middle" x="32.65" y="-130" font-family="Source Sans Pro" font-size="12.00">Treatment</text>
+<text text-anchor="middle" x="32.65" y="-115.6" font-family="Source Sans Pro" font-size="12.00">(X)</text>
+</g>
+<!-- Y -->
+<g id="node2" class="node">
+<title>Y</title>
+<polygon fill="none" stroke="black" points="350.64,-144.7 290.67,-144.7 290.67,-108.1 350.64,-108.1 350.64,-144.7"></polygon>
+<text text-anchor="middle" x="320.65" y="-130" font-family="Source Sans Pro" font-size="12.00">Outcome</text>
+<text text-anchor="middle" x="320.65" y="-115.6" font-family="Source Sans Pro" font-size="12.00">(Y)</text>
+</g>
+<!-- X&#45;&gt;Y -->
+<g id="edge3" class="edge">
+<title>X-&gt;Y</title>
+<path fill="none" stroke="black" d="M65.41,-126.4C119.31,-126.4 226.37,-126.4 283.2,-126.4"></path>
+<polygon fill="black" stroke="black" points="283.54,-128.85 290.54,-126.4 283.54,-123.95 283.54,-128.85"></polygon>
+</g>
+<!-- M -->
+<g id="node4" class="node">
+<title>M</title>
+<polygon fill="none" stroke="black" points="206.64,-36.7 146.67,-36.7 146.67,-0.1 206.64,-0.1 206.64,-36.7"></polygon>
+<text text-anchor="middle" x="176.65" y="-22" font-family="Source Sans Pro" font-size="12.00">Mediator</text>
+<text text-anchor="middle" x="176.65" y="-7.6" font-family="Source Sans Pro" font-size="12.00">(M)</text>
+</g>
+<!-- X&#45;&gt;M -->
+<g id="edge1" class="edge">
+<title>X-&gt;M</title>
+<path fill="none" stroke="black" d="M57.08,-108.08C81.7,-89.62 119.75,-61.08 146.29,-41.17"></path>
+<polygon fill="black" stroke="black" points="147.98,-42.97 152.11,-36.81 145.04,-39.05 147.98,-42.97"></polygon>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<polygon fill="none" stroke="black" points="213.48,-252.7 139.83,-252.7 139.83,-216.1 213.48,-216.1 213.48,-252.7"></polygon>
+<text text-anchor="middle" x="176.65" y="-238" font-family="Source Sans Pro" font-size="12.00">Confounder</text>
+<text text-anchor="middle" x="176.65" y="-223.6" font-family="Source Sans Pro" font-size="12.00">(C)</text>
+</g>
+<!-- C&#45;&gt;X -->
+<g id="edge4" class="edge">
+<title>C-&gt;X</title>
+<path fill="none" stroke="black" d="M152.23,-216.08C127.61,-197.62 89.56,-169.08 63.02,-149.17"></path>
+<polygon fill="black" stroke="black" points="64.27,-147.05 57.2,-144.81 61.33,-150.97 64.27,-147.05"></polygon>
+</g>
+<!-- C&#45;&gt;Y -->
+<g id="edge5" class="edge">
+<title>C-&gt;Y</title>
+<path fill="none" stroke="black" d="M201.08,-216.08C225.7,-197.62 263.75,-169.08 290.29,-149.17"></path>
+<polygon fill="black" stroke="black" points="291.98,-150.97 296.11,-144.81 289.04,-147.05 291.98,-150.97"></polygon>
+</g>
+<!-- M&#45;&gt;Y -->
+<g id="edge2" class="edge">
+<title>M-&gt;Y</title>
+<path fill="none" stroke="black" d="M201.08,-36.72C225.7,-55.18 263.75,-83.72 290.29,-103.63"></path>
+<polygon fill="black" stroke="black" points="289.04,-105.75 296.11,-107.99 291.98,-101.83 289.04,-105.75"></polygon>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li class="fragment"><strong>Confounders</strong> (C): must adjust for to estimate X <span class="math inline">\(\rightarrow\)</span> Y</li>
+<li class="fragment"><strong>Mediators</strong> (M): must NOT adjust for if you want total effect</li>
+<li class="fragment"><strong>Colliders</strong>: adjusting CREATES bias (the “bad controls” problem)</li>
+</ul>
+<aside class="notes">
+<p>DAGs provide rules for deciding what to control for. Confounders create spurious associations and must be adjusted for. Mediators transmit the effect and should not be adjusted for if you want the total effect. Colliders – variables caused by both X and Y – create associations when conditioned on, even when none existed. This is related to the “bad controls” problem from Bollen (2026, Ch. 1).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-bad-controls-problem-formally" class="slide level2 smaller">
+<h2>The bad controls problem – formally</h2>
+<div class="cell" data-eval="true" data-fig-width="10" data-fig-height="4" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="384" viewbox="0.00 0.00 566.00 152.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 148)">
+<title>collider</title>
+<!-- X1a -->
+<g id="node1" class="node">
+<title>X1a</title>
+<polygon fill="none" stroke="black" points="54,-36 0,-36 0,0 54,0 54,-36"></polygon>
+<text text-anchor="middle" x="27" y="-14.4" font-family="Source Sans Pro" font-size="12.00">X₁</text>
+</g>
+<!-- Y1a -->
+<g id="node2" class="node">
+<title>Y1a</title>
+<polygon fill="none" stroke="black" points="198,-36 144,-36 144,0 198,0 198,-36"></polygon>
+<text text-anchor="middle" x="171" y="-14.4" font-family="Source Sans Pro" font-size="12.00">Y₁</text>
+</g>
+<!-- X1a&#45;&gt;Y1a -->
+<g id="edge1" class="edge">
+<title>X1a-&gt;Y1a</title>
+<path fill="none" stroke="black" d="M54.09,-18C77.37,-18 111.09,-18 136.34,-18"></path>
+<polygon fill="black" stroke="black" points="136.55,-20.45 143.55,-18 136.55,-15.55 136.55,-20.45"></polygon>
+<text text-anchor="middle" x="82.44" y="-21" font-family="Source Sans Pro" font-size="10.00">biased</text>
+</g>
+<!-- Y2a -->
+<g id="node3" class="node">
+<title>Y2a</title>
+<polygon fill="none" stroke="black" stroke-width="1.5" points="126,-144 72,-144 72,-108 126,-108 126,-144"></polygon>
+<text text-anchor="middle" x="99" y="-122.4" font-family="Source Sans Pro" font-size="12.00">Y₂</text>
+</g>
+<!-- X1a&#45;&gt;Y2a -->
+<g id="edge2" class="edge">
+<title>X1a-&gt;Y2a</title>
+<path fill="none" stroke="black" d="M39.21,-36.32C51.29,-54.43 69.82,-82.22 83.04,-102.07"></path>
+<polygon fill="black" stroke="black" points="81.05,-103.48 86.97,-107.95 85.12,-100.77 81.05,-103.48"></polygon>
+</g>
+<!-- Y1a&#45;&gt;Y2a -->
+<g id="edge3" class="edge">
+<title>Y1a-&gt;Y2a</title>
+<path fill="none" stroke="black" d="M158.79,-36.32C146.71,-54.43 128.18,-82.22 114.96,-102.07"></path>
+<polygon fill="black" stroke="black" points="112.88,-100.77 111.03,-107.95 116.95,-103.48 112.88,-100.77"></polygon>
+</g>
+<!-- X1b -->
+<g id="node4" class="node">
+<title>X1b</title>
+<polygon fill="none" stroke="black" points="414,-36 360,-36 360,0 414,0 414,-36"></polygon>
+<text text-anchor="middle" x="387" y="-14.4" font-family="Source Sans Pro" font-size="12.00">X₁</text>
+</g>
+<!-- Y1b -->
+<g id="node5" class="node">
+<title>Y1b</title>
+<polygon fill="none" stroke="black" points="558,-36 504,-36 504,0 558,0 558,-36"></polygon>
+<text text-anchor="middle" x="531" y="-14.4" font-family="Source Sans Pro" font-size="12.00">Y₁</text>
+</g>
+<!-- X1b&#45;&gt;Y1b -->
+<g id="edge4" class="edge">
+<title>X1b-&gt;Y1b</title>
+<path fill="none" stroke="black" stroke-width="1.5" d="M414.09,-18C437.37,-18 471.09,-18 496.34,-18"></path>
+<polygon fill="black" stroke="black" stroke-width="1.5" points="496.55,-20.45 503.55,-18 496.55,-15.55 496.55,-20.45"></polygon>
+<text text-anchor="middle" x="437.44" y="-21" font-family="Source Sans Pro" font-size="10.00">unbiased</text>
+</g>
+<!-- Y2b -->
+<g id="node6" class="node">
+<title>Y2b</title>
+<polygon fill="none" stroke="black" points="486,-144 432,-144 432,-108 486,-108 486,-144"></polygon>
+<text text-anchor="middle" x="459" y="-122.4" font-family="Source Sans Pro" font-size="12.00">Y₂</text>
+</g>
+<!-- X1b&#45;&gt;Y2b -->
+<g id="edge5" class="edge">
+<title>X1b-&gt;Y2b</title>
+<path fill="none" stroke="black" d="M399.21,-36.32C411.29,-54.43 429.82,-82.22 443.04,-102.07"></path>
+<polygon fill="black" stroke="black" points="441.05,-103.48 446.97,-107.95 445.12,-100.77 441.05,-103.48"></polygon>
+</g>
+<!-- Y1b&#45;&gt;Y2b -->
+<g id="edge6" class="edge">
+<title>Y1b-&gt;Y2b</title>
+<path fill="none" stroke="black" d="M518.79,-36.32C506.71,-54.43 488.18,-82.22 474.96,-102.07"></path>
+<polygon fill="black" stroke="black" points="472.88,-100.77 471.03,-107.95 476.95,-103.48 472.88,-100.77"></polygon>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Y₂ is a <strong>collider</strong> – conditioning on it opens a spurious path</p>
+<aside class="notes">
+<p>This formalizes the example from Bollen (2026, Ch. 1) using DAG terminology. When both X₁ and Y₁ cause Y₂, Y₂ is a collider on the path X₁ → Y₂ ← Y₁. By default, this path is blocked. But when you control for the collider (add Y₂ to the regression), you open this path, creating a spurious association between X₁ and Y₁. This is why adding Y₂ biased the coefficient – it’s not a confounder, it’s a collider. DAGs give us clear rules to distinguish the two.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="when-can-sem-support-causal-claims" class="slide level2 smaller">
+<h2>When can SEM support causal claims?</h2>
+<ol type="1">
+<li class="fragment"><strong>Model specification</strong> encodes causal assumptions (not conclusions)</li>
+<li class="fragment"><strong>Overidentification tests</strong> check consistency with data</li>
+<li class="fragment"><strong>Data cannot prove causation</strong> – only reject inconsistent models</li>
+<li class="fragment"><strong>Strongest evidence:</strong> combines SEM with experimental design, temporal ordering, or domain knowledge</li>
+</ol>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Important</strong></p>
+</div>
+<div class="callout-content">
+<p>“SEM is an inference engine that takes in two inputs, qualitative causal assumptions and empirical data, and derives two logical consequences” (Bollen &amp; Pearl, 2013, p.&nbsp;309)</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Bollen (2026, Section 1.4.1) is clear: researchers INPUT causal assumptions. The data can be consistent or inconsistent with those assumptions, but consistency does not prove causation. Multiple models can fit equally well. The strongest causal evidence combines SEM with experimental design (randomized treatment), temporal ordering (longitudinal data), and strong domain knowledge.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="exercise-dags-with-dagitty" class="slide level2 exercise-slide smaller">
+<h2>Exercise: DAGs with dagitty</h2>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Open <code>Exercise_OM_B_DAGsAndSEM.R</code></p>
+</div>
+</div>
+</div>
+<p><strong>Tasks:</strong></p>
+<ol type="1">
+<li>Install <code>dagitty</code> and <code>ggdag</code> packages</li>
+<li>Draw the Bollen (2026) “bad controls” example as a DAG</li>
+<li>Use <code>adjustmentSets()</code> to identify what to control for</li>
+<li>Simulate data and compare: regression with Y₂ vs.&nbsp;without Y₂</li>
+<li>Translate the DAG into a lavaan SEM specification</li>
+</ol>
+<p><strong>Timing:</strong> ~30 minutes</p>
+<aside class="notes">
+<p>Students use dagitty to formalize the causal reasoning from the lecture. They draw DAGs, identify adjustment sets, and see how this connects to SEM specification. The key insight: the DAG tells you what belongs in your model, preventing impromptu specification errors.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="module-summary" class="slide level2 smaller">
+<h2>Module Summary</h2>
+<ol type="1">
+<li class="fragment">Path diagrams and DAGs share roots but have different assumptions</li>
+<li class="fragment">DAGs provide formal rules for what to control for</li>
+<li class="fragment">SEM encodes causal assumptions – data tests consistency, not truth</li>
+</ol>
+<aside class="notes">
+<p>Three takeaways. Path diagrams and DAGs both originated with Wright but diverged: DAGs are nonparametric, path diagrams are parametric. DAGs give us d-separation rules to decide what to control for. SEM is a tool for testing whether data are consistent with causal assumptions – not for proving causation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="images/uzh_logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/revealeditable/editable.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="07B_DAGs_CausalSEM_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, Revealeditable, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

@@ -74,7 +74,7 @@ We begin with mediation -- testing whether the effect of one variable on another
 digraph med {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=11, arrowsize=0.8];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   M [label="M", pos="2.5,2.5!", shape=ellipse, width=1.2, height=0.8,
      style="", color="black", penwidth=1.5, fontsize=14];
@@ -196,7 +196,7 @@ eco60 $\rightarrow$ dem60 $\rightarrow$ dem65
 digraph poldem {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // Latent variables
   eco60 [label="eco60", pos="0,2!", shape=ellipse, width=1.2, height=0.7,
@@ -300,7 +300,7 @@ Take questions on mediation. Common ones: How does SEM mediation differ from Bar
 digraph invariance_q {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // Group A
   subgraph cluster_A {
@@ -380,7 +380,7 @@ Measurement invariance is a prerequisite for meaningful group comparisons. If fa
 digraph configural {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // Group A
   subgraph cluster_A {
@@ -440,7 +440,7 @@ Configural invariance is the baseline: the same factor structure exists in both 
 digraph metric {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // Group A
   subgraph cluster_A {
@@ -504,7 +504,7 @@ Metric invariance adds the constraint that factor loadings must be equal across 
 digraph scalar {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // Group A
   subgraph cluster_A {
@@ -582,7 +582,7 @@ Scalar invariance adds equal intercepts (tau) on top of equal loadings. The inte
 digraph strict_inv {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   // Group A
   subgraph cluster_A {
@@ -902,7 +902,7 @@ Correlation exceeds 1.0
 digraph heywood {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=true;
+  layout=neato; splines=line;
 
   F [label="F", pos="2,2.5!", shape=ellipse, width=1.0, height=0.7,
      style="", color="black", penwidth=1.5, fontsize=13];
