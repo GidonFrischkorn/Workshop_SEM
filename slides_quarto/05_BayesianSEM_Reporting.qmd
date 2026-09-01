@@ -7,6 +7,8 @@ date: "September 2026"
 format:
   revealjs:
     theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
     slide-number: true
     transition: fade
     code-fold: false
@@ -19,6 +21,8 @@ format:
     navigation-mode: linear
     controls: true
     progress: true
+resources:
+  - fonts
 revealjs-plugins:
   - editable
 filters:
@@ -71,7 +75,7 @@ Variances:
     .item3          -0.024    0.031   -0.774
 ```
 
-[Negative variance -- impossible!]{style="color: #c53030; font-weight: 600; font-size: 1.1em;"}
+[Negative variance -- impossible!]{style="color: #bf0d3e; font-weight: 600; font-size: 1.1em;"}
 :::
 :::
 
@@ -85,7 +89,7 @@ Variances:
     .item3           0.038    0.021   [0.006, 0.084]
 ```
 
-[Proper positive estimate]{style="color: #28a745; font-weight: 600; font-size: 1.1em;"}
+[Proper positive estimate]{style="color: #7ca023; font-weight: 600; font-size: 1.1em;"}
 :::
 :::
 
@@ -158,20 +162,20 @@ Frequentist gives a point estimate. Bayesian gives the full distribution of plau
 :::
 
 ::: {.fragment}
-[Likelihood $P(D|\theta)$]{style="background-color: #c53030; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Data's contribution (same as ML)
+[Likelihood $P(D|\theta)$]{style="background-color: #bf0d3e; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Data's contribution (same as ML)
 
 - Larger samples = sharper likelihood
 :::
 
 ::: {.fragment}
-[Posterior $P(\theta|D)$]{style="background-color: #7c3aed; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Updated belief after data
+[Posterior $P(\theta|D)$]{style="background-color: #1ea7c4; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Updated belief after data
 
 - More data = posterior dominated by likelihood
 :::
 
 ::: {.fragment}
 ::: {.formula-box}
-[Prior]{style="color: #0028a5; font-weight: 600;"} $\times$ [Likelihood]{style="color: #c53030; font-weight: 600;"} $\rightarrow$ [Posterior]{style="color: #7c3aed; font-weight: 600;"}
+[Prior]{style="color: #0028a5; font-weight: 600;"} $\times$ [Likelihood]{style="color: #bf0d3e; font-weight: 600;"} $\rightarrow$ [Posterior]{style="color: #1ea7c4; font-weight: 600;"}
 :::
 :::
 
@@ -220,7 +224,7 @@ viewof N = Inputs.range([5, 500], {value: 50, step: 5, label: "Sample Size (N)"}
       Plot.ruleY([0])
     ],
     color: {domain: ["Prior", "Likelihood", "Posterior"],
-            range: ["#0028a5", "#c53030", "#7c3aed"],
+            range: ["#0028a5", "#bf0d3e", "#1ea7c4"],
             legend: true},
     width: 700, height: 350,
     x: {label: "Parameter value (\u03b8)"},

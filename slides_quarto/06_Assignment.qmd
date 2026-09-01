@@ -7,6 +7,8 @@ date: "September 2026"
 format:
   revealjs:
     theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
     slide-number: true
     transition: fade
     code-fold: false
@@ -19,6 +21,8 @@ format:
     navigation-mode: linear
     controls: true
     progress: true
+resources:
+  - fonts
 revealjs-plugins:
   - editable
 filters:
@@ -28,7 +32,7 @@ execute:
   eval: false
 ---
 
-## Afternoon Overview {.smaller}
+## Afternoon Overview {.center-v}
 
 | Time | Activity |
 |------|----------|
@@ -41,21 +45,23 @@ execute:
 
 ::: {.notes}
 The whole afternoon is dedicated to the assignment. Briefing first, then guided walk-through, then independent work with instructor support. The goal is that you leave today with a solid start on your assignment.
+
+DREHBUCH Wed PM: briefing (30': RQs, data, deliverables, grading) -> Ex 9 scaffolded (60', follow the 7-step pipeline) -> break -> Ex 10 independent (90') -> presentations (30': each student states model, challenge, result) -> wrap-up. The presentations are the final Ausatmen: articulating their own analysis is the deepest consolidation of the workshop.
 :::
 
 ---
 
-## What elements do you notice? {.smaller}
+## What elements do you notice? {.smaller .center-v}
 
-> The three-factor CFA was estimated using the `lavaan` package (v0.6-19; Rosseel, 2012) with [maximum likelihood estimation and full-information maximum likelihood for missing data]{style="background-color: #d4edda;"} (`missing = 'fiml'`). The model showed [acceptable fit]{style="background-color: #cce5ff;"}: $\chi^2$(24) = 85.31, *p* < .001, [CFI = .931, TLI = .896, RMSEA = .092, 90% CI [.071, .114], SRMR = .065]{style="background-color: #cce5ff;"}. [Standardized factor loadings ranged from .42 to .85]{style="background-color: #fff3cd;"}, with all loadings significant at *p* < .001. [The latent correlation between Visual and Textual was *r* = .41]{style="background-color: #e8daef;"}, while Speed showed weaker associations with both Visual (*r* = .26) and Textual (*r* = .17).
+> The three-factor CFA was estimated using the `lavaan` package (v0.6-19; Rosseel, 2012) with [maximum likelihood estimation and full-information maximum likelihood for missing data]{style="background-color: #ecf6d6;"} (`missing = 'fiml'`). The model showed [acceptable fit]{style="background-color: #ecf0f9;"}: $\chi^2$(24) = 85.31, *p* < .001, [CFI = .931, TLI = .896, RMSEA = .092, 90% CI [.071, .114], SRMR = .065]{style="background-color: #ecf0f9;"}. [Standardized factor loadings ranged from .42 to .85]{style="background-color: #fff4da;"}, with all loadings significant at *p* < .001. [The latent correlation between Visual and Textual was *r* = .41]{style="background-color: #dbf4f9;"}, while Speed showed weaker associations with both Visual (*r* = .26) and Textual (*r* = .17).
 
 ::: {.notes}
-Callback to the morning's reporting section. Show the paragraph first without highlights, then ask students to identify the key elements. Then reveal the color coding: green = estimator and missing data handling, blue = fit indices with CIs, yellow = loading range, purple = factor correlations. Transition: "Your assignment should contain all these elements. Let's look at what you need to do."
+Callback to the morning's reporting section. Show the paragraph first without highlights, then ask students to identify the key elements. Then reveal the color coding: green = estimator and missing data handling, blue = fit indices with CIs, yellow = loading range, cyan = factor correlations. Transition: "Your assignment should contain all these elements. Let's look at what you need to do."
 :::
 
 ---
 
-## Research Questions
+## Research Questions {.center-v}
 
 ::: {.incremental}
 
@@ -73,77 +79,83 @@ Walk through each question. Question 1 is about measurement structure: test a 3-
 
 ---
 
-## Assignment Data Structure {.editable}
+## Assignment Data Structure {.editable .center-v .dg-lg}
 
 ```{dot}
-//| fig-width: 11
-//| fig-height: 6
+//| eval: true
+//| echo: false
 digraph assignment_model {
-  rankdir=TB;
+  layout=neato; splines=line;
   bgcolor="transparent";
   node [fontname="Source Sans Pro", fontsize=14];
-  edge [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=11, arrowsize=0.8];
 
-  // Latent variables
-  WMC [shape=ellipse, style="", color="black", penwidth=1.5,
-       label="WMC", fontcolor="black", penwidth=2];
-  UPD [shape=ellipse, style="", color="black", penwidth=1.5,
-       label="UPD", fontcolor="black", penwidth=2];
-  REA [shape=ellipse, style="", color="black", penwidth=1.5,
-       label="REA", fontcolor="black", penwidth=2];
+  // Latent variables: WMC and UPD left (stacked), REA right
+  WMC [label="WMC", pos="0,4.2!", shape=ellipse, width=1.2, height=0.8,
+       style="", color="black", fontcolor="black", penwidth=2];
+  UPD [label="UPD", pos="0,0.8!", shape=ellipse, width=1.2, height=0.8,
+       style="", color="black", fontcolor="black", penwidth=2];
+  REA [label="REA", pos="6,2.5!", shape=ellipse, width=1.2, height=0.8,
+      style="", color="black", fontcolor="black", penwidth=2];
 
-  // WMC indicators
-  ss [shape=box, label="SymSpan_Z", style=filled, fillcolor="white"];
-  rs [shape=box, label="RotSpan_Z", style=filled, fillcolor="white"];
-  rds [shape=box, label="ReadSpan_Z", style=filled, fillcolor="white"];
-  lns [shape=box, label="LNS_Z", style=filled, fillcolor="white"];
+  // WMC indicators (row above WMC)
+  ss  [shape=box, label="SymSpan_Z",  pos="-2.5,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  rs  [shape=box, label="RotSpan_Z",  pos="-0.85,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  rds [shape=box, label="ReadSpan_Z", pos="0.85,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  lns [shape=box, label="LNS_Z",      pos="2.5,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
 
-  // UPD indicators
-  snb [shape=box, label="SpatNback_Z", style=filled, fillcolor="white"];
-  lnb [shape=box, label="LetNback_Z", style=filled, fillcolor="white"];
-  kt [shape=box, label="KeepTrack_Z", style=filled, fillcolor="white"];
-  tm [shape=box, label="ToneMon_Z", style=filled, fillcolor="white"];
+  // UPD indicators (row below UPD)
+  snb [shape=box, label="SpatNback_Z", pos="-2.5,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  lnb [shape=box, label="LetNback_Z",  pos="-0.85,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  kt  [shape=box, label="KeepTrack_Z", pos="0.85,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  tm  [shape=box, label="ToneMon_Z",   pos="2.5,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
 
-  // REA indicators
-  rav [shape=box, label="Ravens_Z", style=filled, fillcolor="white"];
-  cat [shape=box, label="Cattels_Z", style=filled, fillcolor="white"];
-  ls [shape=box, label="LetterSets_Z", style=filled, fillcolor="white"];
-  ns [shape=box, label="NumSeries_Z", style=filled, fillcolor="white"];
+  // REA indicators (column right of REA)
+  rav [shape=box, label="Ravens_Z",     pos="8.6,4.3!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  cat [shape=box, label="Cattels_Z",    pos="8.6,3.1!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  ls  [shape=box, label="LetterSets_Z", pos="8.6,1.9!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  ns  [shape=box, label="NumSeries_Z",  pos="8.6,0.7!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
 
   // Measurement model
-  WMC -> {ss rs rds lns} [color="black"];
-  UPD -> {snb lnb kt tm} [color="black"];
-  REA -> {rav cat ls ns} [color="black"];
+  WMC -> ss; WMC -> rs; WMC -> rds; WMC -> lns;
+  UPD -> snb; UPD -> lnb; UPD -> kt; UPD -> tm;
+  REA -> rav; REA -> cat; REA -> ls; REA -> ns;
 
-  // Structural paths
-  WMC -> REA [color="black", penwidth=2.5, label="  "];
-  UPD -> REA [color="black", penwidth=2.5, label="  "];
+  // Structural paths (bold)
+  WMC -> REA [color="black", penwidth=2.5];
+  UPD -> REA [color="black", penwidth=2.5];
 
   // Latent covariance
-  WMC -> UPD [dir=both, style=dashed, color="black",
-              constraint=false, penwidth=1.5];
-
-  // Layout helpers
-  {rank=same; WMC; UPD}
-  {rank=same; ss; rs; rds; lns; snb; lnb; kt; tm}
-  {rank=same; rav; cat; ls; ns}
+  WMC -> UPD [dir=both, style=dashed, color="black", penwidth=1.5];
 }
 ```
 
 ::: {.notes}
-This is the full hypothesized model. WMC has four complex span indicators, UPD has four updating indicators, and REA has four reasoning indicators. The red arrows are the structural paths from WMC and UPD to REA -- these answer Research Question 2. The dashed line between WMC and UPD is their covariance. Ask students: which relationships do you expect to be strongest?
+This is the full hypothesized model. WMC has four complex span indicators, UPD has four updating indicators, and REA has four reasoning indicators. The bold arrows are the structural paths from WMC and UPD to REA -- these answer Research Question 2. The dashed line between WMC and UPD is their covariance. Ask students: which relationships do you expect to be strongest?
 :::
 
 ---
 
-## What to Submit -- Deliverables
+## What to Submit -- Deliverables {.center-v}
 
-1. PDF report (max 10 pages)
-2. R script (reproduces all analyses)
-3. Data file (or link)
-4. One zip archive
+::: {.hexes}
+::: {.hex .anchor}
+PDF report ≤ 10 pages
+:::
+::: {.hex}
+reproducible R script
+:::
+::: {.hex}
+data file or link
+:::
+::: {.hex}
+one zip archive
+:::
+:::
 
+::: {style="text-align: center;"}
 Deadline: **TBD**
+:::
 
 ::: {.notes}
 Be explicit about deliverables. The R script is as important as the report -- it should be clean, commented, and reproducible. Recommend they organize their script following the step-by-step approach from the troubleshooting session.
@@ -151,7 +163,7 @@ Be explicit about deliverables. The R script is as important as the report -- it
 
 ---
 
-## What to Submit -- Reproducibility
+## What to Submit -- Reproducibility {.center-v}
 
 ::: {.callout-important}
 **Your R script must be fully reproducible.** Someone should be able to run it and get the same results.
@@ -167,7 +179,7 @@ Reproducibility is a core requirement. The script should be clean enough that an
 
 ---
 
-## Grading Criteria {.smaller}
+## Grading Criteria {.center-v}
 
 | Criterion | Expectation |
 |-----------|------------|
@@ -192,40 +204,37 @@ Walk through each criterion. Emphasize: it is not just about getting a model to 
 **Time:** 60 minutes
 :::
 
-```{dot}
-//| fig-width: 11
-//| fig-height: 4.5
-digraph pipeline {
-  rankdir=LR;
-  bgcolor="transparent";
-  node [fontname="Source Sans Pro", fontsize=13, shape=box,
-        style="filled,rounded", fillcolor="white", color="black",
-        fontcolor="black", penwidth=1.5];
-  edge [color="black", penwidth=1.5];
+::: {.takeaway}
+Takeaway → measurement first, structure second — you must trust the factors before you regress them.
+:::
 
-  load [label="1. Load data\nDescriptives"];
-  sep  [label="2. Separate\nCFAs"];
-  comb [label="3. Combined\n3-factor CFA"];
-  comp [label="4. Compare\n2- vs. 3-factor"];
-  stru [label="5. Structural\nREA ~ WMC + UPD"];
-  inv  [label="6. (Optional)\nInvariance", style="filled,rounded,dashed"];
-  rep  [label="7. Report"];
+::: {.hexes-stagger}
+::: {.hex .anchor}
+1 · load + describe
+:::
+::: {.hex}
+2 · separate CFAs
+:::
+::: {.hex}
+3 · combined CFA
+:::
+::: {.hex}
+4 · 2 vs 3 factors
+:::
+::: {.hex}
+5 · structural paths
+:::
+::: {.hex .cyan}
+6 · invariance
+:::
+::: {.hex}
+7 · report
+:::
+:::
 
-  load -> sep -> comb -> comp -> stru -> inv -> rep;
-
-  // Label the RQ connections
-  comp -> rq1 [style=invis];
-  stru -> rq2 [style=invis];
-
-  rq1 [label="Answers RQ1", shape=plaintext, fillcolor="transparent",
-       fontcolor="#333333", fontsize=12, color="transparent"];
-  rq2 [label="Answers RQ2", shape=plaintext, fillcolor="transparent",
-       fontcolor="#333333", fontsize=12, color="transparent"];
-
-  {rank=same; comp; rq1}
-  {rank=same; stru; rq2}
-}
-```
+::: {.small style="text-align: center;"}
+step 4 answers RQ1 · step 5 answers RQ2 · step 6 is the optional RQ3
+:::
 
 ::: {.notes}
 Students follow the scaffolded exercise. Walk around and help. Common issues: missing data (use missing='fiml'), low loadings, fit problems. After 50 minutes, discuss preliminary findings together. The pipeline shows the seven steps: load data, fit separate CFAs, combined CFA, model comparison (RQ1), structural model (RQ2), optional invariance (RQ3), and reporting.
@@ -233,7 +242,9 @@ Students follow the scaffolded exercise. Walk around and help. Common issues: mi
 
 ---
 
-## Break {.section-divider}
+## {.question-slide}
+
+### Break
 
 15 minutes
 
@@ -258,6 +269,10 @@ Students follow the scaffolded exercise. Walk around and help. Common issues: mi
 - Bayesian estimation of preferred model
 - Using your own dataset
 
+::: {.takeaway}
+Takeaway → every modeling choice is an argument — write down why, not just what.
+:::
+
 ::: {.notes}
 Independent work time. Circulate and help with individual problems. Some students may work ahead; others may need help with basics. Encourage them to try at least one extension beyond the core analysis. Students who finish early can try the bonus extensions or start drafting their report.
 :::
@@ -281,7 +296,7 @@ Have 3-5 students present briefly. Focus on: what model did you specify, did it 
 
 ---
 
-## Wrap-Up & Resources
+## Wrap-Up & Resources {.split}
 
 :::: {.columns}
 

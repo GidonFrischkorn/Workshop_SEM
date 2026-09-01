@@ -7,6 +7,8 @@ date: "September 2026"
 format:
   revealjs:
     theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
     slide-number: true
     transition: fade
     code-fold: false
@@ -19,6 +21,8 @@ format:
     navigation-mode: linear
     controls: true
     progress: true
+resources:
+  - fonts
 revealjs-plugins:
   - editable
 filters:
@@ -28,7 +32,7 @@ execute:
   eval: false
 ---
 
-## Day 3 Morning: Overview {.smaller}
+## Day 3 Morning: Overview {.smaller .split}
 
 :::: {.columns}
 
@@ -57,7 +61,7 @@ execute:
 Quick Day 2 recap. Today covers Bayesian estimation as an alternative to ML, then wraps up with practical reporting advice.
 :::
 
-## Same Model, Different Result {.smaller}
+## Same Model, Different Result {.smaller .split}
 
 :::: {.columns}
 
@@ -71,7 +75,7 @@ Variances:
     .item3          -0.024    0.031   -0.774
 ```
 
-[Negative variance -- impossible!]{style="color: #c53030; font-weight: 600; font-size: 1.1em;"}
+[Negative variance -- impossible!]{style="color: #bf0d3e; font-weight: 600; font-size: 1.1em;"}
 :::
 :::
 
@@ -85,7 +89,7 @@ Variances:
     .item3           0.038    0.021   [0.006, 0.084]
 ```
 
-[Proper positive estimate]{style="color: #28a745; font-weight: 600; font-size: 1.1em;"}
+[Proper positive estimate]{style="color: #7ca023; font-weight: 600; font-size: 1.1em;"}
 :::
 :::
 
@@ -101,13 +105,13 @@ This is the hook. Both outputs come from the same model and data. The frequentis
 
 ## {.section-divider}
 
-### A Different Way to Fit Models: Bayesian Estimation
+### Bayesian Estimation
 
 ::: {.notes}
 We now move from frequentist to Bayesian estimation. The key question is: what changes, what stays the same, and when should you choose one over the other?
 :::
 
-## Frequentist vs. Bayesian -- The Core Difference {.smaller}
+## Frequentist vs. Bayesian -- The Core Difference {.smaller .split}
 
 :::: {.columns}
 
@@ -149,7 +153,7 @@ Posterior $\propto$ Likelihood $\times$ Prior
 Frequentist gives a point estimate. Bayesian gives the full distribution of plausible values. With large samples and weak priors, both converge.
 :::
 
-## The Three Components {.smaller}
+## The Three Components {.center-v}
 
 ::: {.fragment}
 [Prior $P(\theta)$]{style="background-color: #0028a5; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Belief before seeing data
@@ -158,20 +162,20 @@ Frequentist gives a point estimate. Bayesian gives the full distribution of plau
 :::
 
 ::: {.fragment}
-[Likelihood $P(D|\theta)$]{style="background-color: #c53030; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Data's contribution (same as ML)
+[Likelihood $P(D|\theta)$]{style="background-color: #bf0d3e; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Data's contribution (same as ML)
 
 - Larger samples = sharper likelihood
 :::
 
 ::: {.fragment}
-[Posterior $P(\theta|D)$]{style="background-color: #7c3aed; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Updated belief after data
+[Posterior $P(\theta|D)$]{style="background-color: #1ea7c4; color: white; padding: 0.15em 0.6em; border-radius: 4px; font-weight: 600;"} Updated belief after data
 
 - More data = posterior dominated by likelihood
 :::
 
 ::: {.fragment}
 ::: {.formula-box}
-[Prior]{style="color: #0028a5; font-weight: 600;"} $\times$ [Likelihood]{style="color: #c53030; font-weight: 600;"} $\rightarrow$ [Posterior]{style="color: #7c3aed; font-weight: 600;"}
+[Prior]{style="color: #0028a5; font-weight: 600;"} $\times$ [Likelihood]{style="color: #bf0d3e; font-weight: 600;"} $\rightarrow$ [Posterior]{style="color: #1ea7c4; font-weight: 600;"}
 :::
 :::
 
@@ -220,7 +224,7 @@ viewof N = Inputs.range([5, 500], {value: 50, step: 5, label: "Sample Size (N)"}
       Plot.ruleY([0])
     ],
     color: {domain: ["Prior", "Likelihood", "Posterior"],
-            range: ["#0028a5", "#c53030", "#7c3aed"],
+            range: ["#0028a5", "#bf0d3e", "#1ea7c4"],
             legend: true},
     width: 700, height: 350,
     x: {label: "Parameter value (\u03b8)"},
@@ -232,10 +236,53 @@ viewof N = Inputs.range([5, 500], {value: 50, step: 5, label: "Sample Size (N)"}
 **Key insight:** With large N, the prior barely matters. With small N, informative priors can prevent improper solutions.
 
 ::: {.notes}
-Most important slide for intuition. Let students play with the sliders. Start with a narrow prior and small N -- the prior dominates. Increase N -- data takes over. Widen the prior -- posterior approximates likelihood even at small N. Key lesson: prior influence is inversely proportional to sample size.
+Most important slide for intuition. Let students play with the sliders. Start with a narrow prior and small N -- the prior dominates. Increase N -- data takes over. Widen the prior -- posterior approximates likelihood even at small N. Key lesson: prior influence is inversely proportional to sample size. The next (uncounted) slide is a static version for the PDF handout --- skip it live.
 :::
 
-## Why Bayesian for SEM? {.smaller}
+## Prior $\times$ Likelihood $=$ Posterior: Static View {visibility="uncounted" .center-v .smaller}
+
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 8.5
+#| fig-height: 4.4
+#| fig-dpi: 150
+library(ggplot2)
+true_mean <- 0.6
+panels <- data.frame(N = c(10, 50, 500))
+dens <- do.call(rbind, lapply(panels$N, function(N) {
+  prior_mu <- 0; prior_sd <- 1
+  like_sd <- 2 / sqrt(N)
+  post_prec <- 1 / prior_sd^2 + 1 / like_sd^2
+  post_mu <- (prior_mu / prior_sd^2 + true_mean / like_sd^2) / post_prec
+  post_sd <- sqrt(1 / post_prec)
+  x <- seq(-3, 3, length.out = 400)
+  rbind(
+    data.frame(N = N, x = x, y = dnorm(x, prior_mu, prior_sd), dist = "Prior"),
+    data.frame(N = N, x = x, y = dnorm(x, true_mean, like_sd), dist = "Likelihood"),
+    data.frame(N = N, x = x, y = dnorm(x, post_mu, post_sd), dist = "Posterior")
+  )
+}))
+dens$dist <- factor(dens$dist, levels = c("Prior", "Likelihood", "Posterior"))
+dens$panel <- factor(paste0("N = ", dens$N), levels = paste0("N = ", panels$N))
+ggplot(dens, aes(x, y, color = dist)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, nrow = 1, scales = "free_y") +
+  scale_color_manual(values = c("#0028a5", "#bf0d3e", "#1ea7c4")) +
+  labs(x = expression("Parameter value" ~ (theta)), y = "Density", color = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top", axis.text.y = element_blank())
+```
+
+::: {.small style="text-align: center;"}
+prior N(0, 1), data centered at 0.6 — with growing N the posterior detaches from the prior and follows the likelihood
+:::
+
+::: {.notes}
+Static fallback for the PDF handout (uncounted). Live sessions use the interactive slider version on the previous slide.
+:::
+
+## Why Bayesian for SEM? {.center-v}
 
 | Advantage | Explanation |
 |-----------|-------------|
@@ -248,7 +295,7 @@ Most important slide for intuition. Let students play with the sliders. Start wi
 Four practical advantages in a compact table. The first is most relevant: priors prevent Heywood cases. The third appeals to researchers: credible intervals have direct probability interpretation.
 :::
 
-## blavaan -- Bayesian lavaan {.smaller}
+## blavaan -- Bayesian lavaan {.smaller .split}
 
 :::: {.columns}
 
@@ -285,7 +332,7 @@ MCMC is slow! Workshop: 1000 samples. Real analysis: 5000+.
 blavaan is a drop-in replacement. Only the function name changes. Under the hood, it translates to Stan code.
 :::
 
-## MCMC Diagnostics -- Traceplots {.smaller}
+## MCMC Diagnostics -- Traceplots {.smaller .split}
 
 :::: {.columns}
 
@@ -317,7 +364,7 @@ Chains drifting, not overlapping
 Traceplot should look like a hairy caterpillar -- random fluctuation around a stable mean. Trending or stuck chains mean non-convergence; increase burnin or sample.
 :::
 
-## MCMC Diagnostics -- Statistics {.smaller}
+## MCMC Diagnostics -- Statistics {.center-v}
 
 | Diagnostic | Target | Meaning |
 |------------|--------|---------|
@@ -333,7 +380,7 @@ R-hat > 1.05 $\rightarrow$ do **not** interpret results
 PSR (Potential Scale Reduction, R-hat) should be close to 1.00. Effective sample size (neff) should be at least 400 for reliable estimates.
 :::
 
-## Bayesian Fit Evaluation {.smaller}
+## Bayesian Fit Evaluation {.smaller .split}
 
 :::: {.columns}
 
@@ -369,7 +416,7 @@ blavFitIndices(fit,
 PPp is the primary Bayesian fit index. Near .50 means good fit. Unlike frequentist chi-square, PPp is not directly sample-size sensitive.
 :::
 
-## Bayesian Model Comparison {.smaller}
+## Bayesian Model Comparison {.smaller .split}
 
 :::: {.columns}
 
@@ -420,6 +467,10 @@ LOO-IC and WAIC are the Bayesian analogues of AIC/BIC. blavCompare() reports the
 
 **Time:** ~45 minutes (includes MCMC computation time)
 
+::: {.takeaway}
+Takeaway → with weak priors and decent N, Bayesian ≈ ML; priors earn their keep when data are thin.
+:::
+
 ::: {.notes}
 MCMC takes ~2-3 minutes per model. While waiting, students can review their frequentist results. Key question: are Bayesian and frequentist estimates similar? With N=301 and weak priors, they should be nearly identical.
 :::
@@ -432,7 +483,7 @@ MCMC takes ~2-3 minutes per model. While waiting, students can review their freq
 Open the floor for questions before moving to the reporting section.
 :::
 
-## Frequentist vs. Bayesian -- When? {.smaller}
+## Frequentist vs. Bayesian -- When? {.center-v}
 
 | Scenario | Recommendation |
 |----------|---------------|
@@ -447,14 +498,21 @@ Open the floor for questions before moving to the reporting section.
 Practical decision guide. With typical N > 200 and well-specified models, both give similar results. Choose Bayesian when it solves a specific problem. Bollen (2026, Section 6.8) discusses Bayesian SEM as a way to incorporate prior information, handle small samples, and avoid improper solutions through constrained priors.
 :::
 
-## Module Summary {.smaller}
+## Module Summary {.center-v}
 
-### Three Takeaways
-
-::: {.incremental}
-1. Bayesian SEM = tool in your toolbox, not a replacement for ML
-2. Large N + weak priors → results converge with frequentist
-3. Choose Bayesian when it solves a specific problem (small N, Heywood, complex models)
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Module D
+:::
+::: {.hex .pos-nw}
+tool, not replacement
+:::
+::: {.hex .pos-ne}
+large N: ≈ ML
+:::
+::: {.hex .pos-s}
+for specific problems
+:::
 :::
 
 ::: {.notes}

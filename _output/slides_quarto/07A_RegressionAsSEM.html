@@ -6,8 +6,8 @@
 <script src="07A_RegressionAsSEM_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="07A_RegressionAsSEM_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="07A_RegressionAsSEM_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="07A_RegressionAsSEM_files/libs/quarto-html/quarto-syntax-highlighting-8b4baf804e461d9b72633f0de59a0cac.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.8.27">
+<link href="07A_RegressionAsSEM_files/libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="Gidon Frischkorn">
   <meta name="dcterms.date" content="2026-09-01">
@@ -18,10 +18,16 @@
   <link rel="stylesheet" href="07A_RegressionAsSEM_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="07A_RegressionAsSEM_files/libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -30,7 +36,8 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="07A_RegressionAsSEM_files/libs/revealjs/dist/theme/quarto-14fcf7fbb82d8ecc40a1ea19074bb521.css">
+  <link rel="stylesheet" href="07A_RegressionAsSEM_files/libs/revealjs/dist/theme/quarto-942020963cafda7d89d056402448eed4.css">
+  <link rel="stylesheet" href="fonts.css">
   <link href="07A_RegressionAsSEM_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="07A_RegressionAsSEM_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="07A_RegressionAsSEM_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -125,7 +132,7 @@
   </style>
   <script>
   window._input_file = new TextDecoder('utf-8').decode(
-    Uint8Array.from(atob('LS0tCnRpdGxlOiAiSW50cm9kdWN0aW9uIHRvIFN0cnVjdHVyYWwgRXF1YXRpb24gTW9kZWxpbmcgaW4gUiIKc3VidGl0bGU6ICJPcHRpb25hbCBNb2R1bGUgQTogUmVncmVzc2lvbiBhcyBTRU0gJiBNZWFzdXJlbWVudCBFcnJvciIKYXV0aG9yOiAiR2lkb24gRnJpc2Noa29ybiIKaW5zdGl0dXRlOiAiUHN5Y2hvbG9naXNjaGVzIEluc3RpdHV0LCBVbml2ZXJzaXRhdCBadXJpY2giCmRhdGU6ICJTZXB0ZW1iZXIgMjAyNiIKZm9ybWF0OgogIHJldmVhbGpzOgogICAgdGhlbWU6IFtkZWZhdWx0LCBjdXN0b20uc2Nzc10KICAgIHNsaWRlLW51bWJlcjogdHJ1ZQogICAgdHJhbnNpdGlvbjogZmFkZQogICAgY29kZS1mb2xkOiBmYWxzZQogICAgaGlnaGxpZ2h0LXN0eWxlOiBnaXRodWIKICAgIGZpZy1hbGlnbjogY2VudGVyCiAgICB3aWR0aDogMTI4MAogICAgaGVpZ2h0OiA3MjAKICAgIGxvZ286IGltYWdlcy91emhfbG9nby5wbmcKICAgIGNoYWxrYm9hcmQ6IGZhbHNlCiAgICBuYXZpZ2F0aW9uLW1vZGU6IGxpbmVhcgogICAgY29udHJvbHM6IHRydWUKICAgIHByb2dyZXNzOiB0cnVlCnJldmVhbGpzLXBsdWdpbnM6CiAgLSBlZGl0YWJsZQpmaWx0ZXJzOgogIC0gZWRpdGFibGUKZXhlY3V0ZToKICBlY2hvOiB0cnVlCiAgZXZhbDogZmFsc2UKLS0tCgojIyBNb2R1bGUgT3ZlcnZpZXcgey5zbWFsbGVyfQoKfCBUaW1lIHwgQ29udGVudCB8CnwtLS0tLS18LS0tLS0tLS0tfAp8IDA6MDAtLTA6MjAgfCBSZWdyZXNzaW9uIGFzIGEgc3BlY2lhbCBjYXNlIG9mIFNFTSB8CnwgMDoyMC0tMDozNSB8IENvbnNlcXVlbmNlcyBvZiBtZWFzdXJlbWVudCBlcnJvciB8CnwgMDozNS0tMToxNSB8IEV4ZXJjaXNlOiBPTFMgdnMuIFNFTSBjb21wYXJpc29uIHwKCioqUHJlcmVxdWlzaXRlczoqKiBTZXNzaW9ucyAxLS0zIChTcGVjaWZpY2F0aW9uLCBDRkEsIEZpdHRpbmcpLgoKOjo6IHsubm90ZXN9ClRoaXMgbW9kdWxlIHNob3dzIHRoYXQgb3JkaW5hcnkgcmVncmVzc2lvbiBpcyBhIHNwZWNpYWwgY2FzZSBvZiBTRU0gd2hlcmUgYWxsIHZhcmlhYmxlcyBhcmUgb2JzZXJ2ZWQuIFdlIHRoZW4gZGVtb25zdHJhdGUgd2hhdCBoYXBwZW5zIHdoZW4gcmVncmVzc2lvbiBpZ25vcmVzIG1lYXN1cmVtZW50IGVycm9yIGluIHByZWRpY3RvcnMgLS0gYmlhc2VkIGNvZWZmaWNpZW50cyAtLSBhbmQgaG93IFNFTSBjb3JyZWN0cyB0aGlzLiBCYXNlZCBvbiBCb2xsZW4gKDIwMjYsIENoYXB0ZXJzIDMuMiwgMy4zLCBhbmQgMy45KS4KOjo6CgojIyBSZWdyZXNzaW9uIGFzIFNFTSB7LnNtYWxsZXJ9CgpgYGB7ZG90fQovL3wgZXZhbDogdHJ1ZQovL3wgZWNobzogZmFsc2UKLy98IGZpZy13aWR0aDogOQovL3wgZmlnLWhlaWdodDogMy41CmRpZ3JhcGggcmVnX3NlbSB7CiAgbm9kZSBbZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRzaXplPTEyXTsKICBlZGdlIFtmb250bmFtZT0iU291cmNlIFNhbnMgUHJvIiwgZm9udHNpemU9MTAsIGFycm93c2l6ZT0wLjddOwogIGxheW91dD1uZWF0bzsgc3BsaW5lcz1saW5lOwogIGJnY29sb3I9InRyYW5zcGFyZW50IjsKCiAgc3ViZ3JhcGggY2x1c3Rlcl9yZWcgewogICAgbGFiZWw9IlJlZ3Jlc3Npb24gKGFsbCBvYnNlcnZlZCkiOyBsYWJlbGp1c3Q9ImMiOyBsYWJlbGxvYz0idCI7CiAgICBmb250bmFtZT0iU291cmNlIFNhbnMgUHJvIjsgZm9udHNpemU9MTM7IHN0eWxlPWRhc2hlZDsgY29sb3I9IiMzMzMzMzMiOwoKICAgIFgxYSBbbGFiZWw9IljigoEiLCBwb3M9IjAuNSwxISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgICBYMmEgW2xhYmVsPSJY4oKCIiwgcG9zPSIwLjUsMi41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgICBZYSBbbGFiZWw9IlkiLCBwb3M9IjMsMS43NSEiLCBzaGFwZT1ib3gsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogICAgZWEgW2xhYmVsPSLOtSIsIHBvcz0iNC41LDEuNzUhIiwgc2hhcGU9cGxhaW50ZXh0LCBmb250Y29sb3I9IiMzMzMzMzMiLCBmb250c2l6ZT0xMF07CgogICAgWDFhIC0+IFlhIFtsYWJlbD0izrLigoEiXTsKICAgIFgyYSAtPiBZYSBbbGFiZWw9Is6y4oKCIl07CiAgICBlYSAtPiBZYTsKICAgIFgxYSAtPiBYMmEgW2Rpcj1ib3RoLCBzdHlsZT1ib2xkXTsKICB9CgogIHN1YmdyYXBoIGNsdXN0ZXJfc2VtIHsKICAgIGxhYmVsPSJGdWxsIFNFTSAod2l0aCBsYXRlbnQgdmFyaWFibGVzKSI7IGxhYmVsanVzdD0iYyI7IGxhYmVsbG9jPSJ0IjsKICAgIGZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iOyBmb250c2l6ZT0xMzsgc3R5bGU9ZGFzaGVkOyBjb2xvcj0iIzMzMzMzMyI7CgogICAgTFgxIFtsYWJlbD0izr7igoEiLCBwb3M9IjYsMi41ISIsIHNoYXBlPWVsbGlwc2UsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjVdOwogICAgTFgyIFtsYWJlbD0izr7igoIiLCBwb3M9IjYsMSEiLCBzaGFwZT1lbGxpcHNlLCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS41XTsKICAgIExZIFtsYWJlbD0izrciLCBwb3M9IjksMS43NSEiLCBzaGFwZT1lbGxpcHNlLCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS41XTsKICAgIGVMIFtsYWJlbD0izrYiLCBwb3M9IjEwLjUsMS43NSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTEwXTsKCiAgICBMWDEgLT4gTFkgW2xhYmVsPSLOsuKCgSJdOwogICAgTFgyIC0+IExZIFtsYWJlbD0izrLigoIiXTsKICAgIGVMIC0+IExZOwogICAgTFgxIC0+IExYMiBbZGlyPWJvdGgsIHN0eWxlPWJvbGRdOwogIH0KfQpgYGAKClNhbWUgc3RydWN0dXJlLCBkaWZmZXJlbnQgYXNzdW1wdGlvbnMgYWJvdXQgbWVhc3VyZW1lbnQgZXJyb3IKCjo6OiB7Lm5vdGVzfQpCb2xsZW4gKDIwMjYsIFNlY3Rpb24gMy4yKSBzaG93cyB0aGF0IG11bHRpcGxlIHJlZ3Jlc3Npb24gaXMgYSBzcGVjaWFsIGNhc2Ugb2YgU0VNLiBPbiB0aGUgbGVmdDogc3RhbmRhcmQgcmVncmVzc2lvbiB3aGVyZSBY4oKBLCBY4oKCLCBhbmQgWSBhcmUgYWxsIG9ic2VydmVkLiBPbiB0aGUgcmlnaHQ6IHRoZSBmdWxsIFNFTSB3aXRoIGxhdGVudCB2YXJpYWJsZXMuIFRoZSBzdHJ1Y3R1cmFsIHJlbGF0aW9uc2hpcHMgYXJlIGlkZW50aWNhbCAoc2FtZSBiZXRhIGNvZWZmaWNpZW50cykuIFRoZSBkaWZmZXJlbmNlOiByZWdyZXNzaW9uIGFzc3VtZXMgdmFyaWFibGVzIGFyZSBtZWFzdXJlZCBwZXJmZWN0bHkuIFNFTSBjYW4gaW5jbHVkZSBtZWFzdXJlbWVudCBtb2RlbHMgdG8gYWNjb3VudCBmb3IgZXJyb3IuIFdoZW4gbWVhc3VyZW1lbnQgaXMgcGVyZmVjdCwgYm90aCBnaXZlIGlkZW50aWNhbCByZXN1bHRzLgo6OjoKCiMjIFdoYXQgcmVncmVzc2lvbiBhc3N1bWVzIHsuc21hbGxlcn0KCjo6OiB7LmluY3JlbWVudGFsfQotIEFsbCB2YXJpYWJsZXMgbWVhc3VyZWQgKip3aXRob3V0IGVycm9yKioKLSBPciBlcXVpdmFsZW50bHk6IHJlbGlhYmlsaXR5ID0gMS4wIGZvciBhbGwgcHJlZGljdG9ycwotIENvbnNlcXVlbmNlOiBpZiByZWxpYWJpbGl0eSA8IDEuMCwgY29lZmZpY2llbnRzIGFyZSAqKmJpYXNlZCoqCjo6OgoKOjo6IHsuZnJhZ21lbnR9Cjo6OiB7LmNhbGxvdXQtaW1wb3J0YW50fQoiSWdub3JpbmcgbWVhc3VyZW1lbnQgZXJyb3JzIGluIGV4cGxhbmF0b3J5IHZhcmlhYmxlcyB0eXBpY2FsbHkgYmlhc2VzIGVzdGltYXRlcyB0byBhbiB1bmtub3duIGRlZ3JlZSwgYW5kIHRoaXMgYmlhcyBjYW4gc3ByZWFkIHRvIGV4cGxhbmF0b3J5IHZhcmlhYmxlcyB3aXRob3V0IG1lYXN1cmVtZW50IGVycm9yIiAoQm9sbGVuLCAyMDI2LCBwLiA0KQo6OjoKOjo6Cgo6Ojogey5ub3Rlc30KVGhpcyBpcyB0aGUgY3JpdGljYWwgaW5zaWdodCBmcm9tIEJvbGxlbiAoMjAyNiwgQ2hhcHRlciAxIGFuZCBTZWN0aW9uIDMuOSkuIFJlZ3Jlc3Npb24gaW1wbGljaXRseSBhc3N1bWVzIHBlcmZlY3QgbWVhc3VyZW1lbnQuIFdoZW4gdGhpcyBhc3N1bXB0aW9uIGlzIHZpb2xhdGVkIC0tIGFuZCBpdCBhbG1vc3QgYWx3YXlzIGlzIGluIHBzeWNob2xvZ3kgLS0gdGhlIGNvZWZmaWNpZW50cyBhcmUgYmlhc2VkLiBUaGUgYmlhcyBpcyB0eXBpY2FsbHkgdG93YXJkIHplcm8gKGF0dGVudWF0aW9uKSwgYnV0IGl0IGNhbiBnbyBpbiBlaXRoZXIgZGlyZWN0aW9uLiBXb3JzZSwgbWVhc3VyZW1lbnQgZXJyb3IgaW4gb25lIHByZWRpY3RvciBjYW4gYmlhcyB0aGUgY29lZmZpY2llbnRzIG9mIE9USEVSIHByZWRpY3RvcnMsIGV2ZW4gcGVyZmVjdGx5IG1lYXN1cmVkIG9uZXMuCjo6OgoKIyMgQXR0ZW51YXRpb24gYmlhczogdGhlIG1lY2hhbmlzbSB7LnNtYWxsZXJ9Cgo6Ojo6IHsuY29sdW1uc30KCjo6OiB7LmNvbHVtbiB3aWR0aD0iNTAlIn0KKipUcnVlIG1vZGVsOioqCgokJFkgPSBcYmV0YSBcY2RvdCBceGkgKyBcemV0YSQkCgp3aGVyZSAkXHhpJCBpcyB0aGUgdHJ1ZSAobGF0ZW50KSBwcmVkaWN0b3IuCjo6OgoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQoqKldoYXQgd2UgZXN0aW1hdGU6KioKCiQkWSA9IFxiZXRhXiogXGNkb3QgWCArIFx2YXJlcHNpbG9uJCQKCndoZXJlICRYID0gXHhpICsgXGRlbHRhJCAobWVhc3VyZWQgd2l0aCBlcnJvcikuCjo6OgoKOjo6OgoKOjo6IHsuZnJhZ21lbnR9Cjo6OiB7LmZvcm11bGEtYm94fQokJFxiZXRhXiogPSBcYmV0YSBcY2RvdCBcdGV4dHtyZWxpYWJpbGl0eX0oWCkkJAo6OjoKOjo6Cgo6Ojogey5mcmFnbWVudH0KSWYgcmVsaWFiaWxpdHkgPSAwLjcsIHRoZSByZWdyZXNzaW9uIGNvZWZmaWNpZW50IGlzIGF0dGVudWF0ZWQgYnkgMzAlLgo6OjoKCjo6OiB7Lm5vdGVzfQpUaGUgYXR0ZW51YXRpb24gZm9ybXVsYSBzaG93cyBleGFjdGx5IGhvdyBtZWFzdXJlbWVudCBlcnJvciBiaWFzZXMgcmVncmVzc2lvbiBjb2VmZmljaWVudHMuIFRoZSBPTFMgZXN0aW1hdGUgYmV0YS1zdGFyIGVxdWFscyB0aGUgdHJ1ZSBiZXRhIG11bHRpcGxpZWQgYnkgdGhlIHJlbGlhYmlsaXR5IG9mIFguIElmIHJlbGlhYmlsaXR5IGlzIDAuNyAodHlwaWNhbCBmb3IgbWFueSBwc3ljaG9sb2dpY2FsIG1lYXN1cmVzKSwgdGhlIGNvZWZmaWNpZW50IGlzIDMwJSB0b28gc21hbGwuIFRoaXMgaXMgbm90IGEgbWlub3IgbnVhbmNlIC0tIGl0IGNhbiBjb21wbGV0ZWx5IGNoYW5nZSBzdWJzdGFudGl2ZSBjb25jbHVzaW9ucyBhYm91dCBlZmZlY3Qgc2l6ZXMsIHJlbGF0aXZlIGltcG9ydGFuY2Ugb2YgcHJlZGljdG9ycywgYW5kIG1lZGlhdGlvbiBlZmZlY3RzLgo6OjoKCiMjIFNFTSBjb3JyZWN0cyB0aGUgYmlhcyB7LnNtYWxsZXJ9CgpgYGB7ZG90fQovL3wgZXZhbDogdHJ1ZQovL3wgZWNobzogZmFsc2UKLy98IGZpZy13aWR0aDogOAovL3wgZmlnLWhlaWdodDogNApkaWdyYXBoIHNlbV9jb3JyZWN0aW9uIHsKICBub2RlIFtmb250bmFtZT0iU291cmNlIFNhbnMgUHJvIiwgZm9udHNpemU9MTFdOwogIGVkZ2UgW2ZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iLCBmb250c2l6ZT05LCBhcnJvd3NpemU9MC43XTsKICBsYXlvdXQ9bmVhdG87IHNwbGluZXM9bGluZTsKICBiZ2NvbG9yPSJ0cmFuc3BhcmVudCI7CgogIExYIFtsYWJlbD0izr4iLCBwb3M9IjEsMiEiLCBzaGFwZT1lbGxpcHNlLCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS41LCBmb250c2l6ZT0xNF07CiAgTFkgW2xhYmVsPSLOtyIsIHBvcz0iNSwyISIsIHNoYXBlPWVsbGlwc2UsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjUsIGZvbnRzaXplPTE0XTsKICB6ZXRhIFtsYWJlbD0izrYiLCBwb3M9IjYuNSwyISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9MTBdOwoKICBYMSBbbGFiZWw9IljigoEiLCBwb3M9IjAsMC41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgWDIgW2xhYmVsPSJY4oKCIiwgcG9zPSIxLDAuNSEiLCBzaGFwZT1ib3gsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogIFgzIFtsYWJlbD0iWOKCgyIsIHBvcz0iMiwwLjUhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKCiAgWTEgW2xhYmVsPSJZ4oKBIiwgcG9zPSI0LDAuNSEiLCBzaGFwZT1ib3gsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogIFkyIFtsYWJlbD0iWeKCgiIsIHBvcz0iNSwwLjUhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKICBZMyBbbGFiZWw9IlnigoMiLCBwb3M9IjYsMC41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CgogIGUxIFtsYWJlbD0izrXigoEiLCBwb3M9IjAsLTAuNSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTldOwogIGUyIFtsYWJlbD0izrXigoIiLCBwb3M9IjEsLTAuNSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTldOwogIGUzIFtsYWJlbD0izrXigoMiLCBwb3M9IjIsLTAuNSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTldOwogIGU0IFtsYWJlbD0izrXigoQiLCBwb3M9IjQsLTAuNSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTldOwogIGU1IFtsYWJlbD0izrXigoUiLCBwb3M9IjUsLTAuNSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTldOwogIGU2IFtsYWJlbD0izrXigoYiLCBwb3M9IjYsLTAuNSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTldOwoKICBMWCAtPiBMWSBbbGFiZWw9Is6yICh1bmJpYXNlZCkiLCBwZW53aWR0aD0xLjVdOwogIHpldGEgLT4gTFk7CiAgTFggLT4gWDE7IExYIC0+IFgyOyBMWCAtPiBYMzsKICBMWSAtPiBZMTsgTFkgLT4gWTI7IExZIC0+IFkzOwogIGUxIC0+IFgxOyBlMiAtPiBYMjsgZTMgLT4gWDM7CiAgZTQgLT4gWTE7IGU1IC0+IFkyOyBlNiAtPiBZMzsKfQpgYGAKCk1lYXN1cmVtZW50IG1vZGVscyBzZXBhcmF0ZSB0cnVlIHNpZ25hbCBmcm9tIGVycm9yICRccmlnaHRhcnJvdyQgdW5iaWFzZWQgJFxiZXRhJAoKOjo6IHsubm90ZXN9ClNFTSBjb3JyZWN0cyBhdHRlbnVhdGlvbiBiaWFzIGJ5IGJ1aWxkaW5nIG1lYXN1cmVtZW50IG1vZGVscy4gSW5zdGVhZCBvZiByZWdyZXNzaW5nIFkgb24gWCAoYm90aCBtZWFzdXJlZCB3aXRoIGVycm9yKSwgd2UgcmVncmVzcyB0aGUgbGF0ZW50IGV0YSBvbiBsYXRlbnQgeGkuIFRoZSBtZWFzdXJlbWVudCBtb2RlbHMgaGFuZGxlIHRoZSBlcnJvciBzZXBhcmF0aW9uLiBUaGUgc3RydWN0dXJhbCBjb2VmZmljaWVudCBiZXRhIGlzIG5vdyBlc3RpbWF0ZWQgYXQgdGhlIGxhdGVudCBsZXZlbCwgZnJlZSBmcm9tIG1lYXN1cmVtZW50IGVycm9yIGJpYXMuIFRoaXMgaXMgZXhhY3RseSB0aGUgc2FtZSBsb2dpYyBhcyB0aGUgbGF0ZW50IGNvcnJlbGF0aW9uIGV4YW1wbGUgZnJvbSBEYXkgMS4KOjo6CgojIyBFeGVyY2lzZTogT0xTIHZzLiBTRU0gey5leGVyY2lzZS1zbGlkZSAuc21hbGxlcn0KCjo6OiB7LmNhbGxvdXQtbm90ZX0KT3BlbiBgRXhlcmNpc2VfT01fQV9SZWdyZXNzaW9uQXNTRU0uUmAKOjo6CgoqKlRhc2tzOioqCgoxLiBTaW11bGF0ZSBkYXRhIHdoZXJlIFggcHJlZGljdHMgWSAoJFxiZXRhJCA9IDAuNSkgd2l0aCB2YXJ5aW5nIHJlbGlhYmlsaXR5CjIuIEVzdGltYXRlICRcYmV0YSQgdXNpbmcgT0xTIHJlZ3Jlc3Npb24gd2l0aCBzY2FsZSBtZWFucwozLiBFc3RpbWF0ZSAkXGJldGEkIHVzaW5nIFNFTSB3aXRoIGxhdGVudCB2YXJpYWJsZXMKNC4gQ29tcGFyZSBiaWFzIGFjcm9zcyByZWxpYWJpbGl0eSBsZXZlbHMgKDAuNSwgMC43LCAwLjkpCjUuIEJvbnVzOiBhZGQgYSBzZWNvbmQgcHJlZGljdG9yIGFuZCBzaG93IGJpYXMgInNwcmVhZGluZyIKCioqVGltaW5nOioqIH40MCBtaW51dGVzCgo6Ojogey5ub3Rlc30KU3R1ZGVudHMgd2lsbCBzZWUgZmlyc3QtaGFuZCB0aGF0IE9MUyByZWdyZXNzaW9uIGlzIGJpYXNlZCB3aGVuIHJlbGlhYmlsaXR5IGlzIGltcGVyZmVjdCwgd2hpbGUgU0VNIHJlY292ZXJzIHRoZSB0cnVlIGNvZWZmaWNpZW50LiBUaGUgYm9udXMgdGFzayBzaG93cyBCb2xsZW4ncyBtb3JlIHN1YnRsZSBwb2ludDogbWVhc3VyZW1lbnQgZXJyb3IgaW4gb25lIHByZWRpY3RvciBjYW4gYmlhcyB0aGUgY29lZmZpY2llbnQgb2YgYW5vdGhlciwgZXZlbiBwZXJmZWN0bHkgbWVhc3VyZWQgcHJlZGljdG9yLgo6OjoKCiMjIE1vZHVsZSBTdW1tYXJ5IHsuc21hbGxlcn0KCjo6OiB7LmluY3JlbWVudGFsfQoxLiBSZWdyZXNzaW9uIGlzIGEgKipzcGVjaWFsIGNhc2UqKiBvZiBTRU0gKGFsbCBvYnNlcnZlZCwgbm8gbGF0ZW50IHZhcmlhYmxlcykKMi4gSWdub3JpbmcgbWVhc3VyZW1lbnQgZXJyb3IgYmlhc2VzIHJlZ3Jlc3Npb24gY29lZmZpY2llbnRzICoqdG93YXJkIHplcm8qKgozLiBTRU0gY29ycmVjdHMgdGhpcyBieSBlc3RpbWF0aW5nIHJlbGF0aW9uc2hpcHMgYXQgdGhlICoqbGF0ZW50IGxldmVsKioKOjo6Cgo6Ojogey5ub3Rlc30KVGhyZWUgdGFrZWF3YXlzLiBSZWdyZXNzaW9uIGFuZCBTRU0gYXJlIG5vdCBjb21wZXRpbmcgZnJhbWV3b3JrcyAtLSByZWdyZXNzaW9uIGlzIGEgcmVzdHJpY3RlZCB2ZXJzaW9uIG9mIFNFTSB3aGVyZSBtZWFzdXJlbWVudCBpcyBhc3N1bWVkIHBlcmZlY3QuIFdoZW4gdGhhdCBhc3N1bXB0aW9uIGlzIHZpb2xhdGVkIChhbG1vc3QgYWx3YXlzIGluIHBzeWNob2xvZ3kpLCBTRU0gcHJvdmlkZXMgbW9yZSBhY2N1cmF0ZSBlc3RpbWF0ZXMgYnkgc2VwYXJhdGluZyBtZWFzdXJlbWVudCBlcnJvciBmcm9tIHJlbGlhYmxlIHZhcmlhbmNlLiBUaGlzIGlzIHBlcmhhcHMgdGhlIG1vc3QgcHJhY3RpY2FsIGFyZ3VtZW50IGZvciB1c2luZyBTRU0gaW4gZW1waXJpY2FsIHJlc2VhcmNoLgo6OjoK'), function(c) { return c.charCodeAt(0); })
+    Uint8Array.from(atob('LS0tCnRpdGxlOiAiSW50cm9kdWN0aW9uIHRvIFN0cnVjdHVyYWwgRXF1YXRpb24gTW9kZWxpbmcgaW4gUiIKc3VidGl0bGU6ICJPcHRpb25hbCBNb2R1bGUgQTogUmVncmVzc2lvbiBhcyBTRU0gJiBNZWFzdXJlbWVudCBFcnJvciIKYXV0aG9yOiAiR2lkb24gRnJpc2Noa29ybiIKaW5zdGl0dXRlOiAiUHN5Y2hvbG9naXNjaGVzIEluc3RpdHV0LCBVbml2ZXJzaXRhdCBadXJpY2giCmRhdGU6ICJTZXB0ZW1iZXIgMjAyNiIKZm9ybWF0OgogIHJldmVhbGpzOgogICAgdGhlbWU6IFtkZWZhdWx0LCBjdXN0b20uc2Nzc10KICAgIGNzczogZm9udHMuY3NzCiAgICBpbmNsdWRlLWFmdGVyLWJvZHk6IGFzc2V0cy91emgtYmFkZ2UuaHRtbAogICAgc2xpZGUtbnVtYmVyOiB0cnVlCiAgICB0cmFuc2l0aW9uOiBmYWRlCiAgICBjb2RlLWZvbGQ6IGZhbHNlCiAgICBoaWdobGlnaHQtc3R5bGU6IGdpdGh1YgogICAgZmlnLWFsaWduOiBjZW50ZXIKICAgIHdpZHRoOiAxMjgwCiAgICBoZWlnaHQ6IDcyMAogICAgbG9nbzogaW1hZ2VzL3V6aF9sb2dvLnBuZwogICAgY2hhbGtib2FyZDogZmFsc2UKICAgIG5hdmlnYXRpb24tbW9kZTogbGluZWFyCiAgICBjb250cm9sczogdHJ1ZQogICAgcHJvZ3Jlc3M6IHRydWUKcmVzb3VyY2VzOgogIC0gZm9udHMKcmV2ZWFsanMtcGx1Z2luczoKICAtIGVkaXRhYmxlCmZpbHRlcnM6CiAgLSBlZGl0YWJsZQpleGVjdXRlOgogIGVjaG86IHRydWUKICBldmFsOiBmYWxzZQotLS0KCiMjIE1vZHVsZSBPdmVydmlldyB7LmNlbnRlci12fQoKfCBUaW1lIHwgQ29udGVudCB8CnwtLS0tLS18LS0tLS0tLS0tfAp8IDA6MDAtLTA6MjAgfCBSZWdyZXNzaW9uIGFzIGEgc3BlY2lhbCBjYXNlIG9mIFNFTSB8CnwgMDoyMC0tMDozNSB8IENvbnNlcXVlbmNlcyBvZiBtZWFzdXJlbWVudCBlcnJvciB8CnwgMDozNS0tMToxNSB8IEV4ZXJjaXNlOiBPTFMgdnMuIFNFTSBjb21wYXJpc29uIHwKCioqUHJlcmVxdWlzaXRlczoqKiBTZXNzaW9ucyAxLS0zIChTcGVjaWZpY2F0aW9uLCBDRkEsIEZpdHRpbmcpLgoKOjo6IHsubm90ZXN9ClRoaXMgbW9kdWxlIHNob3dzIHRoYXQgb3JkaW5hcnkgcmVncmVzc2lvbiBpcyBhIHNwZWNpYWwgY2FzZSBvZiBTRU0gd2hlcmUgYWxsIHZhcmlhYmxlcyBhcmUgb2JzZXJ2ZWQuIFdlIHRoZW4gZGVtb25zdHJhdGUgd2hhdCBoYXBwZW5zIHdoZW4gcmVncmVzc2lvbiBpZ25vcmVzIG1lYXN1cmVtZW50IGVycm9yIGluIHByZWRpY3RvcnMgLS0gYmlhc2VkIGNvZWZmaWNpZW50cyAtLSBhbmQgaG93IFNFTSBjb3JyZWN0cyB0aGlzLiBCYXNlZCBvbiBCb2xsZW4gKDIwMjYsIENoYXB0ZXJzIDMuMiwgMy4zLCBhbmQgMy45KS4KOjo6CgojIyBSZWdyZXNzaW9uIGFzIFNFTSB7LmNlbnRlci12fQoKYGBge2RvdH0KLy98IGV2YWw6IHRydWUKLy98IGVjaG86IGZhbHNlCmRpZ3JhcGggcmVnX3NlbSB7CiAgbm9kZSBbZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRzaXplPTEyXTsKICBlZGdlIFtmb250bmFtZT0iU291cmNlIFNhbnMgUHJvIiwgZm9udHNpemU9MTAsIGFycm93c2l6ZT0wLjddOwogIGxheW91dD1uZWF0bzsgc3BsaW5lcz1saW5lOwogIGJnY29sb3I9InRyYW5zcGFyZW50IjsKCiAgc3ViZ3JhcGggY2x1c3Rlcl9yZWcgewogICAgbGFiZWw9IlJlZ3Jlc3Npb24gKGFsbCBvYnNlcnZlZCkiOyBsYWJlbGp1c3Q9ImMiOyBsYWJlbGxvYz0idCI7CiAgICBmb250bmFtZT0iU291cmNlIFNhbnMgUHJvIjsgZm9udHNpemU9MTM7IHN0eWxlPWRhc2hlZDsgY29sb3I9IiMzMzMzMzMiOwoKICAgIHJlZ2xhYiBbbGFiZWw9IlJlZ3Jlc3Npb24gKGFsbCBvYnNlcnZlZCkiLCBwb3M9IjIuNCwzLjQhIiwgc2hhcGU9cGxhaW50ZXh0LCBmb250c2l6ZT0xNCwgZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRjb2xvcj0iIzMzMzMzMyJdOwogICAgWDFhIFtsYWJlbD0iWOKCgSIsIHBvcz0iMC41LDEhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKICAgIFgyYSBbbGFiZWw9IljigoIiLCBwb3M9IjAuNSwyLjUhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKICAgIFlhIFtsYWJlbD0iWSIsIHBvcz0iMywxLjc1ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgICBlYSBbbGFiZWw9Is61IiwgcG9zPSI0LjUsMS43NSEiLCBzaGFwZT1wbGFpbnRleHQsIGZvbnRjb2xvcj0iIzMzMzMzMyIsIGZvbnRzaXplPTEwXTsKCiAgICBYMWEgLT4gWWE7CiAgICBYMmEgLT4gWWE7CiAgICBiYTEgW2xhYmVsPSLOsuKCgSIsIHBvcz0iMS43NSwxLjEyISIsIHNoYXBlPWJveCwgcGVud2lkdGg9MCwgc3R5bGU9ZmlsbGVkLCBmaWxsY29sb3I9d2hpdGUsIGZpeGVkc2l6ZT10cnVlLCB3aWR0aD0wLjMsIGhlaWdodD0wLjIyLCBmb250c2l6ZT0xMiwgZm9udGNvbG9yPSIjMzMzMzMzIl07CiAgICBiYTIgW2xhYmVsPSLOsuKCgiIsIHBvcz0iMS43NSwyLjM1ISIsIHNoYXBlPWJveCwgcGVud2lkdGg9MCwgc3R5bGU9ZmlsbGVkLCBmaWxsY29sb3I9d2hpdGUsIGZpeGVkc2l6ZT10cnVlLCB3aWR0aD0wLjMsIGhlaWdodD0wLjIyLCBmb250c2l6ZT0xMiwgZm9udGNvbG9yPSIjMzMzMzMzIl07CiAgICBlYSAtPiBZYTsKICAgIFgxYSAtPiBYMmEgW2Rpcj1ib3RoLCBzdHlsZT1ib2xkXTsKICB9CgogIHN1YmdyYXBoIGNsdXN0ZXJfc2VtIHsKICAgIGxhYmVsPSJGdWxsIFNFTSAod2l0aCBsYXRlbnQgdmFyaWFibGVzKSI7IGxhYmVsanVzdD0iYyI7IGxhYmVsbG9jPSJ0IjsKICAgIGZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iOyBmb250c2l6ZT0xMzsgc3R5bGU9ZGFzaGVkOyBjb2xvcj0iIzMzMzMzMyI7CgogICAgc2VtbGFiIFtsYWJlbD0iRnVsbCBTRU0gKGxhdGVudCB2YXJpYWJsZXMpIiwgcG9zPSI3LjksMy40ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udHNpemU9MTQsIGZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iLCBmb250Y29sb3I9IiMzMzMzMzMiXTsKICAgIExYMSBbbGFiZWw9Is6+4oKBIiwgcG9zPSI2LDIuNSEiLCBzaGFwZT1lbGxpcHNlLCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS41XTsKICAgIExYMiBbbGFiZWw9Is6+4oKCIiwgcG9zPSI2LDEhIiwgc2hhcGU9ZWxsaXBzZSwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuNV07CiAgICBMWSBbbGFiZWw9Is63IiwgcG9zPSI5LDEuNzUhIiwgc2hhcGU9ZWxsaXBzZSwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuNV07CiAgICBlTCBbbGFiZWw9Is62IiwgcG9zPSIxMC41LDEuNzUhIiwgc2hhcGU9cGxhaW50ZXh0LCBmb250Y29sb3I9IiMzMzMzMzMiLCBmb250c2l6ZT0xMF07CgogICAgTFgxIC0+IExZOwogICAgTFgyIC0+IExZOwogICAgYmIxIFtsYWJlbD0izrLigoEiLCBwb3M9IjcuNSwyLjM1ISIsIHNoYXBlPWJveCwgcGVud2lkdGg9MCwgc3R5bGU9ZmlsbGVkLCBmaWxsY29sb3I9d2hpdGUsIGZpeGVkc2l6ZT10cnVlLCB3aWR0aD0wLjMsIGhlaWdodD0wLjIyLCBmb250c2l6ZT0xMiwgZm9udGNvbG9yPSIjMzMzMzMzIl07CiAgICBiYjIgW2xhYmVsPSLOsuKCgiIsIHBvcz0iNy41LDEuMTIhIiwgc2hhcGU9Ym94LCBwZW53aWR0aD0wLCBzdHlsZT1maWxsZWQsIGZpbGxjb2xvcj13aGl0ZSwgZml4ZWRzaXplPXRydWUsIHdpZHRoPTAuMywgaGVpZ2h0PTAuMjIsIGZvbnRzaXplPTEyLCBmb250Y29sb3I9IiMzMzMzMzMiXTsKICAgIGVMIC0+IExZOwogICAgTFgxIC0+IExYMiBbZGlyPWJvdGgsIHN0eWxlPWJvbGRdOwogIH0KfQpgYGAKClNhbWUgc3RydWN0dXJlLCBkaWZmZXJlbnQgYXNzdW1wdGlvbnMgYWJvdXQgbWVhc3VyZW1lbnQgZXJyb3IKCjo6OiB7Lm5vdGVzfQpCb2xsZW4gKDIwMjYsIFNlY3Rpb24gMy4yKSBzaG93cyB0aGF0IG11bHRpcGxlIHJlZ3Jlc3Npb24gaXMgYSBzcGVjaWFsIGNhc2Ugb2YgU0VNLiBPbiB0aGUgbGVmdDogc3RhbmRhcmQgcmVncmVzc2lvbiB3aGVyZSBY4oKBLCBY4oKCLCBhbmQgWSBhcmUgYWxsIG9ic2VydmVkLiBPbiB0aGUgcmlnaHQ6IHRoZSBmdWxsIFNFTSB3aXRoIGxhdGVudCB2YXJpYWJsZXMuIFRoZSBzdHJ1Y3R1cmFsIHJlbGF0aW9uc2hpcHMgYXJlIGlkZW50aWNhbCAoc2FtZSBiZXRhIGNvZWZmaWNpZW50cykuIFRoZSBkaWZmZXJlbmNlOiByZWdyZXNzaW9uIGFzc3VtZXMgdmFyaWFibGVzIGFyZSBtZWFzdXJlZCBwZXJmZWN0bHkuIFNFTSBjYW4gaW5jbHVkZSBtZWFzdXJlbWVudCBtb2RlbHMgdG8gYWNjb3VudCBmb3IgZXJyb3IuIFdoZW4gbWVhc3VyZW1lbnQgaXMgcGVyZmVjdCwgYm90aCBnaXZlIGlkZW50aWNhbCByZXN1bHRzLgo6OjoKCiMjIFdoYXQgcmVncmVzc2lvbiBhc3N1bWVzIHsuY2VudGVyLXZ9Cgo6Ojogey5pbmNyZW1lbnRhbH0KLSBBbGwgdmFyaWFibGVzIG1lYXN1cmVkICoqd2l0aG91dCBlcnJvcioqCi0gT3IgZXF1aXZhbGVudGx5OiByZWxpYWJpbGl0eSA9IDEuMCBmb3IgYWxsIHByZWRpY3RvcnMKLSBDb25zZXF1ZW5jZTogaWYgcmVsaWFiaWxpdHkgPCAxLjAsIGNvZWZmaWNpZW50cyBhcmUgKipiaWFzZWQqKgo6OjoKCjo6OiB7LmZyYWdtZW50fQo6Ojogey5jYWxsb3V0LWltcG9ydGFudH0KIklnbm9yaW5nIG1lYXN1cmVtZW50IGVycm9ycyBpbiBleHBsYW5hdG9yeSB2YXJpYWJsZXMgdHlwaWNhbGx5IGJpYXNlcyBlc3RpbWF0ZXMgdG8gYW4gdW5rbm93biBkZWdyZWUsIGFuZCB0aGlzIGJpYXMgY2FuIHNwcmVhZCB0byBleHBsYW5hdG9yeSB2YXJpYWJsZXMgd2l0aG91dCBtZWFzdXJlbWVudCBlcnJvciIgKEJvbGxlbiwgMjAyNiwgcC4gNCkKOjo6Cjo6OgoKOjo6IHsubm90ZXN9ClRoaXMgaXMgdGhlIGNyaXRpY2FsIGluc2lnaHQgZnJvbSBCb2xsZW4gKDIwMjYsIENoYXB0ZXIgMSBhbmQgU2VjdGlvbiAzLjkpLiBSZWdyZXNzaW9uIGltcGxpY2l0bHkgYXNzdW1lcyBwZXJmZWN0IG1lYXN1cmVtZW50LiBXaGVuIHRoaXMgYXNzdW1wdGlvbiBpcyB2aW9sYXRlZCAtLSBhbmQgaXQgYWxtb3N0IGFsd2F5cyBpcyBpbiBwc3ljaG9sb2d5IC0tIHRoZSBjb2VmZmljaWVudHMgYXJlIGJpYXNlZC4gVGhlIGJpYXMgaXMgdHlwaWNhbGx5IHRvd2FyZCB6ZXJvIChhdHRlbnVhdGlvbiksIGJ1dCBpdCBjYW4gZ28gaW4gZWl0aGVyIGRpcmVjdGlvbi4gV29yc2UsIG1lYXN1cmVtZW50IGVycm9yIGluIG9uZSBwcmVkaWN0b3IgY2FuIGJpYXMgdGhlIGNvZWZmaWNpZW50cyBvZiBPVEhFUiBwcmVkaWN0b3JzLCBldmVuIHBlcmZlY3RseSBtZWFzdXJlZCBvbmVzLgo6OjoKCiMjIEF0dGVudWF0aW9uIGJpYXM6IHRoZSBtZWNoYW5pc20gey5zbWFsbGVyIC5jZW50ZXItdn0KCjo6Ojogey5jb2x1bW5zfQoKOjo6IHsuY29sdW1uIHdpZHRoPSI1MCUifQoqKlRydWUgbW9kZWw6KioKCiQkWSA9IFxiZXRhIFxjZG90IFx4aSArIFx6ZXRhJCQKCndoZXJlICRceGkkIGlzIHRoZSB0cnVlIChsYXRlbnQpIHByZWRpY3Rvci4KOjo6Cgo6Ojogey5jb2x1bW4gd2lkdGg9IjUwJSJ9CioqV2hhdCB3ZSBlc3RpbWF0ZToqKgoKJCRZID0gXGJldGFeKiBcY2RvdCBYICsgXHZhcmVwc2lsb24kJAoKd2hlcmUgJFggPSBceGkgKyBcZGVsdGEkIChtZWFzdXJlZCB3aXRoIGVycm9yKS4KOjo6Cgo6Ojo6Cgo6Ojogey5mcmFnbWVudH0KOjo6IHsuZm9ybXVsYS1ib3h9CiQkXGJldGFeKiA9IFxiZXRhIFxjZG90IFx0ZXh0e3JlbGlhYmlsaXR5fShYKSQkCjo6Ogo6OjoKCjo6OiB7LmZyYWdtZW50fQpJZiByZWxpYWJpbGl0eSA9IDAuNywgdGhlIHJlZ3Jlc3Npb24gY29lZmZpY2llbnQgaXMgYXR0ZW51YXRlZCBieSAzMCUuCjo6OgoKOjo6IHsubm90ZXN9ClRoZSBhdHRlbnVhdGlvbiBmb3JtdWxhIHNob3dzIGV4YWN0bHkgaG93IG1lYXN1cmVtZW50IGVycm9yIGJpYXNlcyByZWdyZXNzaW9uIGNvZWZmaWNpZW50cy4gVGhlIE9MUyBlc3RpbWF0ZSBiZXRhLXN0YXIgZXF1YWxzIHRoZSB0cnVlIGJldGEgbXVsdGlwbGllZCBieSB0aGUgcmVsaWFiaWxpdHkgb2YgWC4gSWYgcmVsaWFiaWxpdHkgaXMgMC43ICh0eXBpY2FsIGZvciBtYW55IHBzeWNob2xvZ2ljYWwgbWVhc3VyZXMpLCB0aGUgY29lZmZpY2llbnQgaXMgMzAlIHRvbyBzbWFsbC4gVGhpcyBpcyBub3QgYSBtaW5vciBudWFuY2UgLS0gaXQgY2FuIGNvbXBsZXRlbHkgY2hhbmdlIHN1YnN0YW50aXZlIGNvbmNsdXNpb25zIGFib3V0IGVmZmVjdCBzaXplcywgcmVsYXRpdmUgaW1wb3J0YW5jZSBvZiBwcmVkaWN0b3JzLCBhbmQgbWVkaWF0aW9uIGVmZmVjdHMuCjo6OgoKIyMgU0VNIGNvcnJlY3RzIHRoZSBiaWFzIHsuY2VudGVyLXYgLmRnLW1kfQoKYGBge2RvdH0KLy98IGV2YWw6IHRydWUKLy98IGVjaG86IGZhbHNlCmRpZ3JhcGggc2VtX2NvcnJlY3Rpb24gewogIG5vZGUgW2ZvbnRuYW1lPSJTb3VyY2UgU2FucyBQcm8iLCBmb250c2l6ZT0xMV07CiAgZWRnZSBbZm9udG5hbWU9IlNvdXJjZSBTYW5zIFBybyIsIGZvbnRzaXplPTksIGFycm93c2l6ZT0wLjddOwogIGxheW91dD1uZWF0bzsgc3BsaW5lcz1saW5lOwogIGJnY29sb3I9InRyYW5zcGFyZW50IjsKCiAgTFggW2xhYmVsPSLOviIsIHBvcz0iMSwyISIsIHNoYXBlPWVsbGlwc2UsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjUsIGZvbnRzaXplPTE0XTsKICBMWSBbbGFiZWw9Is63IiwgcG9zPSI1LDIhIiwgc2hhcGU9ZWxsaXBzZSwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuNSwgZm9udHNpemU9MTRdOwogIHpldGEgW2xhYmVsPSLOtiIsIHBvcz0iNi41LDIhIiwgc2hhcGU9cGxhaW50ZXh0LCBmb250Y29sb3I9IiMzMzMzMzMiLCBmb250c2l6ZT0xMF07CgogIFgxIFtsYWJlbD0iWOKCgSIsIHBvcz0iMCwwLjUhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKICBYMiBbbGFiZWw9IljigoIiLCBwb3M9IjEsMC41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgWDMgW2xhYmVsPSJY4oKDIiwgcG9zPSIyLDAuNSEiLCBzaGFwZT1ib3gsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwoKICBZMSBbbGFiZWw9IlnigoEiLCBwb3M9IjQsMC41ISIsIHNoYXBlPWJveCwgc3R5bGU9IiIsIGNvbG9yPSJibGFjayIsIHBlbndpZHRoPTEuMF07CiAgWTIgW2xhYmVsPSJZ4oKCIiwgcG9zPSI1LDAuNSEiLCBzaGFwZT1ib3gsIHN0eWxlPSIiLCBjb2xvcj0iYmxhY2siLCBwZW53aWR0aD0xLjBdOwogIFkzIFtsYWJlbD0iWeKCgyIsIHBvcz0iNiwwLjUhIiwgc2hhcGU9Ym94LCBzdHlsZT0iIiwgY29sb3I9ImJsYWNrIiwgcGVud2lkdGg9MS4wXTsKCiAgZTEgW2xhYmVsPSLOteKCgSIsIHBvcz0iMCwtMC41ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9OV07CiAgZTIgW2xhYmVsPSLOteKCgiIsIHBvcz0iMSwtMC41ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9OV07CiAgZTMgW2xhYmVsPSLOteKCgyIsIHBvcz0iMiwtMC41ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9OV07CiAgZTQgW2xhYmVsPSLOteKChCIsIHBvcz0iNCwtMC41ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9OV07CiAgZTUgW2xhYmVsPSLOteKChSIsIHBvcz0iNSwtMC41ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9OV07CiAgZTYgW2xhYmVsPSLOteKChiIsIHBvcz0iNiwtMC41ISIsIHNoYXBlPXBsYWludGV4dCwgZm9udGNvbG9yPSIjMzMzMzMzIiwgZm9udHNpemU9OV07CgogIExYIC0+IExZIFtwZW53aWR0aD0xLjVdOwogIGJ1IFtsYWJlbD0izrIgKHVuYmlhc2VkKSIsIHBvcz0iMywyLjMyISIsIHNoYXBlPWJveCwgcGVud2lkdGg9MCwgc3R5bGU9ZmlsbGVkLCBmaWxsY29sb3I9d2hpdGUsIGZpeGVkc2l6ZT10cnVlLCB3aWR0aD0xLjA1LCBoZWlnaHQ9MC4yMiwgZm9udHNpemU9MTIsIGZvbnRjb2xvcj0iIzMzMzMzMyJdOwogIHpldGEgLT4gTFk7CiAgTFggLT4gWDE7IExYIC0+IFgyOyBMWCAtPiBYMzsKICBMWSAtPiBZMTsgTFkgLT4gWTI7IExZIC0+IFkzOwogIGUxIC0+IFgxOyBlMiAtPiBYMjsgZTMgLT4gWDM7CiAgZTQgLT4gWTE7IGU1IC0+IFkyOyBlNiAtPiBZMzsKfQpgYGAKCk1lYXN1cmVtZW50IG1vZGVscyBzZXBhcmF0ZSB0cnVlIHNpZ25hbCBmcm9tIGVycm9yICRccmlnaHRhcnJvdyQgdW5iaWFzZWQgJFxiZXRhJAoKOjo6IHsubm90ZXN9ClNFTSBjb3JyZWN0cyBhdHRlbnVhdGlvbiBiaWFzIGJ5IGJ1aWxkaW5nIG1lYXN1cmVtZW50IG1vZGVscy4gSW5zdGVhZCBvZiByZWdyZXNzaW5nIFkgb24gWCAoYm90aCBtZWFzdXJlZCB3aXRoIGVycm9yKSwgd2UgcmVncmVzcyB0aGUgbGF0ZW50IGV0YSBvbiBsYXRlbnQgeGkuIFRoZSBtZWFzdXJlbWVudCBtb2RlbHMgaGFuZGxlIHRoZSBlcnJvciBzZXBhcmF0aW9uLiBUaGUgc3RydWN0dXJhbCBjb2VmZmljaWVudCBiZXRhIGlzIG5vdyBlc3RpbWF0ZWQgYXQgdGhlIGxhdGVudCBsZXZlbCwgZnJlZSBmcm9tIG1lYXN1cmVtZW50IGVycm9yIGJpYXMuIFRoaXMgaXMgZXhhY3RseSB0aGUgc2FtZSBsb2dpYyBhcyB0aGUgbGF0ZW50IGNvcnJlbGF0aW9uIGV4YW1wbGUgZnJvbSBEYXkgMS4KOjo6CgojIyBFeGVyY2lzZTogT0xTIHZzLiBTRU0gey5leGVyY2lzZS1zbGlkZSAuc21hbGxlcn0KCjo6OiB7LmNhbGxvdXQtbm90ZX0KT3BlbiBgRXhlcmNpc2VfT01fQV9SZWdyZXNzaW9uQXNTRU0uUmAKOjo6CgoqKlRhc2tzOioqCgoxLiBTaW11bGF0ZSBkYXRhIHdoZXJlIFggcHJlZGljdHMgWSAoJFxiZXRhJCA9IDAuNSkgd2l0aCB2YXJ5aW5nIHJlbGlhYmlsaXR5CjIuIEVzdGltYXRlICRcYmV0YSQgdXNpbmcgT0xTIHJlZ3Jlc3Npb24gd2l0aCBzY2FsZSBtZWFucwozLiBFc3RpbWF0ZSAkXGJldGEkIHVzaW5nIFNFTSB3aXRoIGxhdGVudCB2YXJpYWJsZXMKNC4gQ29tcGFyZSBiaWFzIGFjcm9zcyByZWxpYWJpbGl0eSBsZXZlbHMgKDAuNSwgMC43LCAwLjkpCjUuIEJvbnVzOiBhZGQgYSBzZWNvbmQgcHJlZGljdG9yIGFuZCBzaG93IGJpYXMgInNwcmVhZGluZyIKCioqVGltaW5nOioqIH40MCBtaW51dGVzCgo6Ojogey50YWtlYXdheX0KVGFrZWF3YXkg4oaSIHJlbGlhYmlsaXR5IGNhcHMgdGhlIHJlZ3Jlc3Npb24gY29lZmZpY2llbnQg4oCUIFNFTSByZW1vdmVzIHRoZSBjYXAuCjo6OgoKOjo6IHsubm90ZXN9ClN0dWRlbnRzIHdpbGwgc2VlIGZpcnN0LWhhbmQgdGhhdCBPTFMgcmVncmVzc2lvbiBpcyBiaWFzZWQgd2hlbiByZWxpYWJpbGl0eSBpcyBpbXBlcmZlY3QsIHdoaWxlIFNFTSByZWNvdmVycyB0aGUgdHJ1ZSBjb2VmZmljaWVudC4gVGhlIGJvbnVzIHRhc2sgc2hvd3MgQm9sbGVuJ3MgbW9yZSBzdWJ0bGUgcG9pbnQ6IG1lYXN1cmVtZW50IGVycm9yIGluIG9uZSBwcmVkaWN0b3IgY2FuIGJpYXMgdGhlIGNvZWZmaWNpZW50IG9mIGFub3RoZXIsIGV2ZW4gcGVyZmVjdGx5IG1lYXN1cmVkIHByZWRpY3Rvci4KOjo6CgojIyBNb2R1bGUgU3VtbWFyeSB7LmNlbnRlci12fQoKOjo6IHsuaGV4LWNsdXN0ZXJ9Cjo6OiB7LmhleCAuYW5jaG9yIC5wb3MtY30KTW9kdWxlIEEKOjo6Cjo6OiB7LmhleCAucG9zLW53fQpyZWdyZXNzaW9uIOKKgiBTRU0KOjo6Cjo6OiB7LmhleCAucG9zLW5lfQplcnJvciBjYXBzIM6yCjo6Ogo6Ojogey5oZXggLnBvcy1zfQpTRU06IGxhdGVudC1sZXZlbCDOsgo6OjoKOjo6Cgo6Ojogey5ub3Rlc30KVGhyZWUgdGFrZWF3YXlzLiBSZWdyZXNzaW9uIGFuZCBTRU0gYXJlIG5vdCBjb21wZXRpbmcgZnJhbWV3b3JrcyAtLSByZWdyZXNzaW9uIGlzIGEgcmVzdHJpY3RlZCB2ZXJzaW9uIG9mIFNFTSB3aGVyZSBtZWFzdXJlbWVudCBpcyBhc3N1bWVkIHBlcmZlY3QuIFdoZW4gdGhhdCBhc3N1bXB0aW9uIGlzIHZpb2xhdGVkIChhbG1vc3QgYWx3YXlzIGluIHBzeWNob2xvZ3kpLCBTRU0gcHJvdmlkZXMgbW9yZSBhY2N1cmF0ZSBlc3RpbWF0ZXMgYnkgc2VwYXJhdGluZyBtZWFzdXJlbWVudCBlcnJvciBmcm9tIHJlbGlhYmxlIHZhcmlhbmNlLiBUaGlzIGlzIHBlcmhhcHMgdGhlIG1vc3QgcHJhY3RpY2FsIGFyZ3VtZW50IGZvciB1c2luZyBTRU0gaW4gZW1waXJpY2FsIHJlc2VhcmNoLgo6OjoK'), function(c) { return c.charCodeAt(0); })
   );
   window._input_filename = '/Users/gidonfrischkorn/Documents/GitHub/Workshop_SEM/slides_quarto/07A_RegressionAsSEM.qmd';
   window._quarto_arrow_extension = true;
@@ -142,7 +149,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Gidon Frischkorn 
+Gidon Frischkorn
 </div>
         <p class="quarto-title-affiliation">
             Psychologisches Institut, Universitat Zurich
@@ -152,7 +159,7 @@ Gidon Frischkorn
 
   <p class="date">2026-09-01</p>
 </section>
-<section id="module-overview" class="slide level2 smaller">
+<section id="module-overview" class="slide level2 center-v">
 <h2>Module Overview</h2>
 <table class="caption-top">
 <thead>
@@ -191,24 +198,29 @@ Gidon Frischkorn
           display:block!important;
       }</style></aside>
 </section>
-<section id="regression-as-sem" class="slide level2 smaller">
+<section id="regression-as-sem" class="slide level2 center-v">
 <h2>Regression as SEM</h2>
-<div class="cell" data-eval="true" data-fig-width="9" data-fig-height="3.5" data-layout-align="center">
+<div class="cell" data-eval="true" data-layout-align="center">
 <div class="cell-output-display">
 <div>
 <p></p><figure class=""><p></p>
 <div>
-<svg width="864" height="336" viewbox="0.00 0.00 782.00 152.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 148)">
+<svg width="960" height="480" viewbox="0.00 0.00 782.00 216.80" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 212.8)">
 <title>reg_sem</title>
-<!-- X1a -->
+<!-- reglab -->
 <g id="node1" class="node">
+<title>reglab</title>
+<text text-anchor="middle" x="163.8" y="-186.6" font-family="Source Sans Pro" font-size="14.00" fill="#333333">Regression (all observed)</text>
+</g>
+<!-- X1a -->
+<g id="node2" class="node">
 <title>X1a</title>
 <polygon fill="none" stroke="black" points="54,-36 0,-36 0,0 54,0 54,-36"></polygon>
 <text text-anchor="middle" x="27" y="-14.4" font-family="Source Sans Pro" font-size="12.00">X₁</text>
 </g>
 <!-- X2a -->
-<g id="node2" class="node">
+<g id="node3" class="node">
 <title>X2a</title>
 <polygon fill="none" stroke="black" points="54,-144 0,-144 0,-108 54,-108 54,-144"></polygon>
 <text text-anchor="middle" x="27" y="-122.4" font-family="Source Sans Pro" font-size="12.00">X₂</text>
@@ -221,7 +233,7 @@ Gidon Frischkorn
 <polygon fill="black" stroke="black" stroke-width="2" points="24.55,-100.95 27,-107.95 29.45,-100.95 24.55,-100.95"></polygon>
 </g>
 <!-- Ya -->
-<g id="node3" class="node">
+<g id="node4" class="node">
 <title>Ya</title>
 <polygon fill="none" stroke="black" points="234,-90 180,-90 180,-54 234,-54 234,-90"></polygon>
 <text text-anchor="middle" x="207" y="-68.4" font-family="Source Sans Pro" font-size="12.00">Y</text>
@@ -231,17 +243,15 @@ Gidon Frischkorn
 <title>X1a-&gt;Ya</title>
 <path fill="none" stroke="black" d="M54.34,-26.2C86.11,-35.73 138.56,-51.47 172.94,-61.78"></path>
 <polygon fill="black" stroke="black" points="172.59,-64.23 179.99,-63.9 173.99,-59.54 172.59,-64.23"></polygon>
-<text text-anchor="middle" x="107.39" y="-46.99" font-family="Source Sans Pro" font-size="10.00">β₁</text>
 </g>
 <!-- X2a&#45;&gt;Ya -->
 <g id="edge2" class="edge">
 <title>X2a-&gt;Ya</title>
 <path fill="none" stroke="black" d="M54.34,-117.8C86.11,-108.27 138.56,-92.53 172.94,-82.22"></path>
 <polygon fill="black" stroke="black" points="173.99,-84.46 179.99,-80.1 172.59,-79.77 173.99,-84.46"></polygon>
-<text text-anchor="middle" x="107.39" y="-103.01" font-family="Source Sans Pro" font-size="10.00">β₂</text>
 </g>
 <!-- ea -->
-<g id="node4" class="node">
+<g id="node5" class="node">
 <title>ea</title>
 <text text-anchor="middle" x="315" y="-69" font-family="Source Sans Pro" font-size="10.00" fill="#333333">ε</text>
 </g>
@@ -251,14 +261,31 @@ Gidon Frischkorn
 <path fill="none" stroke="black" d="M287.75,-72C273.68,-72 256.37,-72 241.39,-72"></path>
 <polygon fill="black" stroke="black" points="241.24,-69.55 234.24,-72 241.24,-74.45 241.24,-69.55"></polygon>
 </g>
+<!-- ba1 -->
+<g id="node6" class="node">
+<title>ba1</title>
+<polygon fill="white" stroke="black" stroke-width="0" points="128,-34.64 106,-34.64 106,-18.64 128,-18.64 128,-34.64"></polygon>
+<text text-anchor="middle" x="117" y="-23.04" font-family="Source Sans Pro" font-size="12.00" fill="#333333">β₁</text>
+</g>
+<!-- ba2 -->
+<g id="node7" class="node">
+<title>ba2</title>
+<polygon fill="white" stroke="black" stroke-width="0" points="128,-123.2 106,-123.2 106,-107.2 128,-107.2 128,-123.2"></polygon>
+<text text-anchor="middle" x="117" y="-111.6" font-family="Source Sans Pro" font-size="12.00" fill="#333333">β₂</text>
+</g>
+<!-- semlab -->
+<g id="node8" class="node">
+<title>semlab</title>
+<text text-anchor="middle" x="559.8" y="-186.6" font-family="Source Sans Pro" font-size="14.00" fill="#333333">Full SEM (latent variables)</text>
+</g>
 <!-- LX1 -->
-<g id="node5" class="node">
+<g id="node9" class="node">
 <title>LX1</title>
 <ellipse fill="none" stroke="black" stroke-width="1.5" cx="423" cy="-126" rx="27" ry="18"></ellipse>
 <text text-anchor="middle" x="423" y="-122.4" font-family="Source Sans Pro" font-size="12.00">ξ₁</text>
 </g>
 <!-- LX2 -->
-<g id="node6" class="node">
+<g id="node10" class="node">
 <title>LX2</title>
 <ellipse fill="none" stroke="black" stroke-width="1.5" cx="423" cy="-18" rx="27" ry="18"></ellipse>
 <text text-anchor="middle" x="423" y="-14.4" font-family="Source Sans Pro" font-size="12.00">ξ₂</text>
@@ -271,7 +298,7 @@ Gidon Frischkorn
 <polygon fill="black" stroke="black" stroke-width="2" points="425.45,-43.05 423,-36.05 420.55,-43.05 425.45,-43.05"></polygon>
 </g>
 <!-- LY -->
-<g id="node7" class="node">
+<g id="node11" class="node">
 <title>LY</title>
 <ellipse fill="none" stroke="black" stroke-width="1.5" cx="639" cy="-72" rx="27" ry="18"></ellipse>
 <text text-anchor="middle" x="639" y="-68.4" font-family="Source Sans Pro" font-size="12.00">η</text>
@@ -281,17 +308,15 @@ Gidon Frischkorn
 <title>LX1-&gt;LY</title>
 <path fill="none" stroke="black" d="M448.63,-119.59C488.01,-109.75 563.36,-90.91 606.51,-80.12"></path>
 <polygon fill="black" stroke="black" points="607.21,-82.47 613.41,-78.4 606.02,-77.72 607.21,-82.47"></polygon>
-<text text-anchor="middle" x="521.32" y="-102.86" font-family="Source Sans Pro" font-size="10.00">β₁</text>
 </g>
 <!-- LX2&#45;&gt;LY -->
 <g id="edge6" class="edge">
 <title>LX2-&gt;LY</title>
 <path fill="none" stroke="black" d="M448.63,-24.41C488.01,-34.25 563.36,-53.09 606.51,-63.88"></path>
 <polygon fill="black" stroke="black" points="606.02,-66.28 613.41,-65.6 607.21,-61.53 606.02,-66.28"></polygon>
-<text text-anchor="middle" x="521.32" y="-47.14" font-family="Source Sans Pro" font-size="10.00">β₂</text>
 </g>
 <!-- eL -->
-<g id="node8" class="node">
+<g id="node12" class="node">
 <title>eL</title>
 <text text-anchor="middle" x="747" y="-69" font-family="Source Sans Pro" font-size="10.00" fill="#333333">ζ</text>
 </g>
@@ -300,6 +325,18 @@ Gidon Frischkorn
 <title>eL-&gt;LY</title>
 <path fill="none" stroke="black" d="M719.75,-72C705.68,-72 688.37,-72 673.39,-72"></path>
 <polygon fill="black" stroke="black" points="673.24,-69.55 666.24,-72 673.24,-74.45 673.24,-69.55"></polygon>
+</g>
+<!-- bb1 -->
+<g id="node13" class="node">
+<title>bb1</title>
+<polygon fill="white" stroke="black" stroke-width="0" points="542,-123.2 520,-123.2 520,-107.2 542,-107.2 542,-123.2"></polygon>
+<text text-anchor="middle" x="531" y="-111.6" font-family="Source Sans Pro" font-size="12.00" fill="#333333">β₁</text>
+</g>
+<!-- bb2 -->
+<g id="node14" class="node">
+<title>bb2</title>
+<polygon fill="white" stroke="black" stroke-width="0" points="542,-34.64 520,-34.64 520,-18.64 542,-18.64 542,-34.64"></polygon>
+<text text-anchor="middle" x="531" y="-23.04" font-family="Source Sans Pro" font-size="12.00" fill="#333333">β₂</text>
 </g>
 </g>
 </svg>
@@ -323,7 +360,7 @@ Gidon Frischkorn
           display:block!important;
       }</style></aside>
 </section>
-<section id="what-regression-assumes" class="slide level2 smaller">
+<section id="what-regression-assumes" class="slide level2 center-v">
 <h2>What regression assumes</h2>
 <ul>
 <li class="fragment">All variables measured <strong>without error</strong></li>
@@ -359,7 +396,7 @@ Gidon Frischkorn
           display:block!important;
       }</style></aside>
 </section>
-<section id="attenuation-bias-the-mechanism" class="slide level2 smaller">
+<section id="attenuation-bias-the-mechanism" class="slide level2 smaller center-v">
 <h2>Attenuation bias: the mechanism</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
@@ -393,15 +430,15 @@ Gidon Frischkorn
           display:block!important;
       }</style></aside>
 </section>
-<section id="sem-corrects-the-bias" class="slide level2 smaller">
+<section id="sem-corrects-the-bias" class="slide level2 center-v dg-md">
 <h2>SEM corrects the bias</h2>
-<div class="cell" data-eval="true" data-fig-width="8" data-fig-height="4" data-layout-align="center">
+<div class="cell" data-eval="true" data-layout-align="center">
 <div class="cell-output-display">
 <div>
 <p></p><figure class=""><p></p>
 <div>
-<svg width="768" height="384" viewbox="0.00 0.00 530.00 224.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 220)">
+<svg width="960" height="480" viewbox="0.00 0.00 530.00 237.04" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 233.04)">
 <title>sem_correction</title>
 <!-- LX -->
 <g id="node1" class="node">
@@ -420,7 +457,6 @@ Gidon Frischkorn
 <title>LX-&gt;LY</title>
 <path fill="none" stroke="black" stroke-width="1.5" d="M126.09,-198C178.73,-198 294.72,-198 352.66,-198"></path>
 <polygon fill="black" stroke="black" stroke-width="1.5" points="352.77,-200.45 359.77,-198 352.77,-195.55 352.77,-200.45"></polygon>
-<text text-anchor="middle" x="217.01" y="-200.7" font-family="Source Sans Pro" font-size="9.00">β (unbiased)</text>
 </g>
 <!-- X1 -->
 <g id="node4" class="node">
@@ -571,6 +607,12 @@ Gidon Frischkorn
 <path fill="none" stroke="black" d="M459,-36.17C459,-44.72 459,-55.06 459,-64.38"></path>
 <polygon fill="black" stroke="black" points="456.55,-64.59 459,-71.59 461.45,-64.59 456.55,-64.59"></polygon>
 </g>
+<!-- bu -->
+<g id="node16" class="node">
+<title>bu</title>
+<polygon fill="white" stroke="black" stroke-width="0" points="281,-229.04 205,-229.04 205,-213.04 281,-213.04 281,-229.04"></polygon>
+<text text-anchor="middle" x="243" y="-217.44" font-family="Source Sans Pro" font-size="12.00" fill="#333333">β (unbiased)</text>
+</g>
 </g>
 </svg>
 </div>
@@ -617,6 +659,9 @@ Gidon Frischkorn
 <li>Bonus: add a second predictor and show bias “spreading”</li>
 </ol>
 <p><strong>Timing:</strong> ~40 minutes</p>
+<div class="takeaway">
+<p>Takeaway → reliability caps the regression coefficient — SEM removes the cap.</p>
+</div>
 <aside class="notes">
 <p>Students will see first-hand that OLS regression is biased when reliability is imperfect, while SEM recovers the true coefficient. The bonus task shows Bollen’s more subtle point: measurement error in one predictor can bias the coefficient of another, even perfectly measured predictor.</p>
 <style type="text/css">
@@ -631,13 +676,22 @@ Gidon Frischkorn
           display:block!important;
       }</style></aside>
 </section>
-<section id="module-summary" class="slide level2 smaller">
+<section id="module-summary" class="slide level2 center-v">
 <h2>Module Summary</h2>
-<ol type="1">
-<li class="fragment">Regression is a <strong>special case</strong> of SEM (all observed, no latent variables)</li>
-<li class="fragment">Ignoring measurement error biases regression coefficients <strong>toward zero</strong></li>
-<li class="fragment">SEM corrects this by estimating relationships at the <strong>latent level</strong></li>
-</ol>
+<div class="hex-cluster">
+<div class="hex anchor pos-c">
+<p>Module A</p>
+</div>
+<div class="hex pos-nw">
+<p>regression ⊂ SEM</p>
+</div>
+<div class="hex pos-ne">
+<p>error caps β</p>
+</div>
+<div class="hex pos-s">
+<p>SEM: latent-level β</p>
+</div>
+</div>
 <aside class="notes">
 <p>Three takeaways. Regression and SEM are not competing frameworks – regression is a restricted version of SEM where measurement is assumed perfect. When that assumption is violated (almost always in psychology), SEM provides more accurate estimates by separating measurement error from reliable variance. This is perhaps the most practical argument for using SEM in empirical research.</p>
 <style type="text/css">
@@ -869,6 +923,116 @@ Gidon Frischkorn
           RevealZoom
         ]
       });
+    </script>
+    <script>
+    // UZH design-system runtime helpers:
+    //  1. normalizes graphviz/dot SVG dimensions: quarto stamps fig-derived
+    //     width/height attrs that mismatch the viewBox aspect, producing
+    //     letterboxed, unpredictably painted diagrams — rewrite the attrs to
+    //     match the viewBox aspect so diagrams scale true
+    //  2. injects a hexagon section-tracker badge (top-right) on every content
+    //     slide, carrying forward the title of the last .section-divider slide
+    //     (opt out per slide with {.no-badge})
+    //  3. toggles body classes so the editable-plugin toolbar only shows on
+    //     slides that contain editable elements, and the logo is hidden on
+    //     dark (blue) slides
+    (function () {
+      function fixSvgs() {
+        document.querySelectorAll(".reveal .slides div.cell svg").forEach(function (svg) {
+          var vb = svg.viewBox && svg.viewBox.baseVal;
+          if (!vb || !vb.width || !vb.height) { return; }
+          var w = parseFloat(svg.getAttribute("width")) || vb.width;
+          var h = w * vb.height / vb.width;
+          svg.setAttribute("width", Math.round(w));
+          svg.setAttribute("height", Math.round(h));
+          svg.style.maxWidth = "100%";
+          svg.style.maxHeight = "";
+          svg.style.height = "auto";
+        });
+      }
+
+      function run() {
+        try {
+          fixSvgs();
+
+          var top = document.querySelectorAll(".reveal .slides > section");
+          var flat = [];
+          top.forEach(function (s) {
+            var nested = s.querySelectorAll(":scope > section");
+            if (nested.length) {
+              nested.forEach(function (n) { flat.push(n); });
+            } else {
+              flat.push(s);
+            }
+          });
+
+          var current = null;
+          flat.forEach(function (s) {
+            if (s.id === "title-slide" || s.classList.contains("title-slide")) {
+              current = null;
+              return;
+            }
+            if (s.classList.contains("section-divider")) {
+              var hs = s.querySelectorAll("h1, h2, h3");
+              for (var i = 0; i < hs.length; i++) {
+                var t = hs[i].textContent.trim();
+                if (t) { current = t; break; }
+              }
+              return;
+            }
+            if (s.classList.contains("question-slide") ||
+                s.classList.contains("no-badge")) {
+              return;
+            }
+            if (current) {
+              var badge = document.createElement("div");
+              badge.className = "hex-badge";
+              var span = document.createElement("span");
+              span.textContent = current;
+              badge.appendChild(span);
+              // first child: keeps :last-child layout selectors on real content
+              s.insertBefore(badge, s.firstChild);
+              s.classList.add("has-badge");
+            }
+          });
+
+          // automated captures (decktape, headless screenshots) set
+          // navigator.webdriver — hide interactive-only chrome there
+          if (navigator.webdriver) {
+            document.body.classList.add("automated-capture");
+          }
+
+          function syncChrome() {
+            var cs = Reveal.getCurrentSlide();
+            if (!cs) { return; }
+            var hasEditable = !!cs.querySelector(".editable-container, .editable");
+            document.body.classList.toggle("editable-active-slide", hasEditable);
+            var dark = cs.classList.contains("section-divider") ||
+                       cs.classList.contains("question-slide");
+            document.body.classList.toggle("on-dark-slide", dark);
+          }
+          Reveal.on("slidechanged", syncChrome);
+          syncChrome();
+        } catch (e) {
+          console.warn("uzh design-system init failed:", e);
+        }
+      }
+
+      function init() {
+        if (typeof Reveal === "undefined") {
+          window.addEventListener("load", function () {
+            if (typeof Reveal !== "undefined") {
+              if (Reveal.isReady && Reveal.isReady()) { run(); }
+              else { Reveal.on("ready", run); }
+            }
+          });
+          return;
+        }
+        if (Reveal.isReady && Reveal.isReady()) { run(); }
+        else { Reveal.on("ready", run); }
+      }
+      init();
+    })();
     </script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

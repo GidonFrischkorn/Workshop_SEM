@@ -1,54 +1,115 @@
 /*-- scss:defaults --*/
 
-// UZH Color Palette
+// ---------------------------------------------------------------------------
+// UZH Corporate Design palette
+// Source: local/templates/uzh-presentation-LaTeX/beamercolorthemeuzh.sty
+// (official CD colors; shades 1-3 = lighter tints, 4-5 = darker)
+// ---------------------------------------------------------------------------
 $uzh-blue: #0028a5;
-$uzh-blue-light: #3353b7;
-$uzh-blue-lighter: #a8b8e0;
-$uzh-blue-bg: #e8ecf5;
-$uzh-gray: #a3adb7;
-$uzh-gray-dark: #4a5568;
-$uzh-gray-light: #f0f2f5;
-$uzh-white: #ffffff;
-$uzh-accent-green: #28a745;
-$uzh-accent-orange: #dc6800;
-$uzh-accent-red: #c53030;
+$uzh-blue-1: #bdc9e8;
+$uzh-blue-2: #7596ff;
+$uzh-blue-3: #3062ff;
+$uzh-blue-4: #001e7c;
+$uzh-blue-5: #001452;
 
-// Typography
+$uzh-cyan: #4ac9e3;
+$uzh-cyan-1: #dbf4f9;
+$uzh-cyan-4: #1ea7c4;
+$uzh-cyan-5: #147082;
+
+$uzh-apple: #a4d220;
+$uzh-apple-1: #ecf6d6;
+$uzh-apple-4: #7ca023;
+$uzh-apple-5: #536b18;
+
+$uzh-gold: #ffc845;
+$uzh-gold-1: #fff4da;
+$uzh-gold-4: #f3ab00;
+$uzh-gold-5: #a27200;
+
+$uzh-orange: #fc4c02;
+$uzh-orange-1: #ffdbcc;
+$uzh-orange-4: #bd3902;
+$uzh-orange-5: #7e2601;
+
+$uzh-berry: #bf0d3e;
+$uzh-berry-1: #fbc6d4;
+$uzh-berry-4: #8f0a2e;
+$uzh-berry-5: #60061f;
+
+$uzh-grey-1: #666666;
+$uzh-grey-2: #c2c2c2;
+$uzh-grey-3: #a3a3a3;
+$uzh-grey-4: #4d4d4d;
+$uzh-grey-5: #333333;
+
+$uzh-lightgrey-1: #fafafa;
+$uzh-lightgrey-2: #efefef;
+$uzh-lightgrey-3: #e7e7e7;
+$uzh-lightgrey-4: #e0e0e0;
+$uzh-lightgrey-5: #d7d7d7;
+
+$uzh-white: #ffffff;
+
+// Back-compat aliases (used by existing rules/decks)
+$uzh-blue-light: $uzh-blue-3;
+$uzh-blue-lighter: $uzh-blue-1;
+$uzh-blue-bg: #ecf0f9;
+$uzh-gray: $uzh-grey-3;
+$uzh-gray-dark: $uzh-grey-4;
+$uzh-gray-light: $uzh-lightgrey-2;
+$uzh-accent-green: $uzh-apple-4;
+$uzh-accent-orange: $uzh-gold-4;
+$uzh-accent-red: $uzh-berry;
+
+// Typography (CD: Source Sans Pro; self-hosted via fonts.css)
 $font-family-sans-serif: "Source Sans Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
 $font-family-monospace: "Fira Code", "Source Code Pro", "Consolas", monospace;
 $presentation-font-size-root: 36px;
 $presentation-h1-font-size: 1.6em;
-$presentation-h2-font-size: 1.3em;
-$presentation-h3-font-size: 1.1em;
+$presentation-h2-font-size: 1.25em;
+$presentation-h3-font-size: 1.0em;
 
 // Colors
 $body-bg: $uzh-white;
-$body-color: #2d3748;
+$body-color: $uzh-grey-5;
 $link-color: $uzh-blue;
-$selection-bg: $uzh-blue-lighter;
+$selection-bg: $uzh-blue-1;
 
 // Code
 $code-color: $uzh-blue;
-$code-bg: $uzh-gray-light;
-$code-block-bg: #f8f9fa;
-$code-block-font-size: 0.65em;
+$code-bg: $uzh-lightgrey-2;
+$code-block-bg: $uzh-lightgrey-1;
+$code-block-font-size: 0.62em;
 
 /*-- scss:rules --*/
 
-// Slide titles
+// ---------------------------------------------------------------------------
+// Titles: CD style = black, bold, top-left, no box/underline
+// ---------------------------------------------------------------------------
 .reveal h1,
 .reveal h2,
 .reveal h3 {
-  color: $uzh-blue;
-  font-weight: 600;
+  color: #000000;
+  font-weight: 700;
   text-transform: none;
   letter-spacing: -0.01em;
 }
 
-.reveal h2 {
-  border-bottom: 3px solid $uzh-blue;
-  padding-bottom: 0.3em;
-  margin-bottom: 0.6em;
+.reveal .slide h2 {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0.7em;
+}
+
+// keep titles clear of the section-tracker badge
+.reveal .slide.has-badge h2 {
+  margin-right: 175px;
+}
+
+.reveal .slide h3 {
+  color: $uzh-blue;
+  font-weight: 600;
 }
 
 // Title slide
@@ -56,61 +117,319 @@ $code-block-font-size: 0.65em;
   text-align: left;
 
   h1.title {
-    color: $uzh-blue;
-    font-size: 1.8em;
+    color: #000000;
+    font-size: 1.6em;
     font-weight: 700;
     margin-bottom: 0.3em;
   }
 
   .subtitle {
-    color: $uzh-blue-light;
+    color: $uzh-blue;
     font-size: 1.0em;
-    font-weight: 400;
+    font-weight: 600;
   }
 
   .author, .date, .institute {
-    color: $uzh-gray-dark;
+    color: $uzh-grey-4;
     font-size: 0.7em;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Section-tracker hexagon badge (injected by assets/uzh-badge.html)
+// ---------------------------------------------------------------------------
+// regular hexagon: height = width * 0.8660254 (border-box so padding
+// cannot distort the shape)
+.reveal .slide .hex-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  width: 150px;
+  height: 129.9px;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background-color: $uzh-blue;
+  color: $uzh-white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0 30px;
+  z-index: 10;
+  overflow: hidden;
+}
+
+// ---------------------------------------------------------------------------
+// Hexagon concept chips — REGULAR hexagons, exact honeycomb lattice
+//
+// Geometry (points left/right, flat top/bottom): for side length s,
+//   width  W = 2s   (point to point)
+//   height H = s*sqrt(3) = W * 0.8660254   (flat to flat)
+// With that aspect, clip-path polygon(25% 0, 75% 0, 100% 50%, 75% 100%,
+// 25% 100%, 0 50%) has six equal sides and 120-degree angles.
+//
+// Honeycomb lattice with a uniform seam g between neighboring edges:
+//   horizontal center advance  = 0.75*W + (sqrt(3)/2)*g
+//   vertical offset (even chips) = 0.5*H + 0.5*g
+// All lengths are in .hex-local em, so .big (font-size change) scales the
+// whole lattice consistently. Do not mix sizes inside one .hexes-stagger.
+//
+//   ::: {.hexes}          plain flex row of chips (wraps, centered)
+//   ::: {.hexes-stagger}  exact honeycomb strip (no wrapping)
+//   chip: ::: {.hex}text::: ; anchor chip: ::: {.hex .anchor}text:::
+//   color variants: .berry .orange .gold .apple .cyan .black
+// ---------------------------------------------------------------------------
+$hex-w: 7.4em;
+$hex-h: $hex-w * 0.8660254;
+$hex-gap: 0.16em;
+
+.reveal .hexes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  justify-content: center;
+  align-items: center;
+  margin: 0.5em 0;
+
+  p { margin: 0; }
+}
+
+.reveal .hexes-stagger {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 0.5em 0;
+  padding-bottom: 1.4em; // room for the offset (even) chips
+
+  p { margin: 0; }
+
+  > .hex + .hex {
+    margin-left: ($hex-w * -0.25) + ($hex-gap * 0.8660254);
+  }
+
+  > .hex:nth-child(even) {
+    transform: translateY(($hex-h * 0.5) + ($hex-gap * 0.5));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// .hex-cluster: one central concept with satellites around it (the PPTX
+// pattern). Chips are absolutely positioned on the exact hex lattice:
+// neighbor offsets from the center chip are
+//   N/S:            (0, -/+ (H + g))
+//   NE/SE/NW/SW:    (-/+ (0.75W + (sqrt(3)/2)g), -/+ (0.5H + 0.5g))
+// Usage:
+//   ::: {.hex-cluster}
+//   ::: {.hex .anchor .pos-c}What are SEM?:::
+//   ::: {.hex .pos-nw}first satellite:::
+//   ::: {.hex .pos-ne}second satellite:::
+//   ::: {.hex .pos-s}third satellite:::
+//   :::
+// Positions: .pos-c .pos-n .pos-ne .pos-se .pos-s .pos-sw .pos-nw
+// The cluster carries the chip font-size so all lattice math shares one em
+// basis; scale a whole cluster with .big on the cluster.
+// ---------------------------------------------------------------------------
+$hex-adv-x: $hex-w * 0.75 + $hex-gap * 0.8660254; // slant-neighbor x offset
+$hex-adv-y: $hex-h * 0.5 + $hex-gap * 0.5;        // slant-neighbor y offset
+$hex-adv-v: $hex-h + $hex-gap;                    // vertical-neighbor offset
+
+.reveal .hex-cluster {
+  position: relative;
+  font-size: 0.52em;
+  width: $hex-w + 2 * $hex-adv-x;
+  height: $hex-h + 2 * $hex-adv-v;
+  margin: 0.5em auto;
+
+  &.big { font-size: 0.62em; }
+
+  > .hex {
+    font-size: 1em; // inherit the cluster's em basis
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    &.pos-n  { transform: translate(-50%, -50%) translate(0, -$hex-adv-v); }
+    &.pos-s  { transform: translate(-50%, -50%) translate(0, $hex-adv-v); }
+    &.pos-ne { transform: translate(-50%, -50%) translate($hex-adv-x, -$hex-adv-y); }
+    &.pos-se { transform: translate(-50%, -50%) translate($hex-adv-x, $hex-adv-y); }
+    &.pos-nw { transform: translate(-50%, -50%) translate(-$hex-adv-x, -$hex-adv-y); }
+    &.pos-sw { transform: translate(-50%, -50%) translate(-$hex-adv-x, $hex-adv-y); }
+  }
+}
+
+.reveal .hex {
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background-color: $uzh-grey-1;
+  color: $uzh-white;
+  box-sizing: border-box; // %-free padding: keeps width/height exact
+  width: $hex-w;
+  height: $hex-h;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.52em;
+  font-weight: 400;
+  line-height: 1.15;
+  padding: 0 1.0em;
+  hyphens: auto;
+  overflow: hidden;
+
+  &.anchor {
+    background-color: $uzh-blue;
+    font-weight: 600;
+  }
+  &.berry  { background-color: $uzh-berry; }
+  &.orange { background-color: $uzh-orange; }
+  &.gold   { background-color: $uzh-gold; color: $uzh-grey-5; }
+  &.apple  { background-color: $uzh-apple; color: $uzh-grey-5; }
+  &.cyan   { background-color: $uzh-cyan; color: $uzh-grey-5; }
+  &.black  { background-color: #000000; }
+  &.big    { font-size: 0.62em; } // scales the whole hexagon, geometry intact
+}
+
+// ---------------------------------------------------------------------------
+// Layout classes
+// ---------------------------------------------------------------------------
+
+// .split: concept left, diagram right — vertically centered columns,
+// content block centered in the space below the title
+.reveal .slide.split .columns {
+  align-items: center;
+}
+
+.reveal .slides section.split:not([aria-hidden="true"]) {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding-top: 90px; // title band
+
+  > h2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+}
+
+// .center-v: keep title top-left, center the content block in remaining space
+// (aria-hidden guard: don't force layout on off-screen slides)
+.reveal .slides section.center-v:not([aria-hidden="true"]) {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding-top: 90px; // title band
+
+  > h2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+}
+
+// .statement: one big centered claim (title stays top-left)
+.reveal .slides section.statement:not([aria-hidden="true"]) {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding-top: 90px; // title band
+  text-align: center;
+
+  > h2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    text-align: left;
+  }
+
+  p { font-size: 1.25em; line-height: 1.35; margin: 0.4em auto; max-width: 85%; }
 }
 
 // Section divider slides
 .reveal .slide.section-divider {
   background-color: $uzh-blue;
 
-  h2 {
+  h2, h3 {
     color: $uzh-white;
-    border-bottom: 3px solid rgba(255, 255, 255, 0.4);
+    border-bottom: none;
     font-size: 1.6em;
+    font-weight: 700;
+    margin-top: 2.2em;
   }
 
-  p {
-    color: rgba(255, 255, 255, 0.9);
-  }
+  p { color: rgba(255, 255, 255, 0.9); }
 }
 
 // Question slides
 .reveal .slide.question-slide {
   background-color: $uzh-blue;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  text-align: center;
 
-  h2 {
+  h2, h3 {
     color: $uzh-white;
     border-bottom: none;
     font-size: 1.5em;
+    font-weight: 700;
     text-align: center;
   }
+
+  p, li {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  p {
+    font-size: 1.05em;
+    max-width: 80%;
+    margin: 0.4em auto;
+  }
+
+  .small p {
+    font-size: 0.6em;
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+
+.reveal .slides section.question-slide:not([aria-hidden="true"]) {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+// hide the (black) logo on dark slides (body class set by uzh-badge.html)
+body.on-dark-slide .slide-logo,
+body.on-dark-slide .reveal .slide-logo {
+  display: none !important;
+}
+
+// Takeaway line: one-sentence conceptual anchor at the end of a slide
+.reveal .takeaway {
+  margin-top: 0.7em;
+  padding-top: 0.45em;
+  border-top: 2px solid $uzh-blue-1;
+  font-size: 0.75em;
+  font-weight: 600;
+  color: $uzh-blue;
+  max-width: 85%;
 }
 
 // Exercise slides
 .reveal .slide.exercise-slide {
   background-color: $uzh-blue-bg;
 
-  h2 {
-    color: $uzh-blue;
-  }
+  h2 { color: $uzh-blue; }
 }
 
 // Two-column layout
@@ -123,11 +442,13 @@ $code-block-font-size: 0.65em;
   flex: 1;
 }
 
+// ---------------------------------------------------------------------------
 // Code blocks
+// ---------------------------------------------------------------------------
 .reveal pre {
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  font-size: 0.65em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-size: 0.62em;
 }
 
 .reveal pre code {
@@ -135,12 +456,26 @@ $code-block-font-size: 0.65em;
   line-height: 1.5;
 }
 
-// lavaan syntax highlighting
 .reveal code.sourceCode.r {
   font-family: $font-family-monospace;
 }
 
-// Callout boxes for key concepts
+// ---------------------------------------------------------------------------
+// Callouts: restrained, never full-width bars
+// ---------------------------------------------------------------------------
+.reveal .slide div.callout {
+  max-width: 82%;
+  margin: 0.6em auto;
+  font-size: 0.8em;
+}
+
+// custom callout classes: never full-width, keep clear of the badge
+.reveal .slide .callout-note,
+.reveal .slide .callout-important,
+.reveal .slide .callout-exercise {
+  max-width: 78%;
+}
+
 .callout-note {
   border-left: 4px solid $uzh-blue;
   background-color: $uzh-blue-bg;
@@ -150,22 +485,24 @@ $code-block-font-size: 0.65em;
 }
 
 .callout-important {
-  border-left: 4px solid $uzh-accent-orange;
-  background-color: #fff8f0;
+  border-left: 4px solid $uzh-orange-4;
+  background-color: $uzh-gold-1;
   padding: 0.8em 1em;
   border-radius: 0 6px 6px 0;
   margin: 0.5em 0;
 }
 
 .callout-exercise {
-  border-left: 4px solid $uzh-accent-green;
-  background-color: #f0fff4;
+  border-left: 4px solid $uzh-apple-4;
+  background-color: $uzh-apple-1;
   padding: 0.8em 1em;
   border-radius: 0 6px 6px 0;
   margin: 0.5em 0;
 }
 
+// ---------------------------------------------------------------------------
 // Tables
+// ---------------------------------------------------------------------------
 .reveal table {
   border-collapse: collapse;
   font-size: 0.7em;
@@ -181,55 +518,95 @@ $code-block-font-size: 0.65em;
 
 .reveal table td {
   padding: 0.4em 0.8em;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid $uzh-lightgrey-4;
 }
 
 .reveal table tr:nth-child(even) {
-  background-color: $uzh-gray-light;
+  background-color: $uzh-lightgrey-2;
 }
 
-// Path diagram container
+// ---------------------------------------------------------------------------
+// Diagrams
+// ---------------------------------------------------------------------------
 .path-diagram {
   text-align: center;
   margin: 0.5em 0;
 
   img {
-    max-height: 450px;
+    max-height: 520px;
     border-radius: 4px;
   }
 }
 
-// Speaker notes
+// center dot/mermaid/r figures by default
+.reveal .slide img,
+.reveal .slide svg {
+  max-width: 100%;
+}
+
+.reveal .quarto-figure,
+.reveal div.cell {
+  text-align: center;
+}
+
+// ---------------------------------------------------------------------------
+// Editable plugin: hide chrome unless the current slide uses it
+// (body class set by assets/uzh-badge.html)
+// ---------------------------------------------------------------------------
+.editable-toolbar {
+  visibility: hidden !important;
+}
+
+body.editable-active-slide .editable-toolbar {
+  visibility: visible !important;
+}
+
+@media print {
+  .editable-toolbar,
+  .editable-font-controls,
+  .editable-button,
+  .resize-handle,
+  .rotate-handle {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+
+// automated captures (decktape/headless; body class set by uzh-badge.html
+// via navigator.webdriver): hide interactive-only chrome in exports
+body.automated-capture .editable-toolbar,
+body.automated-capture .editable-font-controls,
+body.automated-capture .editable-button,
+body.automated-capture .quill-toolbar-container,
+body.automated-capture .ql-toolbar,
+body.automated-capture .resize-handle,
+body.automated-capture .rotate-handle {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+// ---------------------------------------------------------------------------
+// Misc (kept from previous theme)
+// ---------------------------------------------------------------------------
 .reveal .speaker-notes {
   font-family: $font-family-sans-serif;
   font-size: 16px;
   line-height: 1.6;
 }
 
-// Footer with slide context
 .reveal .slide-number {
   color: $uzh-blue;
   font-size: 14px;
 }
 
-// Fragments with subtle animation
 .reveal .fragment.fade-in-then-semi-out.visible:not(.current-fragment) {
   opacity: 0.4;
 }
 
-// Smaller text utility
-.small {
-  font-size: 0.7em;
-}
+.small { font-size: 0.7em; }
+.smaller { font-size: 0.55em; }
 
-.smaller {
-  font-size: 0.55em;
-}
-
-// Interactive slide OJS elements
-.reveal .slide .ojs-cell {
-  margin: 0.5em 0;
-}
+.reveal .slide .ojs-cell { margin: 0.5em 0; }
 
 .reveal .slide input[type="range"] {
   width: 100%;
@@ -241,28 +618,13 @@ $code-block-font-size: 0.65em;
   font-size: 0.7em;
 }
 
-// Fit index verdict colors
-.fit-good {
-  color: $uzh-accent-green;
-  font-weight: 600;
-}
+// Fit index verdict colors (CD shades chosen for contrast on white)
+.fit-good { color: $uzh-apple-5; font-weight: 600; }
+.fit-acceptable { color: $uzh-gold-5; font-weight: 600; }
+.fit-poor { color: $uzh-berry; font-weight: 600; }
 
-.fit-acceptable {
-  color: $uzh-accent-orange;
-  font-weight: 600;
-}
+.reveal .slide.scrollable { overflow-y: auto; }
 
-.fit-poor {
-  color: $uzh-accent-red;
-  font-weight: 600;
-}
-
-// Scrollable slides for interactive content
-.reveal .slide.scrollable {
-  overflow-y: auto;
-}
-
-// Full-width diagram slide (centered, no columns)
 .reveal .slide.diagram-slide {
   display: flex;
   flex-direction: column;
@@ -270,18 +632,27 @@ $code-block-font-size: 0.65em;
   justify-content: center;
 }
 
-// Comparison slide: exactly 2 items side by side
 .reveal .slide.comparison-slide .columns {
   gap: 3em;
   align-items: flex-start;
 }
 
-// Formula display
 .formula-box {
-  background-color: $uzh-gray-light;
-  border: 1px solid #e2e8f0;
+  background-color: $uzh-lightgrey-2;
+  border: 1px solid $uzh-lightgrey-4;
   border-radius: 6px;
   padding: 0.8em 1.2em;
-  margin: 0.5em 0;
+  margin: 0.5em auto;
   text-align: center;
+  max-width: 85%;
 }
+
+// ---------------------------------------------------------------------------
+// Graphviz/dot figures: NEVER set fig-width/fig-height on {dot} cells —
+// quarto-stamped dimensions cause Chrome to mispaint shapes vs. text at
+// scaled rendering. Size diagrams via these classes on the slide instead.
+// ---------------------------------------------------------------------------
+// (attrs are normalized to the viewBox aspect at runtime by uzh-badge.html)
+.reveal .slide.dg-sm div.cell svg { max-height: 300px !important; width: auto !important; }
+.reveal .slide.dg-md div.cell svg { max-height: 420px !important; width: auto !important; }
+.reveal .slide.dg-lg div.cell svg { max-height: 540px !important; width: auto !important; }

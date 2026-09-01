@@ -1,0 +1,110 @@
+<script>
+// UZH design-system runtime helpers:
+//  1. normalizes graphviz/dot SVG dimensions: quarto stamps fig-derived
+//     width/height attrs that mismatch the viewBox aspect, producing
+//     letterboxed, unpredictably painted diagrams — rewrite the attrs to
+//     match the viewBox aspect so diagrams scale true
+//  2. injects a hexagon section-tracker badge (top-right) on every content
+//     slide, carrying forward the title of the last .section-divider slide
+//     (opt out per slide with {.no-badge})
+//  3. toggles body classes so the editable-plugin toolbar only shows on
+//     slides that contain editable elements, and the logo is hidden on
+//     dark (blue) slides
+(function () {
+  function fixSvgs() {
+    document.querySelectorAll(".reveal .slides div.cell svg").forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal;
+      if (!vb || !vb.width || !vb.height) { return; }
+      var w = parseFloat(svg.getAttribute("width")) || vb.width;
+      var h = w * vb.height / vb.width;
+      svg.setAttribute("width", Math.round(w));
+      svg.setAttribute("height", Math.round(h));
+      svg.style.maxWidth = "100%";
+      svg.style.maxHeight = "";
+      svg.style.height = "auto";
+    });
+  }
+
+  function run() {
+    try {
+      fixSvgs();
+
+      var top = document.querySelectorAll(".reveal .slides > section");
+      var flat = [];
+      top.forEach(function (s) {
+        var nested = s.querySelectorAll(":scope > section");
+        if (nested.length) {
+          nested.forEach(function (n) { flat.push(n); });
+        } else {
+          flat.push(s);
+        }
+      });
+
+      var current = null;
+      flat.forEach(function (s) {
+        if (s.id === "title-slide" || s.classList.contains("title-slide")) {
+          current = null;
+          return;
+        }
+        if (s.classList.contains("section-divider")) {
+          var hs = s.querySelectorAll("h1, h2, h3");
+          for (var i = 0; i < hs.length; i++) {
+            var t = hs[i].textContent.trim();
+            if (t) { current = t; break; }
+          }
+          return;
+        }
+        if (s.classList.contains("question-slide") ||
+            s.classList.contains("no-badge")) {
+          return;
+        }
+        if (current) {
+          var badge = document.createElement("div");
+          badge.className = "hex-badge";
+          var span = document.createElement("span");
+          span.textContent = current;
+          badge.appendChild(span);
+          // first child: keeps :last-child layout selectors on real content
+          s.insertBefore(badge, s.firstChild);
+          s.classList.add("has-badge");
+        }
+      });
+
+      // automated captures (decktape, headless screenshots) set
+      // navigator.webdriver — hide interactive-only chrome there
+      if (navigator.webdriver) {
+        document.body.classList.add("automated-capture");
+      }
+
+      function syncChrome() {
+        var cs = Reveal.getCurrentSlide();
+        if (!cs) { return; }
+        var hasEditable = !!cs.querySelector(".editable-container, .editable");
+        document.body.classList.toggle("editable-active-slide", hasEditable);
+        var dark = cs.classList.contains("section-divider") ||
+                   cs.classList.contains("question-slide");
+        document.body.classList.toggle("on-dark-slide", dark);
+      }
+      Reveal.on("slidechanged", syncChrome);
+      syncChrome();
+    } catch (e) {
+      console.warn("uzh design-system init failed:", e);
+    }
+  }
+
+  function init() {
+    if (typeof Reveal === "undefined") {
+      window.addEventListener("load", function () {
+        if (typeof Reveal !== "undefined") {
+          if (Reveal.isReady && Reveal.isReady()) { run(); }
+          else { Reveal.on("ready", run); }
+        }
+      });
+      return;
+    }
+    if (Reveal.isReady && Reveal.isReady()) { run(); }
+    else { Reveal.on("ready", run); }
+  }
+  init();
+})();
+</script>

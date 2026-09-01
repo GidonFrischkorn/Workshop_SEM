@@ -1,0 +1,222 @@
+---
+title: "UZH Design System — Proof of Concept"
+subtitle: "SEM Workshop slide redesign, Phase A"
+author: "Gidon Frischkorn"
+institute: "Psychologisches Institut, Universität Zürich"
+date: "September 2026"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
+    slide-number: true
+    transition: fade
+    highlight-style: github
+    fig-align: center
+    width: 1280
+    height: 720
+    logo: images/uzh_logo.png
+    chalkboard: false
+    navigation-mode: linear
+    controls: true
+    progress: true
+resources:
+  - fonts
+revealjs-plugins:
+  - editable
+filters:
+  - editable
+execute:
+  echo: true
+  eval: false
+---
+
+## Why SEM? {.section-divider}
+
+Section dividers set the badge for all following slides.
+
+## Concept chips replace bullet lists {.split}
+
+:::: {.columns}
+::: {.column width="42%"}
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+What are SEM?
+:::
+::: {.hex .pos-nw}
+statistical model class
+:::
+::: {.hex .pos-ne}
+model covariances
+:::
+::: {.hex .pos-s}
+latent + observed
+:::
+:::
+:::
+
+::: {.column width="58%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph whatSEM {
+  node [fontname="Source Sans Pro", fontsize=13];
+  edge [fontname="Source Sans Pro", arrowsize=0.7];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  e1 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=12];
+  e2 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=12];
+  e3 [label="ε₃", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=12];
+
+  X1 [pos="1.4,2!", shape=box, width=0.65, height=0.45, color="black", penwidth=1.2];
+  X2 [pos="1.4,1!", shape=box, width=0.65, height=0.45, color="black", penwidth=1.2];
+  X3 [pos="1.4,0!", shape=box, width=0.65, height=0.45, color="black", penwidth=1.2];
+
+  Xi [label="ξ", pos="3.4,1!", shape=ellipse, width=1.0, height=0.7, color="black", penwidth=1.5, fontsize=16];
+
+  // loadings labeled via offset label nodes, never on the arrow
+  l1 [label="λ₁", pos="2.5,1.78!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.35, height=0.22, fontsize=13, fontcolor="#333333"];
+  l2 [label="λ₂", pos="2.45,1.22!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.35, height=0.22, fontsize=13, fontcolor="#333333"];
+  l3 [label="λ₃", pos="2.5,0.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.35, height=0.22, fontsize=13, fontcolor="#333333"];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Xi -> X1; Xi -> X2; Xi -> X3;
+}
+```
+:::
+::::
+
+::: {.notes}
+Target pattern for most concept slides: anchor chip + member chips left, diagram right, both vertically centered. Prose lives here in the notes.
+:::
+
+## Edge labels never sit on arrows {.diagram-slide}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph corr {
+  node [fontname="Source Sans Pro", fontsize=14];
+  edge [fontname="Source Sans Pro", arrowsize=0.8];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  Visual  [pos="0,2.2!",   shape=ellipse, width=1.5, height=0.75, color="black", penwidth=1.5];
+  Textual [pos="4.4,2.2!", shape=ellipse, width=1.5, height=0.75, color="black", penwidth=1.5];
+  Speed   [pos="2.2,0!",   shape=ellipse, width=1.5, height=0.75, color="black", penwidth=1.5];
+
+  Visual -> Textual [dir=both, style=dashed];
+  Visual -> Speed   [dir=both, style=dashed];
+  Textual -> Speed  [dir=both, style=dashed];
+
+  rvt [label="0.41", pos="2.2,2.5!",  shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25, fontsize=14, fontcolor="#333333"];
+  rvs [label="0.26", pos="0.65,1.0!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25, fontsize=14, fontcolor="#333333"];
+  rts [label="0.17", pos="3.75,1.0!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25, fontsize=14, fontcolor="#333333"];
+}
+```
+
+Labels are white-backed nodes offset from the edge midpoint — compare deck 02, slide 10.
+
+## Fitted models: plot_sem_model() retuned
+
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 5.4
+#| fig-dpi: 150
+#| fig-align: center
+suppressMessages(library(lavaan))
+source("R/plot_sem_model.R")
+model <- paste(readLines("../models/HS_model.txt"), collapse = "\n")
+fit <- cfa(model, data = HolzingerSwineford1939, std.lv = TRUE)
+plot_sem_model(fit, what_labels = "std")
+```
+
+## The timetable as hex grid {.no-badge}
+
+:::: {.columns}
+::: {.column width="33%"}
+**Monday**
+
+::: {.hexes-stagger}
+::: {.hex .anchor}
+Why SEM?
+:::
+::: {.hex .anchor}
+Specifying SEM
+:::
+::: {.hex}
+CFA + factor structures
+:::
+:::
+:::
+
+::: {.column width="33%"}
+**Tuesday**
+
+::: {.hexes-stagger}
+::: {.hex .orange}
+Fitting SEM
+:::
+::: {.hex .orange}
+Evaluating fit
+:::
+::: {.hex .berry}
+Mediation + invariance
+:::
+:::
+:::
+
+::: {.column width="33%"}
+**Wednesday**
+
+::: {.hexes-stagger}
+::: {.hex .cyan}
+Optional modules
+:::
+::: {.hex .apple}
+Assignment work
+:::
+:::
+:::
+::::
+
+## One claim per slide {.statement}
+
+**SEM addresses both problems.**
+
+Explicit specification prevents impromptu controls — measurement models separate signal from noise.
+
+## Callouts are restrained now
+
+```r
+fit <- sem(model, data,
+  std.lv    = TRUE,
+  estimator = "ML",
+  missing   = "fiml"
+)
+```
+
+::: {.callout-important}
+Use `missing = "fiml"` — handles missing data without listwise deletion.
+:::
+
+## Exercise 2: Your first CFA {.exercise-slide}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_02_YourFirstCFA.R` · **Time:** 45 min
+
+1. Fit the 3-factor CFA
+2. Interpret the loadings
+3. Compare against the 1-factor model
+:::
+
+## Live notes work here {.editable}
+
+::: {.editable}
+The editable toolbar appears **only on this slide**.
+:::
+
+## What are your questions so far? {.question-slide}

@@ -7,6 +7,8 @@ date: "September 2026"
 format:
   revealjs:
     theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
     slide-number: true
     transition: fade
     code-fold: false
@@ -19,6 +21,8 @@ format:
     navigation-mode: linear
     controls: true
     progress: true
+resources:
+  - fonts
 revealjs-plugins:
   - editable
 filters:
@@ -28,13 +32,11 @@ execute:
   eval: false
 ---
 
-## Which correlation is real?
+## Which correlation is real? {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 10
-//| fig-height: 5
 digraph hook {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
@@ -47,9 +49,11 @@ digraph hook {
     fontname="Source Sans Pro"; fontsize=14; fontcolor="#333333";
     style=dashed; color="black";
 
+    obslab [label="Observed", pos="2.5,3.1!", shape=plaintext, fontsize=15, fontname="Source Sans Pro", fontcolor="#333333"];
     Xbar [label="X̄", pos="1,2!", shape=box, width=0.9, height=0.6, style="", color="black", penwidth=1.0, fontsize=14];
     Ybar [label="Ȳ", pos="4,2!", shape=box, width=0.9, height=0.6, style="", color="black", penwidth=1.0, fontsize=14];
-    Xbar -> Ybar [dir=both, style=bold, color="black", label="r = 0.42", fontcolor="#333333", fontsize=13];
+    Xbar -> Ybar [dir=both, style=bold, color="black"];
+    rlab [label="r = 0.42", pos="2.5,2.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.8, height=0.22, fontsize=13, fontcolor="#333333"];
   }
 
   // RIGHT panel: Latent correlation
@@ -58,9 +62,11 @@ digraph hook {
     fontname="Source Sans Pro"; fontsize=14; fontcolor="black";
     style=dashed; color="black";
 
+    latlab [label="Latent", pos="8.5,4.0!", shape=plaintext, fontsize=15, fontname="Source Sans Pro", fontcolor="#333333"];
     xi  [label="ξ", pos="7,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
     eta [label="η", pos="10,3!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
-    xi -> eta [dir=both, style=bold, color="black", label="φ = 0.60", fontcolor="black", fontsize=13];
+    xi -> eta [dir=both, style=bold, color="black"];
+    plab [label="φ = 0.60", pos="8.5,3.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.8, height=0.22, fontsize=13, fontcolor="#333333"];
 
     x1 [label="X₁", pos="6,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
     x2 [label="X₂", pos="7,1!", shape=box, width=0.6, height=0.4, style="", color="black", penwidth=1.0, fontsize=10];
@@ -79,13 +85,11 @@ digraph hook {
 This is the hook slide. Show these two numbers side by side and just ask the question. Don't explain yet. The observed correlation r=0.42 is attenuated by measurement error. The latent correlation phi=0.60 is the reliability-corrected estimate. We will come back to this after the "Why SEM" block to explain the difference.
 :::
 
-## The "bad controls" problem
+## The "bad controls" problem {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4
 digraph badcontrols {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
@@ -104,7 +108,8 @@ digraph badcontrols {
 
   L1 -> Y2; L2 -> Y2;
   L1 -> X1; L2 -> Y1;
-  X1 -> Y1 [label="0.5", fontsize=11, penwidth=1.5];
+  X1 -> Y1 [penwidth=1.5];
+  blab [label="0.5", pos="3,1.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
   eY2 -> Y2; eX1 -> X1; eY1 -> Y1;
 }
 ```
@@ -115,13 +120,11 @@ Adding Y₂ as a "control" halves the effect of X₁ on Y₁ (Bollen, 2026, Ch. 
 This example comes from Bollen (2026, Chapter 1). Researchers often add control variables based on intuition: Y₂ correlates with both X₁ and Y₁, so surely we should control for it? But look at the actual data-generating model: X₁ has a direct effect of 0.5 on Y₁. Y₂ is caused by two latent variables L₁ and L₂. Adding Y₂ as a control halves the estimated coefficient of X₁. The correct analysis regresses Y₁ on X₁ only. This is the "impromptu specification" problem -- deciding what to include based on intuition rather than a model. SEM forces you to specify the full structure.
 :::
 
-## Measurement error = unobserved confounders
+## Measurement error = unobserved confounders {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 10
-//| fig-height: 4.5
 digraph meas_error {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
@@ -132,6 +135,7 @@ digraph meas_error {
     label="Ignoring measurement error"; labeljust="c"; labelloc="t";
     fontname="Source Sans Pro"; fontsize=13; style=dashed; color="#333333";
 
+    ignlab [label="Ignoring measurement error", pos="2,4.2!", shape=plaintext, fontsize=15, fontname="Source Sans Pro", fontcolor="#333333"];
     X1a [label="X₁", pos="0.5,2!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
     Y1a [label="Y₁", pos="2,3!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
     Y2a [label="Y₂", pos="2,1!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
@@ -147,6 +151,7 @@ digraph meas_error {
     label="Modeling measurement error"; labeljust="c"; labelloc="t";
     fontname="Source Sans Pro"; fontsize=13; style=dashed; color="#333333";
 
+    modlab [label="Modeling measurement error", pos="7.75,5.0!", shape=plaintext, fontsize=15, fontname="Source Sans Pro", fontcolor="#333333"];
     L1b [label="L₁", pos="7,3!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
     X1b [label="X₁", pos="6,2!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
     Y1b [label="Y₁", pos="7.5,1.5!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
@@ -167,60 +172,183 @@ digraph meas_error {
 From Bollen (2026, Figures 1.2 and 1.3). Left: when we ignore measurement error, we treat Y₁ as if it's perfectly measured. Right: Y₁ actually contains measurement error, so the true influence comes from a latent variable L₁. Ignoring this creates an unobserved confounder problem -- L₁ influences both Y₁ and Y₂, creating a spurious association. Measurement error in explanatory variables biases ALL coefficients in the model, not just the variable with error. SEM solves this by building measurement models that explicitly separate reliable variance from error.
 :::
 
-## SEM addresses both problems
+## SEM addresses both problems {.statement}
 
-::: {.incremental}
-1. **Impromptu specification** -- SEM forces you to specify the full structure before estimation
-2. **Measurement error** -- measurement models separate reliable signal from noise
-3. **Result:** more accurate, theory-driven parameter estimates
+::: {.fragment}
+**Impromptu specification** — the full structure is specified *before* estimation.
+:::
+
+::: {.fragment}
+**Measurement error** — measurement models separate signal from noise.
+:::
+
+::: {.fragment}
+**Result: accurate, theory-driven estimates.**
 :::
 
 ::: {.notes}
 These two problems -- impromptu specification and ignoring measurement error -- are pervasive in empirical research. SEM addresses both. First, the model specification step forces researchers to think carefully about which variables belong in the model and how they relate. This prevents the "bad controls" problem. Second, measurement models handle measurement error by using multiple indicators per latent construct. Together, these features lead to more accurate parameter estimates. This is why the latent correlation (phi = 0.60) from our opening slide is more trustworthy than the observed correlation (r = 0.42).
 :::
 
-## Who am I?
+## Who am I? {.split}
 
-- Psychology, Heidelberg
-- PhD, cognitive differences
-- PostDoc, Zurich
+:::: {.columns}
+::: {.column width="35%"}
+![](images/portrait_gidon.jpg){width="65%" style="border-radius: 50%;" fig-align="center"}
+:::
+
+::: {.column width="65%"}
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Gidon Frischkorn
+:::
+::: {.hex .pos-nw}
+Psychology, Heidelberg
+:::
+::: {.hex .pos-ne}
+PhD:\
+cognitive differences
+:::
+::: {.hex .pos-s}
+PostDoc + Ambizione, Zürich
+:::
+:::
+:::
+::::
 
 ::: {.notes}
 Briefly introduce yourself: studied psychology in Heidelberg, PhD on cognitive individual differences, now PostDoc and SNF Ambizione Fellow at the University of Zurich. Research focus on individual differences in cognitive processes, advanced Bayesian methods, and mathematical modeling of cognition.
 :::
 
-## Who are you? {.editable}
+## Who are you? {.editable .split}
 
-- What to learn?
-- R comfort level?
-- Anticipated challenges?
+:::: {.columns}
+::: {.column width="55%"}
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Who are you?
+:::
+::: {.hex .pos-nw}
+what to learn?
+:::
+::: {.hex .pos-ne}
+R comfort level?
+:::
+::: {.hex .pos-s}
+anticipated challenges?
+:::
+:::
+:::
+
+::: {.column width="45%"}
+::: {.editable}
+*Notes...*
+:::
+:::
+::::
 
 ::: {.notes}
 Go around the room. Ask each student: name, department, research topic, what they hope to learn, and their R comfort level. Note key points in the editable area to tailor examples later in the workshop.
 :::
 
-## Workshop overview
+## Workshop overview {.center-v}
 
-| | Morning (9--12) | Afternoon (13--17) |
-|---|---|---|
-| **Mon** | Why SEM + Specification | CFA + Factor Structures |
-| | *Ex 1: Specify & Simulate* | *Ex 2--4: CFA* |
-| **Tue** | Model Fitting + Evaluation | Mediation + Invariance + Reporting |
-| | *Ex 5: Fit & Compare* | *Ex 6--7: Applied* |
-| **Wed** | Optional Modules (your choice) | Assignment Work |
-| | *Bayesian / DAGs / Regression* | *Ex 9--10: Independent* |
+:::: {.columns}
+::: {.column width="33%"}
+**Monday**
+
+::: {.hexes-stagger}
+::: {.hex .anchor}
+Why SEM + Specification
+:::
+::: {.hex .anchor}
+CFA + factor structures
+:::
+:::
+
+::: {.small}
+*Ex 1: Specify & Simulate · Ex 2–4: CFA*
+:::
+:::
+
+::: {.column width="33%"}
+**Tuesday**
+
+::: {.hexes-stagger}
+::: {.hex .orange}
+Fitting + evaluating fit
+:::
+::: {.hex .berry}
+Mediation, invariance, reporting
+:::
+:::
+
+::: {.small}
+*Ex 5: Fit & Compare · Ex 6–7: Applied*
+:::
+:::
+
+::: {.column width="33%"}
+**Wednesday**
+
+::: {.hexes-stagger}
+::: {.hex .cyan}
+Optional modules
+:::
+::: {.hex .apple}
+Assignment work
+:::
+:::
+
+::: {.small}
+*Bayesian / DAGs / Regression · Ex 9–10*
+:::
+:::
+::::
 
 ::: {.notes}
 Three-day structure. Monday and Tuesday cover the necessary basics that everyone needs. Wednesday morning is flexible: you choose from self-contained optional modules (Bayesian SEM, DAGs & Causal Reasoning, or Regression as SEM). Wednesday afternoon is dedicated assignment work time. The assignment data is introduced already on Day 1 afternoon.
+
+DREHBUCH Mon AM (waves, receptive blocks <= 20 min, each ends in a check):
+- Einstieg (10'): hook + bad controls + measurement error -- problem first, no formalism.
+- Wave 1 Why SEM (20' input -> 5' neighbor-check on phi vs r).
+- Wave 2 Specification I (15': diagrams, variables, paths, parameters).
+- Wave 3 Specification II (15': equations, implied covariance -> matrix-check + editable exercise).
+- Wave 4 Identification & scaling (15' -> 60-second check).
+- Takeaway cluster, then lavaan syntax (15') and Ex 1 (45', Ausatmen).
 :::
 
-## What are SEM?
+## {.section-divider}
 
+### Why SEM?
+
+::: {.notes}
+Section marker: everything up to the summary answers why SEM are worth the effort.
+:::
+
+---
+
+## What are SEM? {.split}
+
+:::: {.columns}
+::: {.column width="40%"}
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+What are SEM?
+:::
+::: {.hex .pos-nw}
+statistical model class
+:::
+::: {.hex .pos-ne}
+model covariances
+:::
+:::
+:::
+
+::: {.column width="60%"}
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 3.5
 digraph whatSEM {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -240,21 +368,37 @@ digraph whatSEM {
   Psi -> X1; Psi -> X2; Psi -> X3;
 }
 ```
-
-- Statistical model class
-- Model covariance structure
+:::
+::::
 
 ::: {.notes}
-SEM are a class of statistical models that model the covariance structure of observed variables. The key idea: we have observed variables (squares) that are generated by underlying latent constructs (ellipses), plus measurement error (small circles). SEM make this structure explicit.
+SEM are a class of statistical models that model the covariance structure of observed variables. The key idea: we have observed variables (squares) that are generated by underlying latent constructs (ellipses), plus measurement error (bare ε terms). SEM make this structure explicit.
 :::
 
-## What SEM do
+## What SEM do {.split}
 
+:::: {.columns}
+::: {.column width="40%"}
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+What SEM do
+:::
+::: {.hex .pos-nw}
+isolate error
+:::
+::: {.hex .pos-ne}
+specify latents
+:::
+::: {.hex .pos-s}
+test relations
+:::
+:::
+:::
+
+::: {.column width="60%"}
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 6
-//| fig-height: 3.5
 digraph whatDo {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -271,19 +415,20 @@ digraph whatDo {
   Psi [label="ξ", pos="3.2,1!", shape=ellipse, width=1.0, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
-  Psi -> X1 [label="λ₁"]; Psi -> X2 [label="λ₂"]; Psi -> X3 [label="λ₃"];
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  l1 [label="λ₁", pos="2.4,1.72!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  l2 [label="λ₂", pos="2.25,1.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  l3 [label="λ₃", pos="2.4,0.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
-
-- Isolate measurement error
-- Specify latent constructs
-- Test construct relationships
+:::
+::::
 
 ::: {.notes}
 SEM do three things. First, they isolate measurement error from reliable signal by separating the error terms from the latent variable. Second, they let you specify exactly how latent constructs are measured by observed indicators, with different factor loadings. Third, they let you test relationships between latent constructs at the construct level, not the observed level.
 :::
 
-## Myths about SEM (Bollen, 2026)
+## Myths about SEM (Bollen, 2026) {.center-v}
 
 | Myth | Reality |
 |------|---------|
@@ -296,7 +441,7 @@ SEM do three things. First, they isolate measurement error from reliable signal 
 Four persistent myths about SEM, drawn from Bollen (2026, Section 1.4) and Bollen & Pearl (2013). Myth 1: SEM does NOT derive causality from correlations -- researchers INPUT causal assumptions into the model, and the data can be consistent or inconsistent with them. Myth 2: A structural equation includes causal assumptions about which variables cause which; a regression equation does not. Myth 3: Causation does not require experimental manipulation. Myth 4: SEMs use explicit functional forms and specific estimators may assume normality for errors, but the model framework itself is broader.
 :::
 
-## Strengths and vulnerabilities of SEM
+## Strengths and vulnerabilities of SEM {.center-v}
 
 :::: {.columns}
 
@@ -325,57 +470,59 @@ Four persistent myths about SEM, drawn from Bollen (2026, Section 1.4) and Bolle
 From Bollen (2026, Section 1.5). Key strengths: SEM makes all assumptions explicit and testable via path diagrams and equations. Measurement error is modeled, not ignored. Mediation and direct/indirect effects are naturally handled. Key vulnerabilities: SEM requires strong subject-matter knowledge for specification -- garbage in, garbage out. A well-fitting model does NOT prove the model is correct -- other models may fit equally well. And researchers' theoretical knowledge is rarely detailed enough to specify the complete model confidently. These vulnerabilities are important to acknowledge upfront.
 :::
 
-## Non-SEM workflow
+## Non-SEM workflow {.center-v}
 
-```{dot}
-//| eval: true
-//| echo: false
-//| fig-width: 10
-//| fig-height: 2.5
-digraph nonsem {
-  node [fontname="Source Sans Pro", fontsize=12, shape=box, style="rounded", color="black", penwidth=1.0, height=0.6, width=1.8];
-  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
-  rankdir=LR;
-
-  A [label="Collect Data"];
-  B [label="Compute Scores"];
-  C [label="Correlate"];
-  D [label="Interpret\n+ Reliability?", style="rounded", color="black", penwidth=1.5];
-
-  A -> B -> C -> D;
-}
-```
-
-::: {.notes}
-The standard non-SEM pipeline that most students know: collect data, compute scale means or average RT, run correlations or regressions, then interpret results. Reliability is only considered as an afterthought, if at all. The orange box highlights that reliability is typically not modeled but checked separately, if checked at all.
+::: {.hexes}
+::: {.hex}
+1 · collect data
+:::
+::: {.hex}
+2 · compute scores
+:::
+::: {.hex}
+3 · correlate
+:::
+::: {.hex .berry}
+4 · interpret
+:::
 :::
 
-## SEM workflow
-
-```{dot}
-//| eval: true
-//| echo: false
-//| fig-width: 10
-//| fig-height: 2.5
-digraph semflow {
-  node [fontname="Source Sans Pro", fontsize=12, shape=box, style="rounded", color="black", penwidth=1.0, height=0.6, width=1.8];
-  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
-  rankdir=LR;
-
-  A [label="Collect Data"];
-  B [label="Measurement\nModel", style="rounded", color="black", penwidth=2.5];
-  C [label="Latent\nCorrelations"];
-  D [label="Interpret"];
-
-  A -> B -> C -> D;
-}
-```
-
-::: {.notes}
-The SEM alternative: the key difference is the blue "Measurement Model" box. Instead of computing simple scores, you specify a measurement model that explicitly separates reliable variance from error. Then correlations and regressions happen at the latent level, where measurement error has been modeled. Reliability is built into the model, not an afterthought.
+::: {.small style="text-align: center;"}
+reliability? checked separately — if at all
 :::
 
-## SEM vs Non-SEM assumptions
+::: {.notes}
+The standard non-SEM pipeline that most students know: collect data, compute scale means or average RT, run correlations or regressions, then interpret results. Reliability is only considered as an afterthought, if at all. The final box highlights that reliability is typically not modeled but checked separately, if checked at all.
+:::
+
+## SEM workflow {.center-v}
+
+::: {.hexes}
+::: {.hex}
+1 · collect data
+:::
+::: {.hex .anchor}
+2 ·\
+measurement\
+model
+:::
+::: {.hex}
+3 · latent correlations
+:::
+::: {.hex}
+4 · interpret
+:::
+:::
+
+::: {.small style="text-align: center;"}
+reliability is built into the model — not an afterthought
+:::
+
+::: {.notes}
+The SEM alternative: the key difference is the bold "Measurement Model" box. Instead of computing simple scores, you specify a measurement model that explicitly separates reliable variance from error. Then correlations and regressions happen at the latent level, where measurement error has been modeled. Reliability is built into the model, not an afterthought.
+:::
+
+## SEM vs Non-SEM assumptions {.center-v}
 
 | Assumption | Non-SEM | SEM |
 |---|---|---|
@@ -387,80 +534,81 @@ The SEM alternative: the key difference is the blue "Measurement Model" box. Ins
 Three key assumptions differ between the approaches. In non-SEM analyses, we assume that all indicators contribute equally, that they are equally reliable, and that the factor structure is known. All three are simply assumed, not tested. In SEM, each of these can be explicitly specified and tested. This is the fundamental advantage: making implicit assumptions explicit and testable.
 :::
 
-## Practical example: Mind Wandering
+## Practical example: Mind Wandering {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 9
-//| fig-height: 5
 digraph MW {
-  node [fontname="Source Sans Pro", fontsize=11];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", arrowsize=0.7];
   layout=neato; splines=line;
 
-  // Latent variables at TOP (horizontal row)
-  UI [label="UI-MW", pos="1.5,4!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  I  [label="I-MW",  pos="5,4!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  MA [label="MA-MW", pos="8.5,4!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  // Triangle layout: UI on top (indicators above), I and MA below
+  UI [label="UI-MW", pos="5,4.3!", shape=ellipse, width=1.2, height=0.7, color="black", penwidth=1.5];
+  I  [label="I-MW",  pos="2.5,2.2!", shape=ellipse, width=1.1, height=0.7, color="black", penwidth=1.5];
+  MA [label="MA-MW", pos="7.5,2.2!", shape=ellipse, width=1.3, height=0.7, color="black", penwidth=1.5];
 
-  // Indicators in MIDDLE (below their factors)
-  UI1 [pos="0,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI2 [pos="1,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI3 [pos="2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI4 [pos="3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I1  [pos="3.7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I2  [pos="4.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I3  [pos="5.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I4  [pos="6.3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA1 [pos="7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA2 [pos="8,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA3 [pos="9,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA4 [pos="10,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI1 [pos="3.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI1 [label="ε", pos="3.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI2 [pos="4.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI2 [label="ε", pos="4.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI3 [pos="5.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI3 [label="ε", pos="5.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI4 [pos="6.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI4 [label="ε", pos="6.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I1 [pos="1,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI1 [label="ε", pos="1,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I2 [pos="2,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI2 [label="ε", pos="2,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I3 [pos="3,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI3 [label="ε", pos="3,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I4 [pos="4,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI4 [label="ε", pos="4,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA1 [pos="6,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA1 [label="ε", pos="6,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA2 [pos="7,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA2 [label="ε", pos="7,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA3 [pos="8,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA3 [label="ε", pos="8,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA4 [pos="9,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA4 [label="ε", pos="9,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
 
-  // Residuals at BOTTOM
-  eUI1 [label="ε", pos="0,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI2 [label="ε", pos="1,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI3 [label="ε", pos="2,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI4 [label="ε", pos="3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI1  [label="ε", pos="3.7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI2  [label="ε", pos="4.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI3  [label="ε", pos="5.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI4  [label="ε", pos="6.3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA1 [label="ε", pos="7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA2 [label="ε", pos="8,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA3 [label="ε", pos="9,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA4 [label="ε", pos="10,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-
-  // Factor loadings (top to middle)
   UI -> UI1; UI -> UI2; UI -> UI3; UI -> UI4;
   I -> I1; I -> I2; I -> I3; I -> I4;
   MA -> MA1; MA -> MA2; MA -> MA3; MA -> MA4;
-
-  // Residual arrows (bottom to middle)
   eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
   eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
   eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
-
-  // Factor correlations (between latent variables at top)
-  UI -> I  [dir=both, style=dashed, color="black", constraint=false];
-  UI -> MA [dir=both, style=dashed, color="black", constraint=false];
-  I  -> MA [dir=both, style=dashed, color="black", constraint=false];
+  UI -> I  [dir=both, style=dashed, color="black"];
+  UI -> MA [dir=both, style=dashed, color="black"];
+  I  -> MA [dir=both, style=dashed, color="black"];
 }
 ```
 
 3 factors, 4 items each
 
 ::: {.notes}
-Practical example using the Brief Mind Wandering Scale. This is a 3-factor CFA with Unintentional Mind Wandering (UI-MW), Intentional Mind Wandering (I-MW), and Meta-Awareness for Mind Wandering (MA-MW). Each factor has 4 items on a 5-point Likert scale. The path diagram shows latent variables as blue ellipses, observed indicators as boxes, residual errors as small circles, and factor correlations as red double-headed arrows. This is a typical measurement model you would specify in SEM.
+Practical example using the Brief Mind Wandering Scale. This is a 3-factor CFA with Unintentional Mind Wandering (UI-MW), Intentional Mind Wandering (I-MW), and Meta-Awareness for Mind Wandering (MA-MW). Each factor has 4 items on a 5-point Likert scale. The path diagram shows latent variables as ellipses, observed indicators as boxes, residual errors as bare ε terms, and factor correlations as dashed double-headed arrows. This is a typical measurement model you would specify in SEM.
 :::
 
-## Why SEM -- Summary
+## Why SEM — Summary {.center-v}
 
-::: {.incremental}
-1. Reliability-corrected estimates
-2. Explicit measurement models
-3. Testable assumptions
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Why SEM?
+:::
+::: {.hex .pos-nw}
+reliability-corrected estimates
+:::
+::: {.hex .pos-ne}
+explicit\
+measurement\
+models
+:::
+::: {.hex .pos-s}
+testable assumptions
+:::
 :::
 
 ::: {.notes}
@@ -469,10 +617,16 @@ To summarize why SEM: first, SEM provide reliability-corrected correlation and r
 
 ## {.question-slide}
 
-### Questions?
+### Check: explain to your neighbor
+
+Why is the latent correlation (φ = 0.60) more trustworthy than the observed correlation (r = 0.42)?
+
+::: {.small}
+2 minutes — then open questions
+:::
 
 ::: {.notes}
-Pause for questions. This is the first major break point after the "Why SEM" motivation section. Check that students understand the basic rationale before moving on to model specification.
+Retrieval check instead of open Q&A: students articulate the core concept of the morning (attenuation by measurement error) in their own words. Listen in on 2-3 pairs, then collect one good explanation in plenary. This is the first major break point after the "Why SEM" motivation section.
 :::
 
 ---
@@ -487,7 +641,7 @@ Transition slide. We now move from why SEM to how to specify them. Two tools: pa
 
 ---
 
-## Two specification tools
+## Two specification tools {.split}
 
 :::: {.columns}
 
@@ -497,8 +651,6 @@ Transition slide. We now move from why SEM to how to specify them. Two tools: pa
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 3
-//| fig-height: 2
 digraph eye {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
@@ -525,68 +677,71 @@ $$X_1 = \lambda_1 \cdot F + \varepsilon_1$$
 SEM can be specified in two complementary ways. Path diagrams are the visual representation showing variables as shapes and relationships as arrows. Definition equations are the mathematical specification that formally defines how each observed variable is composed. Both specify the same thing: measurement of latent constructs, relationships between constructs, and the implied covariance structure.
 :::
 
-## Path diagram: MW CFA
+## Path diagram: MW CFA {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 9
-//| fig-height: 5
 digraph CFA {
-  node [fontname="Source Sans Pro", fontsize=11];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", arrowsize=0.7];
   layout=neato; splines=line;
 
-  // Latent variables at TOP (horizontal row)
-  UI [label="UI-MW", pos="1.5,4!", shape=ellipse, width=1.2, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  I  [label="I-MW",  pos="5,4!", shape=ellipse, width=1.1, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  MA [label="MA-MW", pos="8.5,4!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  // Triangle layout: UI on top (indicators above), I and MA below
+  UI [label="UI-MW", pos="5,4.3!", shape=ellipse, width=1.2, height=0.7, color="black", penwidth=1.5];
+  I  [label="I-MW",  pos="2.5,2.2!", shape=ellipse, width=1.1, height=0.7, color="black", penwidth=1.5];
+  MA [label="MA-MW", pos="7.5,2.2!", shape=ellipse, width=1.3, height=0.7, color="black", penwidth=1.5];
 
-  // Indicators in MIDDLE
-  UI1 [pos="0,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI2 [pos="1,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI3 [pos="2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  UI4 [pos="3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I1  [pos="3.7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I2  [pos="4.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I3  [pos="5.5,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  I4  [pos="6.3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA1 [pos="7,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA2 [pos="8,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA3 [pos="9,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  MA4 [pos="10,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  UI1 [pos="3.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI1 [label="ε", pos="3.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI2 [pos="4.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI2 [label="ε", pos="4.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI3 [pos="5.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI3 [label="ε", pos="5.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI4 [pos="6.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI4 [label="ε", pos="6.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I1 [pos="1,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI1 [label="ε", pos="1,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I2 [pos="2,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI2 [label="ε", pos="2,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I3 [pos="3,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI3 [label="ε", pos="3,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I4 [pos="4,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI4 [label="ε", pos="4,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA1 [pos="6,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA1 [label="ε", pos="6,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA2 [pos="7,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA2 [label="ε", pos="7,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA3 [pos="8,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA3 [label="ε", pos="8,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA4 [pos="9,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA4 [label="ε", pos="9,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
 
-  // Residuals at BOTTOM
-  eUI1 [label="ε", pos="0,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI2 [label="ε", pos="1,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI3 [label="ε", pos="2,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eUI4 [label="ε", pos="3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI1  [label="ε", pos="3.7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI2  [label="ε", pos="4.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI3  [label="ε", pos="5.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eI4  [label="ε", pos="6.3,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA1 [label="ε", pos="7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA2 [label="ε", pos="8,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA3 [label="ε", pos="9,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eMA4 [label="ε", pos="10,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-
-  // Factor loadings with labels (top to middle)
-  UI -> UI1 [label="λ₁"]; UI -> UI2 [label="λ₂"];
-  UI -> UI3 [label="λ₃"]; UI -> UI4 [label="λ₄"];
-  I -> I1 [label="λ₅"]; I -> I2 [label="λ₆"];
-  I -> I3 [label="λ₇"]; I -> I4 [label="λ₈"];
-  MA -> MA1 [label="λ₉"]; MA -> MA2 [label="λ₁₀"];
-  MA -> MA3 [label="λ₁₁"]; MA -> MA4 [label="λ₁₂"];
-
-  // Residual arrows (bottom to middle)
+  UI -> UI1; UI -> UI2; UI -> UI3; UI -> UI4;
+  I -> I1; I -> I2; I -> I3; I -> I4;
+  MA -> MA1; MA -> MA2; MA -> MA3; MA -> MA4;
   eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
   eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
   eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
+  UI -> I  [dir=both, style=dashed, color="black"];
+  UI -> MA [dir=both, style=dashed, color="black"];
+  I  -> MA [dir=both, style=dashed, color="black"];
 
-  // Factor correlations with labels (between latent variables at top)
-  UI -> I  [dir=both, style=dashed, color="black", label="ψ₁₂", constraint=false];
-  UI -> MA [dir=both, style=dashed, color="black", label="ψ₁₃", constraint=false];
-  I  -> MA [dir=both, style=dashed, color="black", label="ψ₂₃", constraint=false];
+  la1 [label="λ₁", pos="3.95,5.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la2 [label="λ₂", pos="4.55,5.2!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la3 [label="λ₃", pos="5.45,5.2!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la4 [label="λ₄", pos="6.05,5.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la5 [label="λ₅", pos="1.45,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la6 [label="λ₆", pos="2.05,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la7 [label="λ₇", pos="2.95,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la8 [label="λ₈", pos="3.55,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la9 [label="λ₉", pos="6.45,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la10 [label="λ₁₀", pos="7.05,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la11 [label="λ₁₁", pos="7.95,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la12 [label="λ₁₂", pos="8.55,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  ps12 [label="ψ₁₂", pos="3.5,3.45!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  ps13 [label="ψ₁₃", pos="6.5,3.45!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  ps23 [label="ψ₂₃", pos="5,2.45!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 
@@ -594,13 +749,11 @@ digraph CFA {
 The labeled version of the Mind Wandering CFA. Each arrow from a latent variable to an indicator carries a factor loading lambda. The double-headed arrows between latent variables carry covariance parameters psi. The small circles are residual error terms. This diagram fully specifies the model: every parameter that needs to be estimated is labeled.
 :::
 
-## Variables in path diagrams
+## Variables in path diagrams {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 3
 digraph legend_vars {
   node [fontname="Source Sans Pro", fontsize=12];
   layout=neato; splines=false;
@@ -616,19 +769,17 @@ digraph legend_vars {
 |---|---|
 | Square | Observed / manifest |
 | Ellipse | Latent / unobserved |
-| Small circle | Residual / error |
+| Bare ε | Residual / error |
 
 ::: {.notes}
-Three types of variables in path diagrams. Squares (or rectangles) represent observed or manifest variables -- things we actually measure. Ellipses represent latent or unobserved variables -- the constructs we want to measure. Small filled circles represent residual or error variables -- the measurement error and unique variance for each indicator.
+Three types of variables in path diagrams. Squares (or rectangles) represent observed or manifest variables -- things we actually measure. Ellipses represent latent or unobserved variables -- the constructs we want to measure. Bare ε symbols (no enclosing shape, following Bollen) represent residual or error variables -- the measurement error and unique variance for each indicator.
 :::
 
-## Paths in path diagrams
+## Paths in path diagrams {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 3
 digraph legend_paths {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
@@ -636,11 +787,13 @@ digraph legend_paths {
 
   A [label="A", pos="0,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
   B [label="B", pos="2.5,1!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
-  A -> B [label="regression"];
+  A -> B;
+  regl [label="regression", pos="1.25,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.9, height=0.22, fontsize=12, fontcolor="#333333"];
 
   C [label="C", pos="5,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
   D [label="D", pos="7.5,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
-  C -> D [dir=both, style=bold, color="black", label="correlation"];
+  C -> D [dir=both, style=bold, color="black"];
+  corl [label="correlation", pos="6.25,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.9, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 
@@ -653,7 +806,7 @@ digraph legend_paths {
 Two types of paths in path diagrams. Single-headed arrows represent directed paths, meaning regression or causal relationships. The arrow goes from predictor to outcome. Double-headed arrows represent undirected paths, meaning correlations or covariances between variables. These are used for correlations between latent variables and for variance terms.
 :::
 
-## Parameters: free, fixed, constrained
+## Parameters: free, fixed, constrained {.center-v}
 
 | Type | Meaning | Notation |
 |---|---|---|
@@ -670,13 +823,11 @@ Two types of paths in path diagrams. Single-headed arrows represent directed pat
 Three types of parameters. Free parameters are estimated from the data and labeled with letters or symbols. Fixed parameters are set to a specific numeric value, such as fixing a loading to 1. Constrained parameters are forced to be equal to each other by giving them the same label. Two conventions: if no value is shown on an arrow, it is typically fixed to 1. If no arrow exists between two variables, the relationship is fixed to zero.
 :::
 
-## Endogenous vs exogenous
+## Endogenous vs exogenous {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 7
-//| fig-height: 3
 digraph endoexo {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
@@ -686,7 +837,8 @@ digraph endoexo {
   endo [label="Endogenous\n(η)", pos="5,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
   res [label="ζ", pos="5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
 
-  exo -> endo [label="directed path"];
+  exo -> endo;
+  dirl [label="directed path", pos="3,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=1.0, height=0.22, fontsize=12, fontcolor="#333333"];
   res -> endo;
 }
 ```
@@ -698,7 +850,7 @@ digraph endoexo {
 An important distinction in SEM. Exogenous variables have no incoming directed paths from other variables in the model (except error terms). They are the independent variables, the sources. Endogenous variables have at least one incoming directed path. They are the dependent variables, the outcomes. In a CFA, all latent factors are exogenous and all indicators are endogenous. In structural models, some latent variables can be endogenous too.
 :::
 
-## Definition equations: single factor
+## Definition equations: single factor {.split .dg-md}
 
 :::: {.columns}
 
@@ -717,8 +869,6 @@ $$\text{Cov}(e_i, e_j) = \text{Cov}(\Psi, e_i) = 0$$
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 4
 digraph singlefactor {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -735,8 +885,11 @@ digraph singlefactor {
   Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
 
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
-  Psi -> X1 [label="b₁"]; Psi -> X2 [label="b₂"];
-  Psi -> X3 [label="b₃"]; Psi -> X4 [label="b₄"];
+  Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
+  sb1 [label="b₁", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  sb2 [label="b₂", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  sb3 [label="b₃", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  sb4 [label="b₄", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 :::
@@ -747,13 +900,11 @@ digraph singlefactor {
 Each observed variable is defined as a weighted combination of the latent factor plus an error term. X1 equals b1 times Psi plus e1, and so on. The errors are assumed uncorrelated with each other and with the latent variable. This is the mathematical equivalent of the path diagram: the loadings b1 through b4 are the single-headed arrows, and the zero covariances are the absence of double-headed arrows between errors.
 :::
 
-## Two models compared
+## Two models compared {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 10
-//| fig-height: 4
 digraph two_models {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -771,8 +922,11 @@ digraph two_models {
   Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
 
   se1 -> sX1; se2 -> sX2; se3 -> sX3; se4 -> sX4;
-  Psi -> sX1 [label="b1"]; Psi -> sX2 [label="b2"];
-  Psi -> sX3 [label="b3"]; Psi -> sX4 [label="b4"];
+  Psi -> sX1; Psi -> sX2; Psi -> sX3; Psi -> sX4;
+  lb1 [label="b1", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  lb2 [label="b2", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  lb3 [label="b3", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  lb4 [label="b4", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
 
   // Label
   lab1 [label="Single Factor", pos="1.5,-1!", shape=none, fontsize=12, fontname="Source Sans Pro"];
@@ -790,8 +944,11 @@ digraph two_models {
   LV2 [label="LV2", pos="8.5,0.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
 
   te1 -> tX1; te2 -> tX2; te3 -> tX3; te4 -> tX4;
-  LV1 -> tX1 [label="b1"]; LV1 -> tX2 [label="b2"];
-  LV2 -> tX3 [label="b3"]; LV2 -> tX4 [label="b4"];
+  LV1 -> tX1; LV1 -> tX2; LV2 -> tX3; LV2 -> tX4;
+  rb1 [label="b1", pos="7.55,2.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  rb2 [label="b2", pos="7.5,2.03!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  rb3 [label="b3", pos="7.5,0.97!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  rb4 [label="b4", pos="7.55,0.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
   LV1 -> LV2 [dir=both, style=bold, color="black"];
 
   // Label
@@ -805,7 +962,7 @@ Same data, different structure
 Two alternative models for the same four observed variables. On the left, a single-factor model where all indicators load on one latent variable. On the right, a two-factor model where X1 and X2 load on LV1, and X3 and X4 load on LV2, with a correlation between the factors. These models imply different covariance structures. The single-factor model constrains all covariances to follow the same pattern. The two-factor model allows within-factor covariances to differ from between-factor covariances.
 :::
 
-## Implied covariance matrix
+## Implied covariance matrix {.split}
 
 :::: {.columns}
 
@@ -846,21 +1003,31 @@ From the definition equations, we can derive the implied covariance matrix. The 
 - $\text{Cov}(X_3, X_4) = b_3 \cdot b_4 \cdot \text{Var}(LV_2)$
 :::
 
+::: {.takeaway}
+Takeaway → every path you draw shows up somewhere in the implied covariance matrix.
+:::
+
 ::: {.notes}
 Give students time to work through the two-factor implied covariance matrix. The key difference from the single-factor model: covariances between indicators of different factors involve the covariance between the two latent variables, not just the variance of a single factor. Within-factor covariances use the variance of that factor. Between-factor covariances use the covariance between the two factors.
 :::
 
 ## {.question-slide}
 
-### Questions?
+### Check: find it in the matrix
+
+Where do the factor loadings appear in the implied covariance matrix — and where would a factor *correlation* appear?
+
+::: {.small}
+Think 1 minute, discuss 2 — then open questions
+:::
 
 ::: {.notes}
-Second question break. Check understanding of path diagrams, definition equations, and implied covariance matrices before moving on to identification and scaling.
+Retrieval check: loadings appear in every variance (squared) and every within-factor covariance (as products); a factor correlation appears only in between-factor covariances. Students who can answer this have understood the central conceptual bridge of the day: a model IS a claim about the covariance matrix. Then open questions on path diagrams, definition equations, implied covariances.
 :::
 
 ---
 
-## Model identification
+## Model identification {.split}
 
 :::: {.columns}
 
@@ -896,13 +1063,11 @@ where $p$ = number of observed variables
 Model identification asks: can we uniquely estimate all parameters? Count the number of observed statistics (unique elements in the covariance matrix) and subtract the number of free parameters. If df is greater than 0, the model is over-identified and testable. If df equals 0, the model is just-identified and parameters can be estimated but the model cannot be tested. If df is less than 0, the model is under-identified and cannot be estimated.
 :::
 
-## The scaling problem
+## The scaling problem {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 4
 digraph scaling {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
@@ -917,9 +1082,10 @@ digraph scaling {
   Psi [label="Ψ\nVar = ?", pos="3.5,2!", shape=ellipse, width=1.2, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
-  Psi -> X1 [label="?", fontcolor="#333333", color="black"];
-  Psi -> X2 [label="?", fontcolor="#333333", color="black"];
-  Psi -> X3 [label="?", fontcolor="#333333", color="black"];
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  q1 [label="?", pos="2.6,2.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  q2 [label="?", pos="2.5,2.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  q3 [label="?", pos="2.6,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 
@@ -930,7 +1096,7 @@ digraph scaling {
 Latent variables have no inherent metric or scale. If all loadings and the factor variance are free, there are infinitely many equivalent solutions. You can multiply all loadings by a constant and divide the factor variance by the square of that constant, and the implied covariance matrix stays the same. We need to fix the scale somehow to get a unique solution.
 :::
 
-## Two scaling solutions
+## Two scaling solutions {.split}
 
 :::: {.columns}
 
@@ -940,8 +1106,6 @@ Latent variables have no inherent metric or scale. If all loadings and the facto
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 4
-//| fig-height: 3.5
 digraph norm {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -956,8 +1120,10 @@ digraph norm {
   Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
-  Psi -> X1 [label="1", fontcolor="#333333", color="black"];
-  Psi -> X2 [label="b₂"]; Psi -> X3 [label="b₃"];
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  n1 [label="1", pos="2.2,2.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  n2 [label="b₂", pos="2.1,1.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  n3 [label="b₃", pos="2.2,0.82!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 
@@ -970,8 +1136,6 @@ Normalization (lavaan default)
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 4
-//| fig-height: 3.5
 digraph stand {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -986,7 +1150,10 @@ digraph stand {
   Psi [label="Ψ\nVar=1", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
 
   e1 -> X1; e2 -> X2; e3 -> X3;
-  Psi -> X1 [label="b₁"]; Psi -> X2 [label="b₂"]; Psi -> X3 [label="b₃"];
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  st1 [label="b₁", pos="2.2,2.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  st2 [label="b₂", pos="2.1,1.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  st3 [label="b₃", pos="2.2,0.82!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 
@@ -1001,10 +1168,44 @@ Two common solutions to the scaling problem. Normalization: fix one loading to 1
 
 ## {.question-slide}
 
-### Questions?
+### Check: 60 seconds
+
+Why does fixing one loading to 1 (or the factor variance to 1) suddenly make the model estimable?
+
+::: {.small}
+then open questions
+:::
 
 ::: {.notes}
-Third question break. Check understanding of identification and scaling before moving to lavaan syntax.
+Retrieval check on the scaling problem: latent variables have no inherent metric, so infinitely many loading/variance combinations imply the same covariance matrix; fixing one value pins the scale and makes the remaining parameters unique. Then open questions before lavaan syntax.
+:::
+
+---
+
+## Specification — Takeaway {.center-v}
+
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Specifying SEM
+:::
+::: {.hex .pos-nw}
+diagram ⇄ equations
+:::
+::: {.hex .pos-ne}
+implies Σ(θ)
+:::
+::: {.hex .pos-sw}
+df =\
+moments −\
+parameters
+:::
+::: {.hex .pos-se}
+latents need a scale
+:::
+:::
+
+::: {.notes}
+Consolidation before switching to syntax: four ideas carry the whole morning. A path diagram and its definition equations are the same model in two notations; every model implies a covariance matrix; identification is counting moments against parameters; and latent variables only become estimable once given a scale. Everything in lavaan is just notation for these four ideas.
 :::
 
 ---
@@ -1019,7 +1220,7 @@ Transition to the practical part. Students will now learn the R syntax for every
 
 ---
 
-## lavaan operators
+## lavaan operators {.center-v}
 
 | Operator | Meaning | Example |
 |---|---|---|
@@ -1031,9 +1232,9 @@ Transition to the practical part. Students will now learn the R syntax for every
 Three core operators in lavaan. The tilde-equals operator defines measurement relationships: a latent variable is measured by its indicators. The double-tilde defines correlations or covariances, including variance terms when used with the same variable on both sides. The single tilde defines regression relationships. These three operators are sufficient to specify any SEM.
 :::
 
-## lavaan example: MW CFA
+## lavaan example: MW CFA {.center-v}
 
-```r
+```
 # Measurement models
 UIMW =~ UI1 + UI2 + UI3 + UI4
 IMW  =~ I1 + I2 + I3 + I4
@@ -1044,9 +1245,9 @@ MAMW =~ MA1 + MA2 + MA3 + MA4
 This is the lavaan syntax for the Mind Wandering CFA we have been using as an example. Three lines, one per factor. The =~ operator defines each factor by its indicators. Note that lavaan automatically handles several defaults: the first loading for each factor is fixed to 1 for identification, all latent variables are correlated with each other, and residual variances for all indicators are freely estimated. This means the minimal syntax is remarkably compact.
 :::
 
-## Residual variances
+## Residual variances {.center-v}
 
-```r
+```
 # Residual = same variable both sides
 X1 ~~ X1
 X2 ~~ X2
@@ -1059,9 +1260,9 @@ Same variable both sides
 To specify residual or error variances explicitly, use the double-tilde operator with the same variable on both sides. X1 tilde-tilde X1 is the residual variance of X1. In most cases, lavaan estimates these automatically by default, so you don't need to write them out. But you need this syntax when you want to fix or constrain residual variances, as we will see on the next slide.
 :::
 
-## Constraints and fixed values
+## Constraints and fixed values {.center-v}
 
-```r
+```
 # Same label = equality constraint
 Psi =~ lam*X1 + lam*X2 + lam*X3 + lam*X4
 
@@ -1080,7 +1281,7 @@ X2 ~~ 0.20*X2
 Two ways to control parameters. To constrain parameters to be equal, give them the same label: here all four loadings are labeled "lam" so they are forced to be equal. To fix a parameter to a specific number, use the number followed by an asterisk before the variable name. 1*X1 fixes that loading to 1. NA* means the parameter should be freely estimated, which overrides defaults. For example, NA*X2 frees the second loading that lavaan would normally fix to 1.
 :::
 
-## Exercise 1A: specify models 1--2 {.exercise-slide .smaller}
+## Exercise 1A: specify models 1--2 {.exercise-slide .smaller .dg-md}
 
 ::: {.callout-exercise}
 **Task:** Open `Exercise_01_SpecifyAndSimulate.R` -- specify Models 1 and 2 in lavaan.
@@ -1094,8 +1295,6 @@ Two ways to control parameters. To constrain parameters to be equal, give them t
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 4
-//| fig-height: 3
 digraph m1 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1108,7 +1307,11 @@ digraph m1 {
   X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
   Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
-  Psi -> X1 [label="b1"]; Psi -> X2 [label="b2"]; Psi -> X3 [label="b3"]; Psi -> X4 [label="b4"];
+  Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
+  mb1 [label="b1", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  mb2 [label="b2", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  mb3 [label="b3", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  mb4 [label="b4", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 :::
@@ -1119,8 +1322,6 @@ digraph m1 {
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 4
-//| fig-height: 3
 digraph m2 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1133,7 +1334,11 @@ digraph m2 {
   X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
   Psi [label="Ψ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
-  Psi -> X1 [label="1"]; Psi -> X2 [label="1"]; Psi -> X3 [label="1"]; Psi -> X4 [label="1"];
+  Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
+  mo1 [label="1", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  mo2 [label="1", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  mo3 [label="1", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  mo4 [label="1", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 :::
@@ -1144,7 +1349,7 @@ digraph m2 {
 First part of Exercise 1. Model 1 is a standard single-factor model with all loadings freely estimated (first loading fixed to 1 by default). Model 2 constrains all loadings to be equal, which corresponds to a tau-equivalent measurement model. Students should write the lavaan syntax for both models.
 :::
 
-## Exercise 1A: specify models 3--4 {.exercise-slide .smaller}
+## Exercise 1A: specify models 3--4 {.exercise-slide .smaller .dg-md}
 
 ::: {.callout-exercise}
 **Task:** Continue with Models 3 and 4.
@@ -1158,8 +1363,6 @@ First part of Exercise 1. Model 1 is a standard single-factor model with all loa
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 4
 digraph m3 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1176,9 +1379,14 @@ digraph m3 {
   SR2 [label="SR2", pos="4.2,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
   T [pos="4.8,1.5!", shape=ellipse, width=0.7, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
-  S1 -> X1 [label="1"]; S1 -> X2 [label="1"];
-  S2 -> X3 [label="1"]; S2 -> X4 [label="1"];
-  T -> S1 [label="1"]; T -> S2 [label="1"];
+  S1 -> X1; S1 -> X2; S2 -> X3; S2 -> X4;
+  T -> S1; T -> S2;
+  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  h5 [label="1", pos="4.05,2.15!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  h6 [label="1", pos="4.05,0.85!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
   SR1 -> S1; SR2 -> S2;
 }
 ```
@@ -1190,8 +1398,6 @@ digraph m3 {
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 3.5
 digraph m4 {
   node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
   e1 [label="e1", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
@@ -1206,9 +1412,13 @@ digraph m4 {
   S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
   SR2 [label="SR2", pos="4.2,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
-  S1 -> X1 [label="1"]; S1 -> X2 [label="1"];
-  S2 -> X3 [label="1"]; S2 -> X4 [label="1"];
-  S1 -> S2 [label="b"];
+  S1 -> X1; S1 -> X2; S2 -> X3; S2 -> X4;
+  S1 -> S2;
+  g1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  g2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  g3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  g4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  g5 [label="b", pos="3.3,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=12, fontcolor="#333333"];
   SR2 -> S2;
 }
 ```
@@ -1216,23 +1426,37 @@ digraph m4 {
 
 ::::
 
+::: {.takeaway}
+Takeaway → the same four variables can carry very different structural claims — specification is a choice.
+:::
+
 ::: {.notes}
 Models 3 and 4 are more complex. Model 3 is a hierarchical model with two sub-factors (S1 and S2) that load on a general factor T. Equal loadings within each sub-factor. Model 4 replaces the hierarchical structure with a regression: S1 predicts S2 with regression weight b. Note the difference: in Model 3, the covariance between S1 and S2 is explained by the general factor T. In Model 4, it is explained by the directed regression path from S1 to S2.
 :::
 
-## From model to data
+## From model to data {.center-v}
 
-::: {.callout-note}
-1. **Fix parameters** -- set all values
-2. **Compute implied** $\Sigma$ -- derive covariance matrix
-3. **Simulate data** -- draw from multivariate normal
+::: {.hexes}
+::: {.hex .anchor}
+1 · fix parameters
+:::
+::: {.hex}
+2 · implied Σ
+:::
+::: {.hex}
+3 · simulate data
+:::
+:::
+
+::: {.small style="text-align: center;"}
+set all values → derive the covariance matrix → draw from multivariate normal
 :::
 
 ::: {.notes}
 Three steps to simulate data from a specified SEM. First, fix all parameters to specific numeric values: loadings, factor variances, error variances, and covariances. Second, compute the implied covariance matrix from those parameter values using the structural equations. Third, simulate multivariate normal data with that covariance structure. This is useful for understanding what a model implies and for checking whether estimation recovers the true parameters.
 :::
 
-## Simulation code
+## Simulation code {.split .dg-md}
 
 :::: {.columns}
 
@@ -1263,8 +1487,6 @@ dat <- simulateData(model,
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 4
 digraph sim {
   node [fontname="Source Sans Pro", fontsize=10]; edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7]; layout=neato; splines=line;
 
@@ -1286,9 +1508,16 @@ digraph sim {
   Y [pos="3.3,1!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
 
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> Y1; e5 -> Y2; e6 -> Y3;
-  X -> X1 [label="0.8"]; X -> X2 [label="0.7"]; X -> X3 [label="0.9"];
-  Y -> Y1 [label="0.6"]; Y -> Y2 [label="0.5"]; Y -> Y3 [label="0.7"];
-  X -> Y [dir=both, style=bold, color="black", label="0.60"];
+  X -> X1; X -> X2; X -> X3;
+  Y -> Y1; Y -> Y2; Y -> Y3;
+  X -> Y [dir=both, style=bold, color="black"];
+  v1 [label="0.8", pos="2.35,4.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  v2 [label="0.7", pos="2.3,4.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  v3 [label="0.9", pos="2.35,3.32!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  v4 [label="0.6", pos="2.35,1.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  v5 [label="0.5", pos="2.3,1.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  v6 [label="0.7", pos="2.35,0.32!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  v7 [label="0.60", pos="3.68,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 :::
@@ -1318,9 +1547,36 @@ my_data <- simulateData(my_model, sample.nobs = 200)
 fitted(sem(my_model, data = my_data))
 ```
 
+::: {.takeaway}
+Takeaway → aggregation attenuates: the observed correlation understates the latent 0.60.
+:::
+
 ::: {.notes}
 Exercise 1 Parts B and C. Students fix the parameters to the values in the table, simulate data for 200 subjects, compute the empirical covariance matrix, obtain the model-implied covariance matrix, and correlate the aggregated X and Y values. The key insight: the observed correlation between aggregated scores will be attenuated compared to the true latent covariance of 0.60, illustrating the point from slide 2.
 :::
+
+## Day 1 Morning — Takeaway {.center-v}
+
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Day 1 AM
+:::
+::: {.hex .pos-nw}
+SEM corrects unreliability
+:::
+::: {.hex .pos-ne}
+models: claims about Σ
+:::
+::: {.hex .pos-s}
+lavaan: =\~ · \~\~ · \~
+:::
+:::
+
+::: {.notes}
+Closing consolidation for the morning: measurement error attenuates observed effects and SEM models it away; a specified model is a falsifiable claim about the covariance matrix; and three lavaan operators express all of it. If students keep only these three ideas, the afternoon CFA session has its foundation.
+:::
+
+---
 
 ## {.question-slide}
 

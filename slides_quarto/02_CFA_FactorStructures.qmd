@@ -7,6 +7,8 @@ date: "September 2026"
 format:
   revealjs:
     theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
     slide-number: true
     transition: fade
     code-fold: false
@@ -19,6 +21,8 @@ format:
     navigation-mode: linear
     controls: true
     progress: true
+resources:
+  - fonts
 revealjs-plugins:
   - editable
 filters:
@@ -28,7 +32,7 @@ execute:
   eval: false
 ---
 
-## Can you see the clusters? {.smaller}
+## Can you see the clusters? {.smaller .center-v}
 
 ```{r}
 #| eval: true
@@ -40,20 +44,21 @@ library(lavaan)
 library(corrplot)
 data("HolzingerSwineford1939")
 cor_mat <- cor(HolzingerSwineford1939[, paste0("x", 1:9)], use = "complete.obs")
-corrplot(cor_mat, method = "color", type = "full",
+corrplot(cor_mat, method = "color", type = "full", diag = FALSE,
          tl.col = "#0028a5", tl.cex = 1.2,
-         col = colorRampPalette(c("#e8ecf5", "#0028a5"))(200),
+         col = colorRampPalette(c("#fc4c02", "#ffdbcc", "#ffffff",
+                                  "#bdc9e8", "#0028a5"))(200),
          addCoef.col = "#2d3748", number.cex = 0.9,
          cl.cex = 0.8, mar = c(0, 0, 1, 0))
 ```
 
 ::: {.notes}
-Show the heatmap first without explaining it. Let students notice the three visible blocks along the diagonal. Ask: "What pattern do you see?" Then reveal: "CFA tests whether this block structure is real -- whether there are latent factors behind these clusters." This activates pattern-recognition curiosity before introducing the formal method.
+Show the heatmap first without explaining it. Let students notice the three visible blocks along the diagonal. Ask: "What pattern do you see?" Then reveal: "CFA tests whether this block structure is real -- whether there are latent factors behind these clusters." Let them see the pattern before any formalism.
 :::
 
 ---
 
-## Afternoon Overview
+## Afternoon Overview {.center-v}
 
 | Time | Topic |
 |---|---|
@@ -66,33 +71,43 @@ Show the heatmap first without explaining it. Let students notice the three visi
 
 ::: {.notes}
 Orient students to the afternoon structure. Three input-exercise cycles, each approximately 75 minutes. CFA basics first, then alternative factor structures, then the assignment data preview.
+
+DREHBUCH Mon PM (three full waves, each input <= 30' -> exercise):
+- Einstieg (5'): correlation heatmap -- let them SEE the clusters before any formalism.
+- Wave 1: What is CFA + lavaan + reading output (25') -> Ex 2 (45') -> confirmatory-check.
+- Wave 2: Hierarchical vs bifactor (25', ends with spot-the-difference on the two diagrams) -> Ex 3 (45') -> sketch-check.
+- Wave 3: Assignment data briefing (20') -> Ex 4 (30').
+- Ausstieg: Day-1 summary cluster + questions.
 :::
 
 ---
 
-## The CFA pipeline (Bollen, 2026)
+## The CFA pipeline (Bollen, 2026) {.center-v}
 
-```{dot}
-//| eval: true
-//| echo: false
-//| fig-width: 11
-//| fig-height: 2
-digraph pipeline {
-  node [fontname="Source Sans Pro", fontsize=11, shape=box, style="rounded", color="black", penwidth=1.0, height=0.5, width=1.6];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  rankdir=LR;
+::: {.hexes}
+::: {.hex .anchor}
+1 · specify
+:::
+::: {.hex}
+2 · implied moments
+:::
+::: {.hex}
+3 · identify
+:::
+::: {.hex}
+4 · estimate
+:::
+::: {.hex}
+5 · fit + interpret
+:::
+::: {.hex}
+6 · respecify
+:::
+:::
 
-  A [label="Specification"];
-  B [label="Implied\nMoments"];
-  C [label="Identification"];
-  D [label="Estimation"];
-  E [label="Fit &\nInterpretation"];
-  F [label="Respecification", style="rounded,dashed"];
-
-  A -> B -> C -> D -> E -> F;
-  F -> A [style=dashed, constraint=false];
-}
-```
+::: {.small style="text-align: center;"}
+respecification loops back to step 1 — only with theoretical justification
+:::
 
 ::: {.notes}
 Bollen (2026, Chapter 5) follows this systematic progression for CFA: (1) Specify the model -- which indicators load on which factors. (2) Derive the implied moments -- what covariance structure does this model predict? (3) Check identification -- can we uniquely estimate all parameters? (4) Estimate -- find parameter values that best reproduce the observed covariances. (5) Evaluate fit and interpret -- does the model fit? Are parameters sensible? (6) Respecify if needed -- but only with theoretical justification. We will follow this pipeline throughout the workshop. Today focuses on specification and interpretation; tomorrow on estimation and fit.
@@ -100,26 +115,33 @@ Bollen (2026, Chapter 5) follows this systematic progression for CFA: (1) Specif
 
 ---
 
-## What is CFA? {.smaller}
+## What is CFA? {.split .smaller}
 
 :::: {.columns}
 
 ::: {.column width="40%"}
-
-::: {.incremental}
-- Tests theorized factor structure
-- Specifies indicator-factor mapping
-- Estimates loadings & correlations
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+What is CFA?
 :::
-
+::: {.hex .pos-nw}
+tests\
+theorized\
+structure
+:::
+::: {.hex .pos-ne}
+maps items to factors
+:::
+::: {.hex .pos-s}
+estimates loadings + correlations
+:::
+:::
 :::
 
 ::: {.column width="60%"}
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 7
-//| fig-height: 5
 digraph CFA3 {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -163,9 +185,11 @@ digraph CFA3 {
   e7 -> x7; e8 -> x8; e9 -> x9;
 
   // Factor correlations (between latent variables at top)
-  visual -> textual [dir=both, style=dashed, color="black", constraint=false];
-  visual -> speed   [dir=both, style=dashed, color="black", constraint=false];
-  textual -> speed  [dir=both, style=dashed, color="black", constraint=false];
+  visual -> textual [dir=both, style=dashed, color="black"];
+  textual -> speed  [dir=both, style=dashed, color="black"];
+  wpVS [pos="2.5,5.4!", shape=point, width=0.01, style=invis];
+  visual -> wpVS [dir=back, style=dashed, color="black"];
+  wpVS -> speed [style=dashed, color="black"];
 }
 ```
 :::
@@ -178,29 +202,24 @@ CFA is the most common application of SEM. Unlike exploratory factor analysis (E
 
 ---
 
-## What CFA Tells Us {.smaller}
+## What CFA Tells Us {.center-v}
 
-:::: {.columns}
-
-::: {.column width="33%"}
-### Model Fit
-
-Model fit adequate?
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+What CFA tells us
 :::
-
-::: {.column width="33%"}
-### Indicator Quality
-
-Indicator quality sufficient?
+::: {.hex .pos-nw}
+model fit adequate?
 :::
-
-::: {.column width="34%"}
-### Construct Relationships
-
-Construct relationships meaningful?
+::: {.hex .pos-ne}
+indicator quality sufficient?
 :::
-
-::::
+::: {.hex .pos-s}
+construct\
+relations\
+meaningful?
+:::
+:::
 
 ::: {.notes}
 CFA gives us three types of information. First, does the model fit -- is a 3-factor structure consistent with the data? Second, the loadings tell us about indicator quality -- high loadings mean the indicator is a good measure. Third, factor correlations tell us about construct relationships -- highly correlated factors might not be separable.
@@ -208,7 +227,7 @@ CFA gives us three types of information. First, does the model fit -- is a 3-fac
 
 ---
 
-## HolzingerSwineford Dataset {.smaller}
+## HolzingerSwineford Dataset {.smaller .split}
 
 :::: {.columns}
 
@@ -242,7 +261,7 @@ This dataset is built into lavaan, so no file loading needed. It's the workhorse
 
 ---
 
-## CFA in lavaan -- Code {.smaller}
+## CFA in lavaan -- Code {.smaller .center-v}
 
 ```r
 library(lavaan)
@@ -270,7 +289,7 @@ Walk through the code line by line. The model syntax is just three lines -- one 
 
 ---
 
-## Reading Output: Loadings {.smaller}
+## Reading Output: Loadings {.smaller .split}
 
 :::: {.columns}
 
@@ -308,7 +327,7 @@ The key column is 'Std.all' -- the fully standardized loading. This tells you ho
 
 ---
 
-## Reading Output: Correlations {.smaller}
+## Reading Output: Correlations {.smaller .split}
 
 :::: {.columns}
 
@@ -316,8 +335,6 @@ The key column is 'Std.all' -- the fully standardized loading. This tells you ho
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 4
 digraph FactorCorr {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
@@ -327,9 +344,12 @@ digraph FactorCorr {
   textual [label="Textual", pos="3,2!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
   speed   [label="Speed",   pos="1.5,0!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
 
-  visual -> textual [dir=both, style=dashed, color="black", label="0.41", fontcolor="#333333", fontsize=11];
-  visual -> speed   [dir=both, style=dashed, color="black", label="0.26", fontcolor="#333333", fontsize=11];
-  textual -> speed  [dir=both, style=dashed, color="black", label="0.17", fontcolor="#333333", fontsize=11];
+  visual -> textual [dir=both, style=dashed, color="black"];
+  visual -> speed   [dir=both, style=dashed, color="black"];
+  textual -> speed  [dir=both, style=dashed, color="black"];
+  cvt [label="0.41", pos="1.5,2.25!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.22, fontsize=12, fontcolor="#333333"];
+  cvs [label="0.26", pos="0.42,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.22, fontsize=12, fontcolor="#333333"];
+  cts [label="0.17", pos="2.58,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.22, fontsize=12, fontcolor="#333333"];
 }
 ```
 :::
@@ -354,17 +374,43 @@ Factor correlations tell you about discriminant validity. If two factors correla
 
 ---
 
-## Visualizing CFA: semPaths {.smaller}
+## Visualizing CFA: semPaths {.split .smaller}
 
+:::: {.columns}
+::: {.column width="42%"}
 ```r
 library(semPlot)
-semPaths(fit, whatLabels = "std", layout = "tree",
-         edge.label.cex = 1.2, sizeMan = 8, sizeLat = 12)
+semPaths(fit,
+  whatLabels = "std",
+  layout = "tree",
+  edge.label.cex = 1.2,
+  sizeMan = 8, sizeLat = 12)
 ```
 
 ::: {.callout-note}
-`semPaths()` generates publication-quality path diagrams from fitted lavaan objects. `whatLabels = "std"` shows standardized estimates.
+`semPaths()` draws path diagrams from fitted lavaan objects. This workshop's wrapper `R/plot_sem_model.R` adds staggered labels and clean connect points (shown right).
 :::
+:::
+
+::: {.column width="58%"}
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 8
+#| fig-height: 5.2
+#| fig-dpi: 150
+suppressMessages(library(lavaan))
+source("R/plot_sem_model.R")
+hs_model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+hs_fit <- cfa(hs_model, data = HolzingerSwineford1939, std.lv = TRUE)
+plot_sem_model(hs_fit, what_labels = "std")
+```
+:::
+::::
 
 ::: {.notes}
 semPaths is a quick way to visualize your fitted model. The whatLabels='std' argument shows standardized estimates. For publications, you may want to create custom diagrams, but semPaths is excellent for quick inspection during analysis.
@@ -386,6 +432,10 @@ semPaths is a quick way to visualize your fitted model. The whatLabels='std' arg
 3. Compare to 1-factor
 :::
 
+::: {.takeaway}
+Takeaway → a loading quantifies how much of a test is construct — the rest is error.
+:::
+
 ::: {.notes}
 Students work through Exercise 2. Walk around and help. Common issues: forgetting std.lv=TRUE, confusion about standardized vs. unstandardized output. Key questions to discuss: Which indicator loads highest? Which loads lowest? What do the factor correlations tell you? Does the 3-factor model fit better than the 1-factor model? After approximately 35 minutes, bring the group back together.
 :::
@@ -394,10 +444,16 @@ Students work through Exercise 2. Walk around and help. Common issues: forgettin
 
 ## {.question-slide}
 
-### Questions before the break?
+### Check: one sentence
+
+What makes a factor analysis *confirmatory* — and what did your weakest loading tell you about that indicator?
+
+::: {.small}
+1 minute with your neighbor — then open questions, then break
+:::
 
 ::: {.notes}
-Take questions, then 15-minute break.
+Retrieval check: confirmatory = the structure is specified in advance and tested, not discovered; a weak loading (e.g. x2 at .42) means the factor explains little of that indicator's variance — most of it is error or something else. Then questions, then 15-minute break.
 :::
 
 ---
@@ -410,7 +466,7 @@ After the break, we explore alternative factor structures that go beyond simple 
 
 ---
 
-## Hierarchical Model {.smaller}
+## Hierarchical Model {.smaller .split}
 
 :::: {.columns}
 
@@ -428,8 +484,6 @@ After the break, we explore alternative factor structures that go beyond simple 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 7
-//| fig-height: 6
 digraph Hierarchical {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -499,7 +553,7 @@ The hierarchical model is an extension of the correlated-factors model. Instead 
 
 ---
 
-## Bifactor Model {.smaller}
+## Bifactor Model {.smaller .split}
 
 :::: {.columns}
 
@@ -517,8 +571,6 @@ The hierarchical model is an extension of the correlated-factors model. Instead 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 7
-//| fig-height: 6
 digraph Bifactor {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
@@ -580,7 +632,7 @@ The bifactor model is an alternative to the hierarchical model. Instead of the g
 
 ---
 
-## Hierarchical vs. Bifactor -- Diagrams {.smaller}
+## Hierarchical vs. Bifactor -- Diagrams {.smaller .split}
 
 :::: {.columns}
 
@@ -590,8 +642,6 @@ The bifactor model is an alternative to the hierarchical model. Instead of the g
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 4.5
-//| fig-height: 4.5
 digraph HierSmall {
   node [fontname="Source Sans Pro", fontsize=9];
   edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.5];
@@ -632,8 +682,6 @@ digraph HierSmall {
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 4.5
-//| fig-height: 4.5
 digraph BiSmall {
   node [fontname="Source Sans Pro", fontsize=9];
   edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.5];
@@ -675,7 +723,7 @@ Show both diagrams without text. Let students spot the difference: in the hierar
 
 ---
 
-## Hierarchical vs. Bifactor -- Comparison {.smaller}
+## Hierarchical vs. Bifactor -- Comparison {.smaller .center-v}
 
 | Feature | Hierarchical | Bifactor |
 |---------|-------------|----------|
@@ -690,7 +738,7 @@ Walk through each row of the comparison table. The hierarchical model says the g
 
 ---
 
-## lavaan: Hierarchical Syntax {.smaller}
+## lavaan: Hierarchical Syntax {.smaller .center-v}
 
 ```r
 model_hier <- '
@@ -717,7 +765,7 @@ The hierarchical model syntax first defines the first-order factors, then adds a
 
 ---
 
-## lavaan: Bifactor Syntax {.smaller}
+## lavaan: Bifactor Syntax {.smaller .center-v}
 
 ```r
 model_bi <- '
@@ -757,6 +805,10 @@ The bifactor model syntax defines a general factor that loads on all indicators,
 3. Which structure wins?
 :::
 
+::: {.takeaway}
+Takeaway → factor structures are competing hypotheses: compare them, never assume one.
+:::
+
 ::: {.notes}
 Students fit the hierarchical and bifactor models and compare all four structures (1-factor, 3-factor, hierarchical, bifactor). Model files: HS_model.txt (3-factor), HS_singleFactor.txt (1-factor), HS_hierarchical.txt, HS_BiFactor.txt. The key learning: the 3-factor and hierarchical models have identical fit with 3 first-order factors. The bifactor may or may not fit better depending on the data.
 :::
@@ -765,10 +817,16 @@ Students fit the hierarchical and bifactor models and compare all four structure
 
 ## {.question-slide}
 
-### Questions before the break?
+### Check: sketch from memory
+
+How does the general factor reach indicator x1 in the *hierarchical* model — and in the *bifactor* model?
+
+::: {.small}
+sketch 2 minutes — then open questions, then break
+:::
 
 ::: {.notes}
-Take questions, then 15-minute break.
+Retrieval check: hierarchical = general -> visual -> x1 (indirect, through the first-order factor); bifactor = general -> x1 directly, with Visual as an orthogonal specific factor. Students who can sketch both have the structural difference. Then questions, then 15-minute break.
 :::
 
 ---
@@ -781,7 +839,7 @@ After the break, we introduce the assignment data that students will work with f
 
 ---
 
-## Research Questions
+## Research Questions {.center-v}
 
 ::: {.callout-note}
 
@@ -804,7 +862,7 @@ Introduce the assignment early so students have time to think about it. Question
 
 ---
 
-## Three Constructs Overview {.smaller}
+## Three Constructs Overview {.smaller .center-v}
 
 :::: {.columns}
 
@@ -849,7 +907,7 @@ Walk through the three constructs at a high level. Working Memory Capacity is me
 
 ---
 
-## Variable Mapping {.smaller}
+## Variable Mapping {.smaller .center-v}
 
 | Working Memory Capacity | Updating | Reasoning |
 |---|---|---|
@@ -866,13 +924,11 @@ This table maps the constructs to their specific indicators. All variables are Z
 
 ---
 
-## Hypothesized Model {.smaller}
+## Hypothesized Model {.smaller .center-v .dg-lg}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 9
-//| fig-height: 6
 digraph Assignment {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6];
@@ -926,9 +982,11 @@ digraph Assignment {
   er1 -> r1; er2 -> r2; er3 -> r3; er4 -> r4;
 
   // Factor correlations
-  WMC -> UPD [dir=both, style=dashed, color="black", constraint=false];
-  WMC -> REA [dir=both, style=dashed, color="black", constraint=false];
-  UPD -> REA [dir=both, style=dashed, color="black", constraint=false];
+  WMC -> UPD [dir=both, style=dashed, color="black"];
+  UPD -> REA [dir=both, style=dashed, color="black"];
+  wpWR [pos="4,5!", shape=point, width=0.01, style=invis];
+  WMC -> wpWR [dir=back, style=dashed, color="black"];
+  wpWR -> REA [style=dashed, color="black"];
 }
 ```
 
@@ -954,18 +1012,31 @@ This is the hypothesized 3-factor CFA. But the research question asks whether WM
 3. Write model syntax
 :::
 
+::: {.takeaway}
+Takeaway → understand the data before you model it — the correlation blocks preview your factors.
+:::
+
 ::: {.notes}
 Students familiarize with the data. They should notice within-construct correlations are higher than between-construct correlations. Missing data is present -- mention missing = 'fiml'. They write the model syntax but don't fit yet -- that comes on Day 3 after they've learned about fit evaluation.
 :::
 
 ---
 
-## Day 1 Summary {.smaller}
+## Day 1 Summary {.center-v}
 
-::: {.incremental}
-1. CFA tests factor structure
-2. Compare competing models
-3. Tomorrow: fit evaluation
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Day 1
+:::
+::: {.hex .pos-nw}
+CFA tests factor structure
+:::
+::: {.hex .pos-ne}
+compare competing models
+:::
+::: {.hex .pos-s}
+tomorrow: fit evaluation
+:::
 :::
 
 ::: {.notes}

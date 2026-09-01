@@ -7,6 +7,8 @@ date: "September 2026"
 format:
   revealjs:
     theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
     slide-number: true
     transition: fade
     code-fold: false
@@ -19,6 +21,8 @@ format:
     navigation-mode: linear
     controls: true
     progress: true
+resources:
+  - fonts
 revealjs-plugins:
   - editable
 filters:
@@ -28,7 +32,7 @@ execute:
   eval: false
 ---
 
-## Afternoon Overview {.smaller}
+## Afternoon Overview {.center-v}
 
 | Time | Topic |
 |------|-------|
@@ -38,11 +42,17 @@ execute:
 
 ::: {.notes}
 Three topics this afternoon. Mediation and invariance each get input plus exercise. Troubleshooting is a demo-lecture without a separate exercise -- the advice feeds directly into the assignment work on Day 3.
+
+DREHBUCH Tue PM (tightest half-day -- protect the exercises):
+- Wave 1 Mediation (20' input: triangle, three effects, :=, PoliticalDemocracy) -> Ex 6 (45') -> takeaway cluster + attenuation check.
+- Wave 2 Invariance (25' input: ladder one level per slide, lavaan, failure flowchart) -> Ex 7 (45') -> takeaway cluster + what-is-allowed check.
+- Wave 3 Troubleshooting demo (25') + Reporting (15').
+FLEX SLIDES (skip under time pressure, they are self-contained reference): Item Parceling, Outliers and Influential Cases, Modification Indices: What?. Never cut the exercises or the checks.
 :::
 
 ---
 
-## Direct or indirect? {.smaller}
+## Direct or indirect? {.statement}
 
 <br>
 
@@ -64,13 +74,11 @@ We begin with mediation -- testing whether the effect of one variable on another
 
 ---
 
-## The Mediation Triangle {.smaller}
+## The Mediation Triangle {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 7
-//| fig-height: 4.5
 digraph med {
   node [fontname="Source Sans Pro", fontsize=12];
   edge [fontname="Source Sans Pro", fontsize=11, arrowsize=0.8];
@@ -108,9 +116,12 @@ digraph med {
       style="", color="black", penwidth=1.0];
 
   // Structural paths
-  X -> M [label="a", fontsize=13, color="black", penwidth=2.0];
-  M -> Y [label="b", fontsize=13, color="black", penwidth=2.0];
-  X -> Y [label="c", fontsize=13, color="black", penwidth=2.0];
+  X -> M [color="black", penwidth=2.0];
+  M -> Y [color="black", penwidth=2.0];
+  X -> Y [color="black", penwidth=2.0];
+  la [label="a", pos="0.95,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=14, fontcolor="#333333"];
+  lb [label="b", pos="4.05,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=14, fontcolor="#333333"];
+  lc [label="c", pos="2.5,0.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=14, fontcolor="#333333"];
 
   // Measurement paths
   X -> x1; X -> x2; X -> x3;
@@ -120,12 +131,12 @@ digraph med {
 ```
 
 ::: {.notes}
-This is the classic mediation triangle. X affects Y directly via path c, but also indirectly through M via paths a and b. The key question is whether the indirect pathway a times b is statistically significant. In SEM we model this entirely with latent variables, which removes measurement error from the estimates -- a major advantage over regression-based approaches. Notice each latent variable has its own indicators. The diagram is the entire slide; no text needed.
+This is the classic mediation triangle. X affects Y directly via path c, but also indirectly through M via paths a and b. The key question is whether the indirect pathway a times b is statistically significant. In SEM we model this entirely with latent variables, which removes measurement error from the estimates -- a major advantage over regression-based approaches. Notice each latent variable has its own indicators.
 :::
 
 ---
 
-## Three Effects {.smaller}
+## Three Effects {.center-v}
 
 ::: {.formula-box}
 
@@ -149,9 +160,9 @@ These three quantities are the core of mediation analysis. The direct effect c c
 
 ---
 
-## The `:=` Operator {.smaller}
+## The `:=` Operator {.center-v}
 
-```r
+```
 # measurement models
 M =~ m1 + m2 + m3
 X =~ x1 + x2 + x3
@@ -167,12 +178,12 @@ total    := c + (a * b) # total effect
 ```
 
 ::: {.notes}
-The := operator is lavaan's mechanism for defining new parameters as functions of existing ones. Step one: label each structural path with a letter by prefixing the predictor. Step two: use := to define the indirect and total effects. lavaan then automatically computes estimates, standard errors, and p-values for these defined parameters using the delta method. You do not need to bootstrap manually, though you can add se="bootstrap" for more robust inference. The code speaks for itself -- that is why this slide has no bullet points.
+The := operator is lavaan's mechanism for defining new parameters as functions of existing ones. Step one: label each structural path with a letter by prefixing the predictor. Step two: use := to define the indirect and total effects. lavaan then automatically computes estimates, standard errors, and p-values for these defined parameters using the delta method. You do not need to bootstrap manually, though you can add se="bootstrap" for more robust inference.
 :::
 
 ---
 
-## PoliticalDemocracy Dataset {.smaller}
+## PoliticalDemocracy Dataset {.smaller .split}
 
 :::: {.columns}
 
@@ -191,8 +202,6 @@ eco60 $\rightarrow$ dem60 $\rightarrow$ dem65
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 7
-//| fig-height: 4
 digraph poldem {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -235,20 +244,35 @@ digraph poldem {
       style="", color="black", penwidth=1.0];
 
   // Structural paths
-  eco60 -> dem60 [label="a", color="black", penwidth=1.8];
-  dem60 -> dem65 [label="b", color="black", penwidth=1.8];
-  eco60 -> dem65 [label="c", color="black", penwidth=1.8];
+  eco60 -> dem60 [color="black", penwidth=1.8];
+  dem60 -> dem65 [color="black", penwidth=1.8];
+  wpED [pos="3.5,3.3!", shape=point, width=0.01, style=invis];
+  eco60 -> wpED [dir=none, color="black", penwidth=1.8];
+  wpED -> dem65 [color="black", penwidth=1.8];
+  pla [label="a", pos="1.75,2.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=13, fontcolor="#333333"];
+  plb [label="b", pos="5.25,2.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=13, fontcolor="#333333"];
+  plc [label="c", pos="5.3,2.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=13, fontcolor="#333333"];
 
   // Measurement paths
   eco60 -> x1; eco60 -> x2; eco60 -> x3;
   dem60 -> y1; dem60 -> y2; dem60 -> y3; dem60 -> y4;
   dem65 -> y5; dem65 -> y6; dem65 -> y7; dem65 -> y8;
 
-  // Residual correlations (same items at two time points)
-  y1 -> y5 [dir=both, style=dashed, color="black", constraint=false];
-  y2 -> y6 [dir=both, style=dashed, color="black", constraint=false];
-  y3 -> y7 [dir=both, style=dashed, color="black", constraint=false];
-  y4 -> y8 [dir=both, style=dashed, color="black", constraint=false];
+  // Residual correlations (same items at two time points),
+  // routed below the indicator row over invisible waypoints so the
+  // dashed arcs never cut through the boxes
+  wp15 [pos="4.25,-1.15!", shape=point, width=0.01, style=invis];
+  wp26 [pos="4.95,-0.8!", shape=point, width=0.01, style=invis];
+  wp37 [pos="5.55,-0.45!", shape=point, width=0.01, style=invis];
+  wp48 [pos="6.25,-0.1!", shape=point, width=0.01, style=invis];
+  y1 -> wp15 [dir=back, style=dashed, color="black"];
+  wp15 -> y5 [style=dashed, color="black"];
+  y2 -> wp26 [dir=back, style=dashed, color="black"];
+  wp26 -> y6 [style=dashed, color="black"];
+  y3 -> wp37 [dir=back, style=dashed, color="black"];
+  wp37 -> y7 [style=dashed, color="black"];
+  y4 -> wp48 [dir=back, style=dashed, color="black"];
+  wp48 -> y8 [style=dashed, color="black"];
 }
 ```
 
@@ -274,34 +298,67 @@ This is the classic mediation example from Bollen (1989). Does industrialization
 
 **Time:** ~45 minutes
 
+::: {.takeaway}
+Takeaway → a × b at the latent level: mediation without attenuation.
+:::
+
 ::: {.notes}
 The write-up practice in Part C is important -- students should get comfortable reporting SEM results. Walk around and help with interpretation. After about 35 minutes, discuss: What proportion of the total effect is mediated? Is mediation full or partial? Common question: How does SEM mediation differ from Baron and Kenny? Answer: SEM uses latent variables, tests indirect effects directly, and handles measurement error.
 :::
 
 ---
 
-## {.question-slide}
+## Mediation — Takeaway {.center-v}
 
-### Questions before the break?
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Mediation
+:::
+::: {.hex .pos-nw}
+indirect = a × b
+:::
+::: {.hex .pos-ne}
+latents remove attenuation
+:::
+::: {.hex .pos-s}
+:= defines + tests
+:::
+:::
 
 ::: {.notes}
-Take questions on mediation. Common ones: How does SEM mediation differ from Baron and Kenny? Answer: SEM uses latent variables, tests indirect effects directly via the delta method, and handles measurement error. Bootstrap alternatives are available for non-normal indirect effects. After questions, take a 15-minute break.
+Consolidation: the indirect effect is a product of two paths; estimating it between latent variables removes the attenuation that plagues regression-based mediation; and := turns any function of parameters into a tested quantity. These three ideas ARE the mediation session.
 :::
 
 ---
 
-## Same questionnaire, same construct? {.smaller}
+## {.question-slide}
+
+### Check: why is the SEM estimate larger?
+
+Your indirect effect from SEM is larger than the one from regression on scale means. Which one is closer to the truth — and why?
+
+::: {.small}
+discuss 2 minutes — then open questions, then break
+:::
+
+::: {.notes}
+Retrieval check: the SEM estimate is larger because BOTH constituent paths (a and b) were attenuated by measurement error in the scale-mean regression; multiplying two attenuated coefficients compounds the bias. The latent-variable estimate is closer to the truth. Common follow-up: Baron & Kenny differences (latent variables, direct delta-method test of a*b, measurement error handled). Then 15-minute break.
+:::
+
+---
+
+## Same questionnaire, same construct? {.center-v}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 3.5
 digraph invariance_q {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=line;
 
+  gA [label="Group A", pos="1.5,3.0!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.0!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
@@ -354,14 +411,14 @@ Before you can meaningfully compare groups on a latent construct, you need to ve
 
 ---
 
-## Why Test Invariance? {.smaller}
+## Why Test Invariance? {.statement}
 
 ::: {.fragment}
-Different loadings $\rightarrow$ different meaning
+Different loadings → the construct **means something different** in each group.
 :::
 
 ::: {.fragment}
-Different intercepts $\rightarrow$ can't compare means
+Different intercepts → group **means cannot be compared**.
 :::
 
 ::: {.notes}
@@ -370,18 +427,18 @@ Measurement invariance is a prerequisite for meaningful group comparisons. If fa
 
 ---
 
-## Configural Invariance {.smaller}
+## Configural Invariance {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4
 digraph configural {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=line;
 
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
@@ -394,9 +451,10 @@ digraph configural {
         style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FA -> a1 [label="λ₁ₐ", fontsize=8];
-    FA -> a2 [label="λ₂ₐ", fontsize=8];
-    FA -> a3 [label="λ₃ₐ", fontsize=8];
+    FA -> a1; FA -> a2; FA -> a3;
+    cla1 [label="λ₁ₐ", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    cla2 [label="λ₂ₐ", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    cla3 [label="λ₃ₐ", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
   }
 
   // Group B
@@ -411,9 +469,10 @@ digraph configural {
         style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FB -> b1 [label="λ₁ᵦ", fontsize=8];
-    FB -> b2 [label="λ₂ᵦ", fontsize=8];
-    FB -> b3 [label="λ₃ᵦ", fontsize=8];
+    FB -> b1; FB -> b2; FB -> b3;
+    clb1 [label="λ₁ᵦ", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    clb2 [label="λ₂ᵦ", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    clb3 [label="λ₃ᵦ", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
   }
 
   // Label
@@ -430,18 +489,18 @@ Configural invariance is the baseline: the same factor structure exists in both 
 
 ---
 
-## Metric Invariance {.smaller}
+## Metric Invariance {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4
 digraph metric {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=line;
 
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
@@ -454,9 +513,12 @@ digraph metric {
         style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FA -> a1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FA -> a2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FA -> a3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a1 [color="black", penwidth=2.0];
+    FA -> a2 [color="black", penwidth=2.0];
+    FA -> a3 [color="black", penwidth=2.0];
+    mla1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mla2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mla3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
   }
 
   // Group B
@@ -471,9 +533,12 @@ digraph metric {
         style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FB -> b1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FB -> b2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FB -> b3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b1 [color="black", penwidth=2.0];
+    FB -> b2 [color="black", penwidth=2.0];
+    FB -> b3 [color="black", penwidth=2.0];
+    mlb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mlb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mlb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
   }
 
   // Equality sign
@@ -481,7 +546,7 @@ digraph metric {
       fontcolor="#333333", fontname="Source Sans Pro"];
 
   // Label
-  lbl [label="Loadings constrained equal (red)", pos="4,0!", shape=plaintext,
+  lbl [label="Loadings constrained equal", pos="4,0!", shape=plaintext,
        fontsize=11, fontcolor="#4a5568"];
 }
 ```
@@ -489,23 +554,23 @@ digraph metric {
 \+ Equal factor loadings
 
 ::: {.notes}
-Metric invariance adds the constraint that factor loadings must be equal across groups. Notice the loadings are now shown in red and share the same label (lambda-1 in both groups, not lambda-1-a and lambda-1-b). This means a one-unit change in the latent factor produces the same change in the observed indicator in both groups. Metric invariance is required before you can compare regression coefficients or covariances across groups. Test by comparing fit to the configural model: if delta-CFI is less than .01, metric invariance holds.
+Metric invariance adds the constraint that factor loadings must be equal across groups. Notice the loadings now share the same label (lambda-1 in both groups, not lambda-1-a and lambda-1-b). This means a one-unit change in the latent factor produces the same change in the observed indicator in both groups. Metric invariance is required before you can compare regression coefficients or covariances across groups. Test by comparing fit to the configural model: if delta-CFI is less than .01, metric invariance holds.
 :::
 
 ---
 
-## Scalar Invariance {.smaller}
+## Scalar Invariance {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4
 digraph scalar {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=line;
 
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
@@ -518,9 +583,12 @@ digraph scalar {
         style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FA -> a1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FA -> a2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FA -> a3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a1 [color="black", penwidth=2.0];
+    FA -> a2 [color="black", penwidth=2.0];
+    FA -> a3 [color="black", penwidth=2.0];
+    scla1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    scla2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    scla3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
 
     // Intercepts
     ia1 [label="τ₁", pos="-0.3,0.3!", shape=plaintext, fontsize=8,
@@ -543,9 +611,12 @@ digraph scalar {
         style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FB -> b1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FB -> b2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FB -> b3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b1 [color="black", penwidth=2.0];
+    FB -> b2 [color="black", penwidth=2.0];
+    FB -> b3 [color="black", penwidth=2.0];
+    sclb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    sclb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    sclb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
 
     // Intercepts
     ib1 [label="τ₁", pos="4.7,0.3!", shape=plaintext, fontsize=8,
@@ -559,7 +630,7 @@ digraph scalar {
   // Labels
   eq [label="λ = , τ =", pos="4,1.8!", shape=plaintext, fontsize=14,
       fontcolor="black", fontname="Source Sans Pro"];
-  lbl [label="Loadings (red) + intercepts (orange) constrained", pos="4,0!",
+  lbl [label="Loadings + intercepts constrained", pos="4,0!",
        shape=plaintext, fontsize=11, fontcolor="#4a5568"];
 }
 ```
@@ -567,23 +638,23 @@ digraph scalar {
 \+ Equal intercepts
 
 ::: {.notes}
-Scalar invariance adds equal intercepts (tau) on top of equal loadings. The intercepts are shown in orange. This is the critical level for mean comparisons: if intercepts differ, a person with the same latent score would give different observed responses in the two groups, making mean comparisons meaningless. Most research aims for at least scalar invariance before comparing group means. This is the level that matters most in practice.
+Scalar invariance adds equal intercepts (tau) on top of equal loadings. This is the critical level for mean comparisons: if intercepts differ, a person with the same latent score would give different observed responses in the two groups, making mean comparisons meaningless. Most research aims for at least scalar invariance before comparing group means. This is the level that matters most in practice.
 :::
 
 ---
 
-## Strict Invariance {.smaller}
+## Strict Invariance {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4
 digraph strict_inv {
   node [fontname="Source Sans Pro", fontsize=10];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
   layout=neato; splines=line;
 
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
   // Group A
   subgraph cluster_A {
     label="Group A"; fontname="Source Sans Pro"; fontsize=12;
@@ -596,9 +667,12 @@ digraph strict_inv {
         style="", color="black", penwidth=1.0];
     a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FA -> a1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FA -> a2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FA -> a3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FA -> a1 [color="black", penwidth=2.0];
+    FA -> a2 [color="black", penwidth=2.0];
+    FA -> a3 [color="black", penwidth=2.0];
+    stla1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stla2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stla3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
 
     // Residuals
     ea1 [label="θ₁", pos="-0.3,0.3!", shape=plaintext, fontsize=8,
@@ -621,9 +695,12 @@ digraph strict_inv {
         style="", color="black", penwidth=1.0];
     b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
         style="", color="black", penwidth=1.0];
-    FB -> b1 [label="λ₁", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FB -> b2 [label="λ₂", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
-    FB -> b3 [label="λ₃", fontsize=8, color="black", fontcolor="#333333", penwidth=2.0];
+    FB -> b1 [color="black", penwidth=2.0];
+    FB -> b2 [color="black", penwidth=2.0];
+    FB -> b3 [color="black", penwidth=2.0];
+    stlb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stlb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stlb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
 
     // Residuals
     eb1 [label="θ₁", pos="4.7,0.3!", shape=plaintext, fontsize=8,
@@ -645,12 +722,12 @@ digraph strict_inv {
 \+ Equal residual variances
 
 ::: {.notes}
-Strict invariance adds equal residual variances (theta, shown in green) on top of loadings and intercepts. This means measurement precision is the same across groups. Strict invariance is the strongest level and is rarely achieved in practice, but it is required before you can directly compare observed (composite) scores across groups. In most applied research, scalar invariance is the target. Strict invariance is a bonus. Each of these four slides has added exactly one constraint to the previous level, forming a visual staircase.
+Strict invariance adds equal residual variances (theta) on top of loadings and intercepts. This means measurement precision is the same across groups. Strict invariance is the strongest level and is rarely achieved in practice, but it is required before you can directly compare observed (composite) scores across groups. In most applied research, scalar invariance is the target. Strict invariance is a bonus. Each of these four slides has added exactly one constraint to the previous level, forming a visual staircase.
 :::
 
 ---
 
-## Testing Invariance in lavaan {.smaller}
+## Testing Invariance in lavaan {.smaller .center-v}
 
 ```r
 model <- '
@@ -692,45 +769,35 @@ The lavaan interface is elegant: just add group.equal arguments to progressively
 
 ---
 
-## When Invariance Fails {.smaller}
+## When Invariance Fails {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4.5
 digraph flowchart {
-  node [fontname="Source Sans Pro", fontsize=10, style=filled];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
+  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
   rankdir=TB;
 
-  start [label="Fit configural\nmodel", shape=box, fillcolor="white",
-         color="black"];
-  metric [label="Add metric\nconstraints", shape=box, fillcolor="white",
-          color="black"];
-  mtest [label="Delta-CFI\n< .01?", shape=diamond, fillcolor="white",
-         color="black"];
-  scalar [label="Add scalar\nconstraints", shape=box, fillcolor="white",
-          color="black"];
-  stest [label="Delta-CFI\n< .01?", shape=diamond, fillcolor="white",
-         color="black"];
-  mhold [label="Metric\nholds!", shape=box, fillcolor="white",
-         color="black"];
-  shold [label="Scalar\nholds!", shape=box, fillcolor="white",
-         color="black"];
-  partial [label="Check modindices\nFree worst item\nTest partial invariance",
-           shape=box, fillcolor="white", color="black"];
+  metric [label="Add metric\nconstraints"];
+  mtest [label="ΔCFI\n< .01?", shape=diamond];
+  scalar [label="Add scalar\nconstraints"];
+  stest [label="ΔCFI\n< .01?", shape=diamond];
+  holds [label="Scalar holds:\ncompare latent means", penwidth=1.5];
+  partial [label="Free worst item\n(partial invariance)"];
 
-  start -> metric;
   metric -> mtest;
-  mtest -> mhold [label="Yes"];
-  mhold -> scalar;
+  mtest -> scalar [label="Yes"];
   mtest -> partial [label="No"];
   scalar -> stest;
-  stest -> shold [label="Yes"];
+  stest -> holds [label="Yes"];
   stest -> partial [label="No"];
 }
 ```
+
+::: {.small style="text-align: center;"}
+starting point: the configural model already fits
+:::
 
 ::: {.notes}
 Full invariance rarely holds in practice. This flowchart shows the decision process. Start with configural, then add metric constraints and check delta-CFI. If it holds, proceed to scalar. If any step fails, use modification indices to identify the most problematic parameter, free it in one group, and retest. This is called partial invariance. Report which parameters were freed and why. Byrne, Shavelson, and Muthen (1989) introduced the concept: as long as most indicators are invariant, meaningful group comparisons are still possible. Free one constraint at a time and always justify theoretically.
@@ -750,23 +817,56 @@ Full invariance rarely holds in practice. This flowchart shows the decision proc
 
 **Time:** ~45 minutes
 
+::: {.takeaway}
+Takeaway → each invariance level licenses a specific comparison — know which one you need.
+:::
+
 ::: {.notes}
 Students test invariance for the 3-factor CFA across Pasteur and Grant-White schools using the HolzingerSwineford1939 data. The typical result: metric invariance holds but scalar invariance may fail for some intercepts. This is realistic -- full scalar invariance is rare. Encourage students to build a summary table with chi-square, df, CFI, and delta-CFI for each step. Walk around and help with interpretation of the lavTestLRT output.
 :::
 
 ---
 
-## {.question-slide}
+## Invariance — Takeaway {.center-v}
 
-### Questions before the break?
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Invariance
+:::
+::: {.hex .pos-nw}
+one constraint per level
+:::
+::: {.hex .pos-ne}
+scalar allows mean comparison
+:::
+::: {.hex .pos-s}
+partial invariance = fallback
+:::
+:::
 
 ::: {.notes}
-Take questions on measurement invariance. Common issues: the difference between metric and scalar, why intercepts matter for mean comparisons, and how many items can be freed for partial invariance. Rule of thumb: you need at least two invariant indicators per factor for partial invariance to work. After questions, take a 15-minute break.
+Consolidation: the ladder adds one constraint per level; each level licenses a specific kind of group comparison (metric: covariances and regressions, scalar: latent means, strict: observed scores); and when a level fails, freeing the worst item — with justification — preserves comparability.
 :::
 
 ---
 
-## Have you seen this? {.smaller}
+## {.question-slide}
+
+### Check: what is still allowed?
+
+Loadings are equal across groups, but two intercepts differ. Which comparisons are still valid — and which are not?
+
+::: {.small}
+1 minute — then open questions, then break
+:::
+
+::: {.notes}
+Retrieval check: with metric invariance, comparisons of covariances and regression coefficients across groups remain valid; latent MEAN comparisons are not (unless partial scalar invariance holds with the two offending intercepts freed and at least two invariant indicators per factor). Then 15-minute break.
+:::
+
+---
+
+## Have you seen this? {.center-v}
 
 <br>
 
@@ -792,35 +892,25 @@ This final section covers the practical problems you will encounter when fitting
 
 ---
 
-## Four Common Problems {.smaller}
+## Four Common Problems {.center-v}
 
-:::: {.columns}
-
-::: {.column width="50%"}
-
-::: {.callout-important}
-**Non-Convergence**
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+Trouble-shooting
 :::
-
-::: {.callout-important}
-**Heywood Cases**
+::: {.hex .berry .pos-nw}
+non-convergence
 :::
-
+::: {.hex .berry .pos-ne}
+Heywood cases
 :::
-
-::: {.column width="50%"}
-
-::: {.callout-important}
-**Poor Fit**
+::: {.hex .berry .pos-sw}
+poor fit
 :::
-
-::: {.callout-important}
-**Non-Significant Parameters**
+::: {.hex .berry .pos-se}
+n.s. parameters
 :::
-
 :::
-
-::::
 
 ::: {.notes}
 These are the four most common problems you will encounter. We will discuss strategies for each. The key principle: do not panic. Most problems have systematic solutions. We will go through each one with symptoms and solutions. Remember that every SEM researcher has encountered these problems many times. They are not signs that you are doing something wrong -- they are part of the normal workflow.
@@ -828,18 +918,24 @@ These are the four most common problems you will encounter. We will discuss stra
 
 ---
 
-## Non-Convergence: Symptoms {.smaller}
+## Non-Convergence: Symptoms {.center-v}
 
-::: {.fragment}
-"No convergence" warning
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+non-\
+convergence
 :::
-
-::: {.fragment}
-Huge standard errors
+::: {.hex .pos-nw .fragment}
+"no\
+convergence"\
+warning
 :::
-
-::: {.fragment}
-Unstable estimates
+::: {.hex .pos-ne .fragment}
+huge SEs
+:::
+::: {.hex .pos-s .fragment}
+unstable estimates
+:::
 :::
 
 ::: {.notes}
@@ -848,7 +944,7 @@ Non-convergence means the optimizer could not find a stable set of parameter est
 
 ---
 
-## Non-Convergence: Solutions {.smaller}
+## Non-Convergence: Solutions {.center-v}
 
 ::: {.fragment}
 1. **More iterations:** `control = list(iter.max = 10000)`
@@ -876,7 +972,7 @@ Start with the simplest solution: maybe the optimizer just needed more iteration
 
 ---
 
-## Heywood Cases: What? {.smaller}
+## Heywood Cases: What? {.split}
 
 :::: {.columns}
 
@@ -897,8 +993,6 @@ Correlation exceeds 1.0
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 5
-//| fig-height: 3.5
 digraph heywood {
   node [fontname="Source Sans Pro", fontsize=11];
   edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
@@ -928,35 +1022,27 @@ digraph heywood {
 ::::
 
 ::: {.notes}
-A Heywood case occurs when a variance estimate is negative -- which is impossible in reality. It means the model says the factor explains more than 100 percent of an indicator's variance. The diagram shows indicator x3 highlighted in red with a negative residual variance. This can also manifest as a correlation exceeding 1.0 between two factors. Common causes: too few indicators per factor, factors that are empirically indistinguishable and should be merged, small sample sizes, or model misspecification. Never ignore Heywood cases, even if overall fit looks acceptable.
+A Heywood case occurs when a variance estimate is negative -- which is impossible in reality. It means the model says the factor explains more than 100 percent of an indicator's variance. The diagram shows indicator x3 highlighted with a negative residual variance. This can also manifest as a correlation exceeding 1.0 between two factors. Common causes: too few indicators per factor, factors that are empirically indistinguishable and should be merged, small sample sizes, or model misspecification. Never ignore Heywood cases, even if overall fit looks acceptable.
 :::
 
 ---
 
-## Heywood Cases: What To Do {.smaller}
+## Heywood Cases: What To Do {.center-v .dg-md}
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4
 digraph heywood_decision {
-  node [fontname="Source Sans Pro", fontsize=11, style=filled, shape=box];
-  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
+  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
+  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
   rankdir=TB;
 
-  problem [label="Negative variance\nestimate detected", fillcolor="white",
-           color="black", width=3];
-  test [label="Is the estimate\nsignificantly < 0?\n(p < .05?)", shape=diamond,
-        fillcolor="white", color="black", width=3];
-  fix [label="Fix variance to zero\n(boundary estimate)", fillcolor="white",
-       color="black", width=3];
-  recon [label="Reconsider model\nstructure", fillcolor="white",
-         color="black", width=3];
-  merge [label="Merge highly\ncorrelated factors?", fillcolor="white",
-         color="black", width=3];
-  bayes [label="Try Bayesian priors\non variances", fillcolor="white",
-         color="black", width=3];
+  problem [label="Negative variance\ndetected", width=2.6];
+  test [label="Significantly\n< 0?", shape=diamond, width=2.2];
+  fix [label="Fix variance to zero\n(boundary estimate)", width=2.6];
+  recon [label="Reconsider model\nstructure", width=2.6];
+  merge [label="Merge overlapping\nfactors", width=2.4];
+  bayes [label="Bayesian priors\non variances", width=2.4];
 
   problem -> test;
   test -> fix [label="p > .05"];
@@ -967,12 +1053,12 @@ digraph heywood_decision {
 ```
 
 ::: {.notes}
-This decision flowchart replaces a long list of bullets. The key question is whether the negative variance is statistically significant. If the estimate is not significantly different from zero (p > .05), you can fix it to zero -- it is essentially a boundary estimate caused by sampling variability. If it IS significantly negative (p < .05), the model is likely misspecified. Consider merging factors that correlate above .90, or use Bayesian estimation with informative priors that prevent variances from going negative. The flowchart is faster to parse than text.
+The key question is whether the negative variance is statistically significant. If the estimate is not significantly different from zero (p > .05), you can fix it to zero -- it is essentially a boundary estimate caused by sampling variability. If it IS significantly negative (p < .05), the model is likely misspecified. Consider merging factors that correlate above .90, or use Bayesian estimation with informative priors that prevent variances from going negative.
 :::
 
 ---
 
-## Modification Indices: What? {.smaller}
+## Modification Indices: What? {.center-v}
 
 ```r
 # Get top modification indices
@@ -990,13 +1076,13 @@ Modification indices tell you how much the chi-square statistic would improve if
 
 ---
 
-## Modification Indices: Follow or Resist {.smaller}
+## Modification Indices: Follow or Resist {.split}
 
 :::: {.columns}
 
 ::: {.column width="50%"}
 
-### [Follow]{style="color:#28a745; font-weight:700;"}
+### [Follow]{style="color:#7ca023; font-weight:700;"}
 
 ::: {.fragment}
 Same item, different time
@@ -1010,7 +1096,7 @@ Theory-driven cross-loading
 
 ::: {.column width="50%"}
 
-### [Resist]{style="color:#c53030; font-weight:700;"}
+### [Resist]{style="color:#bf0d3e; font-weight:700;"}
 
 ::: {.fragment}
 No theoretical basis
@@ -1030,69 +1116,62 @@ This is perhaps the most important judgment call in SEM practice. Follow a modif
 
 ---
 
-## Step-by-Step Model Building {.smaller}
+## Step-by-Step Model Building {.center-v .dg-sm}
+
+::: {.hexes}
+::: {.hex .anchor}
+1 · each construct
+:::
+::: {.hex}
+2 · combined CFA
+:::
+::: {.hex}
+3 · structural paths
+:::
+:::
 
 ```{dot}
 //| eval: true
 //| echo: false
-//| fig-width: 8
-//| fig-height: 4.5
 digraph strategy {
-  node [fontname="Source Sans Pro", fontsize=11, style=filled, shape=box];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  rankdir=TB;
+  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
+  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
+  rankdir=LR;
 
-  step1 [label="Step 1: Fit measurement models\nSEPARATELY for each construct",
-         fillcolor="white", color="black", width=4];
-  check1 [label="Loadings significant?\nFit acceptable?",
-          shape=diamond, fillcolor="white", color="black", width=3];
-  fix1 [label="Fix issues:\nRemove weak items\nCheck cross-loadings",
-        fillcolor="white", color="black", width=3];
-  step2 [label="Step 2: Combine all constructs\ninto one CFA",
-         fillcolor="white", color="black", width=4];
-  check2 [label="Combined fit OK?\nDiscriminant validity?",
-          shape=diamond, fillcolor="white", color="black", width=3];
-  fix2 [label="Fix issues:\nMerge overlapping factors\nAdd justified covariances",
-        fillcolor="white", color="black", width=3];
-  step3 [label="Step 3: Add structural paths\n(regressions between latent variables)",
-         fillcolor="white", color="black", width=4];
-  check3 [label="Structural fit OK?\nPaths significant?",
-          shape=diamond, fillcolor="white", color="black", width=3];
-  done [label="Interpret & report",
-        fillcolor="white", color="black", width=3];
+  fit [label="Fit current\nmodel"];
+  check [label="Fit OK?\nEstimates OK?", shape=diamond];
+  fix [label="Fix: weak items,\noverlapping factors"];
+  next [label="Next phase", penwidth=1.5];
 
-  step1 -> check1;
-  check1 -> step2 [label="Yes"];
-  check1 -> fix1 [label="No"];
-  fix1 -> step1 [label="Revise"];
-  step2 -> check2;
-  check2 -> step3 [label="Yes"];
-  check2 -> fix2 [label="No"];
-  fix2 -> step2 [label="Revise"];
-  step3 -> check3;
-  check3 -> done [label="Yes"];
-  check3 -> fix2 [label="No"];
+  fit -> check;
+  check -> next [label="Yes"];
+  check -> fix [label="No"];
+  fix -> fit;
 }
 ```
 
+::: {.small style="text-align: center;"}
+the same fit → check → fix loop runs at every phase
+:::
+
 ::: {.notes}
-This is the strategy I recommend for the assignment. Do not try to fit the full structural model all at once. Start with separate measurement models for each construct. If they work individually, combine them into a single CFA. Only then add the structural paths -- the regressions between latent variables. This way, if something goes wrong, you know exactly where the problem is. Is it the measurement of one particular construct, or the structural relationships? This step-by-step approach saves enormous amounts of debugging time.
+This is the strategy I recommend for the assignment. Do not try to fit the full structural model all at once. Three phases: separate measurement models for each construct, then one combined CFA, and only then the structural paths -- the regressions between latent variables. At every phase you run the same loop: fit, check loadings and fit, fix problems (weak items, overlapping factors, justified covariances) before moving on. This way, if something goes wrong, you know exactly where the problem is. Is it the measurement of one particular construct, or the structural relationships? This step-by-step approach saves enormous amounts of debugging time.
 :::
 
 ---
 
-## Item Parceling {.smaller}
+## Item Parceling {.statement}
 
 ::: {.fragment}
-Aggregate items into parcels
+**Aggregate items into parcels.**
 :::
 
 ::: {.fragment}
-When: 8+ items per factor
+Worth considering with 8+ items per factor — not needed for the assignment data.
 :::
 
 ::: {.fragment}
-Ref: Little et al. (2002)
+*Reference: Little et al. (2002)*
 :::
 
 ::: {.notes}
@@ -1101,29 +1180,31 @@ Item parceling means averaging groups of items before running SEM. For example, 
 
 ---
 
-## Troubleshooting Summary {.smaller}
+## Troubleshooting Summary {.center-v}
 
-::: {.fragment}
-Search literature
+::: {.hex-cluster}
+::: {.hex .anchor .pos-c}
+when stuck
 :::
-
-::: {.fragment}
-Be patient
+::: {.hex .pos-nw .fragment}
+search the literature
 :::
-
-::: {.fragment}
-Build step by step
+::: {.hex .pos-ne .fragment}
+be patient
 :::
-
-::: {.fragment}
-Reduce complexity
+::: {.hex .pos-sw .fragment}
+build step by step
+:::
+::: {.hex .pos-se .fragment}
+reduce complexity
+:::
 :::
 
 ::: {.notes}
 Wrap up the troubleshooting section with four practical keywords. First, search the literature and internet -- many people have had the same problem and posted solutions on forums like lavaan's Google Group or Cross Validated. Second, be patient -- SEM troubleshooting takes time and iteration. Third, build step by step: measurement first, then structural. Fourth, reduce complexity when needed: fewer parameters, item parcels, or simpler factor structures. Bayesian estimation, which we cover tomorrow morning, provides another powerful tool -- informative priors can regularize estimates and prevent boundary violations.
 :::
 
-## Outliers and Influential Cases {.smaller}
+## Outliers and Influential Cases {.center-v}
 
 ::: {.callout-important}
 A single outlying case can distort fit indices and parameter estimates (Bollen, 2026, Sections 5.8 & 6.6).
@@ -1152,7 +1233,7 @@ Before we finish Day 2, let's cover how to report SEM results. This ensures ever
 
 ---
 
-## A Well-Written Results Paragraph {.smaller}
+## A Well-Written Results Paragraph {.smaller .center-v}
 
 ::: {.fragment fragment-index=1}
 > "A three-factor CFA with Working Memory Capacity (4 indicators), Updating (4 indicators), and Reasoning (4 indicators) was fitted using [maximum likelihood estimation in lavaan 0.6-19 (Rosseel, 2012)]{.fragment .highlight-blue fragment-index=3}. [Missing data were handled using full information maximum likelihood (FIML)]{.fragment .highlight-blue fragment-index=4}. The model showed acceptable fit, [$\chi^2$(51) = 85.31, p = .002, CFI = .953, RMSEA = .047 [90% CI: .028, .065], SRMR = .041]{.fragment .highlight-blue fragment-index=5}. All [standardized factor loadings were significant and ranged from .42 to .81]{.fragment .highlight-blue fragment-index=6} (all ps < .001). The [correlation between WMC and Updating was r = .72 [95% CI: .63, .81]]{.fragment .highlight-blue fragment-index=7}, suggesting substantial but not complete overlap between these constructs."
@@ -1166,7 +1247,7 @@ Before we finish Day 2, let's cover how to report SEM results. This ensures ever
 Before giving the checklist, let students discover the elements themselves. This activates their analytical reading. They should notice: software version, estimator, missing data note, fit indices with CIs, loading range, factor correlations.
 :::
 
-## Methods Checklist {.smaller}
+## Methods Checklist {.center-v}
 
 ::: {.incremental}
 1. **Software and version** reported
@@ -1182,10 +1263,26 @@ Before giving the checklist, let students discover the elements themselves. This
 Seven items for the methods section. Be specific: 'lavaan 0.6-19 in R 4.4.0', not just 'lavaan'. Specify MLR if using robust SEs. State FIML vs. listwise. Describe which fit indices and thresholds you use. Sample size justification is increasingly expected by reviewers.
 :::
 
-## Results Reporting Sequence {.smaller}
+## Results Reporting Sequence {.center-v}
 
-::: {.fragment}
-**1.** Descriptive statistics & correlations $\rightarrow$ **2.** Measurement model $\rightarrow$ **3.** Model comparison $\rightarrow$ **4.** Structural results $\rightarrow$ **5.** Path diagram
+::: {.hexes}
+::: {.hex .anchor}
+1 · descriptives
+:::
+::: {.hex}
+2 ·\
+measurement\
+model
+:::
+::: {.hex}
+3 · model comparison
+:::
+::: {.hex}
+4 · structural results
+:::
+::: {.hex}
+5 · path diagram
+:::
 :::
 
 ::: {.callout-note}
