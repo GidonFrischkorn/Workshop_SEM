@@ -1,6 +1,6 @@
 ---
 title: "Introduction to Structural Equation Modeling in R"
-subtitle: "Part 4: Applied Models — Mediation, Invariance & Troubleshooting"
+subtitle: "Part 4: Applied Models — Mediation & Measurement Invariance"
 author: "Gidon Frischkorn"
 institute: "Psychologisches Institut, Universität Zürich"
 date: "September 2026"
@@ -32,22 +32,25 @@ execute:
   eval: false
 ---
 
-## Afternoon Overview {.center-v}
+## Afternoon Overview {.center-v .tbl-lg}
 
 | Time | Topic |
 |------|-------|
 | 13:00 -- 14:15 | Mediation Analysis + Exercise 6 |
+| 14:15 -- 14:30 | Break |
 | 14:30 -- 16:00 | Measurement Invariance + Exercise 7 |
-| 16:15 -- 17:00 | Troubleshooting SEM (Demo) |
+
+::: {.small}
+**By 16:00 you can:** estimate and defend an indirect effect · run the invariance ladder and say which comparison each level licenses · compare latent means between groups
+:::
 
 ::: {.notes}
-Three topics this afternoon. Mediation and invariance each get input plus exercise. Troubleshooting is a demo-lecture without a separate exercise -- the advice feeds directly into the assignment work on Day 3.
+Two topics this afternoon, each with input plus exercise. Troubleshooting and reporting moved to the start of the Wednesday afternoon, right before students need them for the assignment.
 
-DREHBUCH Tue PM (tightest half-day -- protect the exercises):
-- Wave 1 Mediation (20' input: triangle, three effects, :=, PoliticalDemocracy) -> Ex 6 (45') -> takeaway cluster + attenuation check.
-- Wave 2 Invariance (25' input: ladder one level per slide, lavaan, failure flowchart) -> Ex 7 (45') -> takeaway cluster + what-is-allowed check.
-- Wave 3 Troubleshooting demo (25') + Reporting (15').
-FLEX SLIDES (skip under time pressure, they are self-contained reference): Item Parceling, Outliers and Influential Cases, Modification Indices: What?. Never cut the exercises or the checks.
+DREHBUCH Tue PM (protect the exercises):
+- Wave 1 Mediation (20' input: triangle, three effects, :=, inference and assumptions, PoliticalDemocracy) -> Ex 6 (45') -> takeaway cluster + attenuation check (10').
+- Wave 2 Invariance (30' input: ladder one level per slide, lavaan, failure flowchart) -> Ex 7 (45') -> takeaway cluster + what-is-allowed check (15').
+Never cut the exercises or the checks.
 :::
 
 ---
@@ -74,7 +77,7 @@ We begin with mediation -- testing whether the effect of one variable on another
 
 ---
 
-## The Mediation Triangle {.center-v .dg-md}
+## The Mediation Triangle {.center-v .dg-xl}
 
 ```{dot}
 //| eval: true
@@ -138,7 +141,7 @@ This is the classic mediation triangle. X affects Y directly via path c, but als
 
 ## Three Effects {.center-v}
 
-::: {.formula-box}
+::: {.formula-box .lg}
 
 ::: {.fragment}
 **Direct effect:** $c$
@@ -155,7 +158,7 @@ This is the classic mediation triangle. X affects Y directly via path c, but als
 :::
 
 ::: {.notes}
-These three quantities are the core of mediation analysis. The direct effect c captures the relationship between X and Y after accounting for M. The indirect effect a times b captures the portion of the X-Y relationship that goes through M. The total effect is both combined. If the direct effect becomes non-significant after adding M, we call it full mediation. If it remains significant but is reduced, we call it partial mediation. The total effect should roughly equal the bivariate association between X and Y.
+These three quantities are the core of mediation analysis. The direct effect c captures the relationship between X and Y after accounting for M. The indirect effect a times b captures the portion of the X-Y relationship that goes through M. The total effect is both combined. Report all three with their uncertainty and the proportion indirect / total. Avoid the labels "full" and "partial" mediation: they turn a continuous quantity into a verdict about whether c happens to cross p = .05, and Kline and others recommend dropping them. The total effect should roughly equal the bivariate association between X and Y.
 :::
 
 ---
@@ -178,12 +181,57 @@ total    := c + (a * b) # total effect
 ```
 
 ::: {.notes}
-The := operator is lavaan's mechanism for defining new parameters as functions of existing ones. Step one: label each structural path with a letter by prefixing the predictor. Step two: use := to define the indirect and total effects. lavaan then automatically computes estimates, standard errors, and p-values for these defined parameters using the delta method. You do not need to bootstrap manually, though you can add se="bootstrap" for more robust inference.
+The := operator is lavaan's mechanism for defining new parameters as functions of existing ones. Step one: label each structural path with a letter by prefixing the predictor. Step two: use := to define the indirect and total effects. lavaan then computes estimates, standard errors, and p-values for these defined parameters using the delta method -- which assumes the product a*b is normally distributed. It is not, so the next slide fixes the inference.
 :::
 
 ---
 
-## PoliticalDemocracy Dataset {.smaller .split}
+## Indirect effects: inference and assumptions {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Inference
+
+```r
+fit <- sem(model, data = dat,
+           se = "bootstrap",
+           bootstrap = 1000)
+
+parameterEstimates(fit,
+  boot.ci.type = "perc")
+```
+
+::: {.fragment}
+$a \times b$ is **not** normally distributed --- the default (delta-method) CI is only an approximation. Bootstrap it, or use `semTools::monteCarloCI()`.
+:::
+:::
+
+::: {.column width="50%"}
+### Assumptions
+
+::: {.fragment}
+The indirect effect is a *causal* quantity only if there is **no unmeasured confounding** of
+
+- X → M
+- X → Y
+- **M → Y** (the one randomisation of X does not buy you)
+:::
+
+::: {.fragment}
+The data cannot check this. State it, and argue it. (Module B: DAGs.)
+:::
+:::
+
+::::
+
+::: {.notes}
+Two things every mediation write-up needs. Inference: the product of two normal coefficients is skewed, so the delta-method standard error that := gives you is an approximation that is worst exactly when the indirect effect is small. Bootstrap (percentile CI) is the standard fix; semTools::monteCarloCI() is a faster alternative that simulates from the sampling distribution of a and b. Assumptions: a mediation model is a causal model, and the indirect effect only has a causal reading if none of the three paths is confounded by something omitted. Even a randomised X does not protect the M-to-Y path -- that is the assumption reviewers will ask about, and Module B shows how to reason about it with a DAG. In the PoliticalDemocracy example, ask students what could confound democracy in 1960 and democracy in 1965.
+:::
+
+---
+
+## PoliticalDemocracy Dataset {.smaller .split .dg-fill}
 
 :::: {.columns}
 
@@ -286,13 +334,13 @@ This is the classic mediation example from Bollen (1989). Does industrialization
 
 ---
 
-## Exercise 6 -- Mediation Analysis {.exercise-slide .smaller}
+## Exercise 6 -- Mediation Analysis {.exercise-slide}
 
 ::: {.callout-exercise}
 **Task:** Open `Exercise_06_MediationAnalysis.R`
 :::
 
-- **A:** Fit the model, interpret indirect effect
+- **A:** Fit the model with bootstrap SEs, interpret the indirect effect and its CI
 - **B:** Use `modindices()` -- follow vs. resist
 - **C:** Write up results for a journal
 
@@ -303,24 +351,26 @@ Takeaway → a × b at the latent level: mediation without attenuation.
 :::
 
 ::: {.notes}
-The write-up practice in Part C is important -- students should get comfortable reporting SEM results. Walk around and help with interpretation. After about 35 minutes, discuss: What proportion of the total effect is mediated? Is mediation full or partial? Common question: How does SEM mediation differ from Baron and Kenny? Answer: SEM uses latent variables, tests indirect effects directly, and handles measurement error.
+The write-up practice in Part C is important -- students should get comfortable reporting SEM results. Walk around and help with interpretation. The bootstrap with 1000 draws takes about a minute on this model; tell students to start it and read the model syntax while it runs. After about 35 minutes, discuss: What proportion of the total effect is indirect? What would have to be true for that to be a causal effect? Common question: How does SEM mediation differ from Baron and Kenny? Answer: SEM uses latent variables, tests the indirect effect directly with a proper CI, and handles measurement error.
 :::
 
 ---
 
 ## Mediation — Takeaway {.center-v}
 
-::: {.hex-cluster}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 Mediation
 :::
-::: {.hex .pos-nw}
+::: {.hex .pos-nw .fragment}
 indirect = a × b
 :::
-::: {.hex .pos-ne}
-latents remove attenuation
+::: {.hex .pos-ne .fragment}
+latents\
+remove\
+attenuation
 :::
-::: {.hex .pos-s}
+::: {.hex .pos-s .fragment}
 := defines + tests
 :::
 :::
@@ -347,7 +397,7 @@ Retrieval check: the SEM estimate is larger because BOTH constituent paths (a an
 
 ---
 
-## Same questionnaire, same construct? {.center-v}
+## Same questionnaire, same construct? {.center-v .dg-fill}
 
 ```{dot}
 //| eval: true
@@ -427,7 +477,51 @@ Measurement invariance is a prerequisite for meaningful group comparisons. If fa
 
 ---
 
-## Configural Invariance {.center-v .dg-md}
+## Means enter the model {.split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.formula-box}
+$$X_1 = \tau_1 + \lambda_1 \cdot \eta + \varepsilon_1$$
+:::
+
+::: {.fragment}
+- $\tau_1$: **intercept** --- the expected item score when $\eta = 0$
+- Until now every model was fitted to covariances only; means were ignored
+- Group comparisons need them: two groups can share loadings and still differ in intercepts
+:::
+:::
+
+::: {.column width="50%"}
+```r
+# lavaan: intercepts with ~ 1
+model <- '
+  anx =~ a1 + a2 + a3
+  a1 ~ 1      # intercept of a1
+  anx ~ 1     # latent mean (fixed to 0
+              #   in the first group)
+'
+
+# or simply:
+cfa(model, data, group = "country",
+    meanstructure = TRUE)
+```
+
+::: {.fragment}
+Scaling again: each group needs a reference --- lavaan fixes the latent mean to 0 in group 1 (`std.lv` fixes the variance).
+:::
+:::
+
+::::
+
+::: {.notes}
+One new symbol before the ladder: the intercept tau. So far every model was a claim about the covariance matrix and the means were thrown away. For group comparisons the means matter, so the measurement equation gets an intercept: a person's expected score on the item when their latent value is zero. lavaan adds the mean structure automatically when you use group =, or on request with meanstructure = TRUE; the operator is ~ 1. Same scaling problem as on Day 1, now for location: the latent mean has no origin, so lavaan fixes it to 0 in the first group and estimates it in the others -- as a difference relative to group 1. That difference is the payoff we are heading for.
+:::
+
+---
+
+## Configural Invariance {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
@@ -481,7 +575,9 @@ digraph configural {
 }
 ```
 
+::: {.fragment}
 Same factors, free parameters
+:::
 
 ::: {.notes}
 Configural invariance is the baseline: the same factor structure exists in both groups, but all parameters -- loadings, intercepts, residual variances -- are freely estimated in each group. This tests whether the same construct exists at all. If configural invariance fails, the factor structure itself differs across groups and further comparison is meaningless. Notice that loadings have different subscripts in each group (lambda-1-a vs lambda-1-b) because they are freely estimated.
@@ -489,7 +585,7 @@ Configural invariance is the baseline: the same factor structure exists in both 
 
 ---
 
-## Metric Invariance {.center-v .dg-md}
+## Metric Invariance {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
@@ -551,7 +647,9 @@ digraph metric {
 }
 ```
 
+::: {.fragment}
 \+ Equal factor loadings
+:::
 
 ::: {.notes}
 Metric invariance adds the constraint that factor loadings must be equal across groups. Notice the loadings now share the same label (lambda-1 in both groups, not lambda-1-a and lambda-1-b). This means a one-unit change in the latent factor produces the same change in the observed indicator in both groups. Metric invariance is required before you can compare regression coefficients or covariances across groups. Test by comparing fit to the configural model: if delta-CFI is less than .01, metric invariance holds.
@@ -559,7 +657,7 @@ Metric invariance adds the constraint that factor loadings must be equal across 
 
 ---
 
-## Scalar Invariance {.center-v .dg-md}
+## Scalar Invariance {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
@@ -635,7 +733,9 @@ digraph scalar {
 }
 ```
 
+::: {.fragment}
 \+ Equal intercepts
+:::
 
 ::: {.notes}
 Scalar invariance adds equal intercepts (tau) on top of equal loadings. This is the critical level for mean comparisons: if intercepts differ, a person with the same latent score would give different observed responses in the two groups, making mean comparisons meaningless. Most research aims for at least scalar invariance before comparing group means. This is the level that matters most in practice.
@@ -643,7 +743,7 @@ Scalar invariance adds equal intercepts (tau) on top of equal loadings. This is 
 
 ---
 
-## Strict Invariance {.center-v .dg-md}
+## Strict Invariance {.center-v .dg-lg}
 
 ```{dot}
 //| eval: true
@@ -719,7 +819,9 @@ digraph strict_inv {
 }
 ```
 
+::: {.fragment}
 \+ Equal residual variances
+:::
 
 ::: {.notes}
 Strict invariance adds equal residual variances (theta) on top of loadings and intercepts. This means measurement precision is the same across groups. Strict invariance is the strongest level and is rarely achieved in practice, but it is required before you can directly compare observed (composite) scores across groups. In most applied research, scalar invariance is the target. Strict invariance is a bonus. Each of these four slides has added exactly one constraint to the previous level, forming a visual staircase.
@@ -728,6 +830,9 @@ Strict invariance adds equal residual variances (theta) on top of loadings and i
 ---
 
 ## Testing Invariance in lavaan {.smaller .center-v}
+
+::: {.columns}
+::: {.column width="50%"}
 
 ```r
 model <- '
@@ -744,7 +849,12 @@ fit_config <- cfa(model, data = HS,
 fit_metric <- cfa(model, data = HS,
                   group = "school",
                   group.equal = "loadings")
+```
 
+:::
+::: {.column width="50%"}
+
+```r
 # Scalar (+ equal intercepts)
 fit_scalar <- cfa(model, data = HS,
                   group = "school",
@@ -763,13 +873,61 @@ lavTestLRT(fit_config, fit_metric,
            fit_scalar, fit_strict)
 ```
 
+:::
+:::
+
 ::: {.notes}
 The lavaan interface is elegant: just add group.equal arguments to progressively constrain parameters. The group argument specifies the grouping variable. Each successive model adds one more element to the group.equal vector. The lavTestLRT function then compares adjacent models using a likelihood ratio test. But the LRT is sensitive to sample size. The practical criterion is delta-CFI: if CFI drops by less than .01 between steps, the constraints are acceptable (Cheung and Rensvold, 2002). You can also check delta-RMSEA.
 :::
 
 ---
 
-## When Invariance Fails {.center-v .dg-lg}
+## The payoff: comparing latent means {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```r
+# scalar model: loadings + intercepts equal,
+# latent means free in group 2 (0 in group 1)
+fit_scalar <- cfa(model, data = dat,
+                  group = "gender",
+                  group.equal = c("loadings",
+                                  "intercepts"))
+
+parameterEstimates(fit_scalar) |>
+  subset(op == "~1" & lhs %in% c("N", "E"))
+```
+
+::: {.fragment}
+Output for group 2 reads: latent mean difference, its SE, and a test against 0 --- **on the latent scale, free of measurement error**.
+:::
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+- Configural → *does the same structure exist?*
+- Metric → *loadings / correlations / regressions comparable*
+- Scalar → **latent means comparable**
+- Strict → observed sum scores comparable
+:::
+
+::: {.fragment}
+::: {.callout-important}
+Without scalar (or partial scalar) invariance a latent-mean difference is uninterpretable: it could be a real difference, or two items that simply work differently in one group.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+This is why the ladder exists. Once loadings and intercepts are equal, the latent mean of group 2 (group 1 is fixed to 0) is the mean difference on the construct, corrected for measurement error, with a standard error and a p-value. Standardize it by the pooled latent SD if you want a d-like effect size. Each rung licenses one kind of comparison -- read the list with the students. And the warning: if scalar invariance fails and you compare means anyway, you cannot tell a true difference from an item that is simply easier in one group. Partial scalar invariance with at least two invariant intercepts per factor rescues the comparison; that is Exercise 7 Part C.
+:::
+
+---
+
+## When Invariance Fails {.center-v .dg-fill}
 
 ```{dot}
 //| eval: true
@@ -777,7 +935,7 @@ The lavaan interface is elegant: just add group.equal arguments to progressively
 digraph flowchart {
   node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
   edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
-  rankdir=TB;
+  rankdir=LR;
 
   metric [label="Add metric\nconstraints"];
   mtest [label="ΔCFI\n< .01?", shape=diamond];
@@ -805,15 +963,16 @@ Full invariance rarely holds in practice. This flowchart shows the decision proc
 
 ---
 
-## Exercise 7 -- Measurement Invariance {.exercise-slide .smaller}
+## Exercise 7 -- Measurement Invariance {.exercise-slide}
 
 ::: {.callout-exercise}
 **Task:** Open `Exercise_07_MeasurementInvariance.R`
 :::
 
-- **A:** Fit configural through strict, build comparison table
-- **B:** Interpret which level fails
-- **C:** Try partial invariance
+- **A:** Big Five items (`psych::bfi`, N = 2800): Neuroticism, Extraversion, Agreeableness across **gender** --- configural to strict
+- **B:** Which level fails? LRT vs. ΔCFI at N = 2800
+- **C:** Partial invariance with `lavTestScore()` + `group.partial`
+- **D:** The payoff: latent mean differences between women and men
 
 **Time:** ~45 minutes
 
@@ -822,25 +981,29 @@ Takeaway → each invariance level licenses a specific comparison — know which
 :::
 
 ::: {.notes}
-Students test invariance for the 3-factor CFA across Pasteur and Grant-White schools using the HolzingerSwineford1939 data. The typical result: metric invariance holds but scalar invariance may fail for some intercepts. This is realistic -- full scalar invariance is rare. Encourage students to build a summary table with chi-square, df, CFI, and delta-CFI for each step. Walk around and help with interpretation of the lavTestLRT output.
+Real questionnaire data, not the school example: three Big Five factors with four 6-point items each, men versus women. Expected results (MLR, FIML): the configural model fits only moderately (CFI about .89, RMSEA about .09 -- personality items; Module C shows the ordinal treatment), metric invariance holds (LRT p about .45, delta-CFI 0), scalar fails clearly (delta-CFI -.008, LRT p < .001), strict then holds relative to scalar. lavTestScore points at the N3 and E1 intercepts; freeing those two gives a partial-scalar model. Part D: with std.lv = TRUE the latent mean of the female group is a standardized difference -- women higher on Neuroticism (about +.2) and Agreeableness (about +.4). Two things to watch: E1 and E2 are reverse-keyed, so the sign of the E difference has to be read against the loadings; and at N = 2800 the LRT flags everything, so the delta-CFI discussion in Q7 is the important one. Walk around and help with lavTestScore output; the .pXX. labels confuse people the first time.
 :::
 
 ---
 
 ## Invariance — Takeaway {.center-v}
 
-::: {.hex-cluster}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 Invariance
 :::
-::: {.hex .pos-nw}
-one constraint per level
+::: {.hex .pos-nw .fragment}
+one\
+constraint\
+per level
 :::
-::: {.hex .pos-ne}
+::: {.hex .pos-ne .fragment}
 scalar allows mean comparison
 :::
-::: {.hex .pos-s}
-partial invariance = fallback
+::: {.hex .pos-s .fragment}
+partial\
+invariance\
+= fallback
 :::
 :::
 
@@ -866,435 +1029,6 @@ Retrieval check: with metric invariance, comparisons of covariances and regressi
 
 ---
 
-## Have you seen this? {.center-v}
-
-<br>
-
-::: {.callout-important}
-```
-lavaan WARNING: the optimizer warns that a solution has NOT been found!
-```
-:::
-
-::: {.notes}
-This is the Einstieg for troubleshooting. Almost every SEM practitioner has seen this warning at some point. It is discouraging but not the end of the world. This section covers the four most common problems in SEM and what to do about each. No separate exercise -- this is a demo-lecture that prepares students for independent work on the assignment.
-:::
-
----
-
-## {.section-divider}
-
-### Troubleshooting SEM
-
-::: {.notes}
-This final section covers the practical problems you will encounter when fitting SEM models. These tips are especially relevant for the assignment work on Day 3. No separate exercise here -- this is a demo-lecture with live examples of what can go wrong and how to fix it.
-:::
-
----
-
-## Four Common Problems {.center-v}
-
-::: {.hex-cluster}
-::: {.hex .anchor .pos-c}
-Trouble-shooting
-:::
-::: {.hex .berry .pos-nw}
-non-convergence
-:::
-::: {.hex .berry .pos-ne}
-Heywood cases
-:::
-::: {.hex .berry .pos-sw}
-poor fit
-:::
-::: {.hex .berry .pos-se}
-n.s. parameters
-:::
-:::
-
-::: {.notes}
-These are the four most common problems you will encounter. We will discuss strategies for each. The key principle: do not panic. Most problems have systematic solutions. We will go through each one with symptoms and solutions. Remember that every SEM researcher has encountered these problems many times. They are not signs that you are doing something wrong -- they are part of the normal workflow.
-:::
-
----
-
-## Non-Convergence: Symptoms {.center-v}
-
-::: {.hex-cluster}
-::: {.hex .anchor .pos-c}
-non-\
-convergence
-:::
-::: {.hex .pos-nw .fragment}
-"no\
-convergence"\
-warning
-:::
-::: {.hex .pos-ne .fragment}
-huge SEs
-:::
-::: {.hex .pos-s .fragment}
-unstable estimates
-:::
-:::
-
-::: {.notes}
-Non-convergence means the optimizer could not find a stable set of parameter estimates. The most obvious symptom is the explicit warning message. But sometimes the model technically converges but produces enormous standard errors -- orders of magnitude larger than the estimates themselves. Another red flag is instability: if you run the model with slightly different starting values and get very different results, the solution is not trustworthy. All three symptoms point to the same underlying issue: the model is too complex for the data, or there is an identification problem.
-:::
-
----
-
-## Non-Convergence: Solutions {.center-v}
-
-::: {.fragment}
-1. **More iterations:** `control = list(iter.max = 10000)`
-:::
-
-::: {.fragment}
-2. **Starting values:** `start = "simple"`
-:::
-
-::: {.fragment}
-3. **Simplify model** (fewer parameters)
-:::
-
-::: {.fragment}
-4. **3+ indicators** per factor
-:::
-
-::: {.fragment}
-5. **Try Bayesian** estimation (Day 3)
-:::
-
-::: {.notes}
-Start with the simplest solution: maybe the optimizer just needed more iterations. If that does not work, try providing starting values -- lavaan's default "simple" starting values are often good enough. The most common real fix is simplifying the model: remove paths that are not essential, reduce the number of factors, or use item parcels. A factor with only two indicators is barely identified and prone to convergence failures -- aim for at least three. Finally, Bayesian estimation with informative priors can regularize the solution and avoid convergence issues entirely. We cover this tomorrow.
-:::
-
----
-
-## Heywood Cases: What? {.split}
-
-:::: {.columns}
-
-::: {.column width="40%"}
-
-::: {.fragment}
-Negative variance estimate
-:::
-
-::: {.fragment}
-Correlation exceeds 1.0
-:::
-
-:::
-
-::: {.column width="60%"}
-
-```{dot}
-//| eval: true
-//| echo: false
-digraph heywood {
-  node [fontname="Source Sans Pro", fontsize=11];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=line;
-
-  F [label="F", pos="2,2.5!", shape=ellipse, width=1.0, height=0.7,
-     style="", color="black", penwidth=1.5, fontsize=13];
-
-  x1 [label="x1", pos="0.5,0.8!", shape=box, width=0.6, height=0.4,
-      style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="2,0.8!", shape=box, width=0.6, height=0.4,
-      style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="3.5,0.8!", shape=box, width=0.6, height=0.4,
-      style=filled, fillcolor="white", color="black", penwidth=2.0];
-
-  F -> x1; F -> x2;
-  F -> x3 [color="black", penwidth=2.0];
-
-  // Negative residual
-  neg [label="θ₃ < 0", pos="3.5,0!", shape=plaintext, fontsize=10,
-       fontcolor="#333333"];
-}
-```
-
-:::
-
-::::
-
-::: {.notes}
-A Heywood case occurs when a variance estimate is negative -- which is impossible in reality. It means the model says the factor explains more than 100 percent of an indicator's variance. The diagram shows indicator x3 highlighted with a negative residual variance. This can also manifest as a correlation exceeding 1.0 between two factors. Common causes: too few indicators per factor, factors that are empirically indistinguishable and should be merged, small sample sizes, or model misspecification. Never ignore Heywood cases, even if overall fit looks acceptable.
-:::
-
----
-
-## Heywood Cases: What To Do {.center-v .dg-md}
-
-```{dot}
-//| eval: true
-//| echo: false
-digraph heywood_decision {
-  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
-  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
-  rankdir=TB;
-
-  problem [label="Negative variance\ndetected", width=2.6];
-  test [label="Significantly\n< 0?", shape=diamond, width=2.2];
-  fix [label="Fix variance to zero\n(boundary estimate)", width=2.6];
-  recon [label="Reconsider model\nstructure", width=2.6];
-  merge [label="Merge overlapping\nfactors", width=2.4];
-  bayes [label="Bayesian priors\non variances", width=2.4];
-
-  problem -> test;
-  test -> fix [label="p > .05"];
-  test -> recon [label="p < .05"];
-  recon -> merge;
-  recon -> bayes;
-}
-```
-
-::: {.notes}
-The key question is whether the negative variance is statistically significant. If the estimate is not significantly different from zero (p > .05), you can fix it to zero -- it is essentially a boundary estimate caused by sampling variability. If it IS significantly negative (p < .05), the model is likely misspecified. Consider merging factors that correlate above .90, or use Bayesian estimation with informative priors that prevent variances from going negative.
-:::
-
----
-
-## Modification Indices: What? {.center-v}
-
-```r
-# Get top modification indices
-modindices(fit, sort. = TRUE,
-           minimum.value = 10)
-```
-
-<br>
-
-Expected $\chi^2$ improvement
-
-::: {.notes}
-Modification indices tell you how much the chi-square statistic would improve if you freed a currently constrained parameter. The modindices function in lavaan returns a table sorted by the expected improvement. The minimum.value argument filters out trivially small indices. Each MI represents the expected drop in chi-square if that one parameter were freed. They are useful diagnostic tools but dangerous if used blindly. The next slide covers the critical judgment call of when to follow versus resist them.
-:::
-
----
-
-## Modification Indices: Follow or Resist {.split}
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-### [Follow]{style="color:#7ca023; font-weight:700;"}
-
-::: {.fragment}
-Same item, different time
-:::
-
-::: {.fragment}
-Theory-driven cross-loading
-:::
-
-:::
-
-::: {.column width="50%"}
-
-### [Resist]{style="color:#bf0d3e; font-weight:700;"}
-
-::: {.fragment}
-No theoretical basis
-:::
-
-::: {.fragment}
-Many changes = exploratory
-:::
-
-:::
-
-::::
-
-::: {.notes}
-This is perhaps the most important judgment call in SEM practice. Follow a modification index when the freed parameter makes theoretical sense. Residual correlations between the same items measured at different time points are the classic example -- their errors should correlate because they share method variance. A cross-loading suggested by prior theory is also acceptable. But resist the temptation to free parameters just because the MI is large. Data-driven modifications with no theoretical basis capitalize on chance. If you free many parameters one at a time, you have transformed your confirmatory analysis into an exploratory one. Report all modifications transparently.
-:::
-
----
-
-## Step-by-Step Model Building {.center-v .dg-sm}
-
-::: {.hexes}
-::: {.hex .anchor}
-1 · each construct
-:::
-::: {.hex}
-2 · combined CFA
-:::
-::: {.hex}
-3 · structural paths
-:::
-:::
-
-```{dot}
-//| eval: true
-//| echo: false
-digraph strategy {
-  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
-  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
-  rankdir=LR;
-
-  fit [label="Fit current\nmodel"];
-  check [label="Fit OK?\nEstimates OK?", shape=diamond];
-  fix [label="Fix: weak items,\noverlapping factors"];
-  next [label="Next phase", penwidth=1.5];
-
-  fit -> check;
-  check -> next [label="Yes"];
-  check -> fix [label="No"];
-  fix -> fit;
-}
-```
-
-::: {.small style="text-align: center;"}
-the same fit → check → fix loop runs at every phase
-:::
-
-::: {.notes}
-This is the strategy I recommend for the assignment. Do not try to fit the full structural model all at once. Three phases: separate measurement models for each construct, then one combined CFA, and only then the structural paths -- the regressions between latent variables. At every phase you run the same loop: fit, check loadings and fit, fix problems (weak items, overlapping factors, justified covariances) before moving on. This way, if something goes wrong, you know exactly where the problem is. Is it the measurement of one particular construct, or the structural relationships? This step-by-step approach saves enormous amounts of debugging time.
-:::
-
----
-
-## Item Parceling {.statement}
-
-::: {.fragment}
-**Aggregate items into parcels.**
-:::
-
-::: {.fragment}
-Worth considering with 8+ items per factor — not needed for the assignment data.
-:::
-
-::: {.fragment}
-*Reference: Little et al. (2002)*
-:::
-
-::: {.notes}
-Item parceling means averaging groups of items before running SEM. For example, instead of 12 items loading on one factor, create 4 parcels of 3 items each. This simplifies the model and often improves fit and convergence. But it hides item-level problems and assumes unidimensionality within each parcel. Only use parceling when you have many items per factor and clear unidimensionality. It is controversial -- some reviewers object to it. For the assignment data, you have 4 indicators per factor, so parceling is not needed. Little, Cunningham, Shahar, and Widaman (2002) provide the standard reference and guidelines.
-:::
-
----
-
-## Troubleshooting Summary {.center-v}
-
-::: {.hex-cluster}
-::: {.hex .anchor .pos-c}
-when stuck
-:::
-::: {.hex .pos-nw .fragment}
-search the literature
-:::
-::: {.hex .pos-ne .fragment}
-be patient
-:::
-::: {.hex .pos-sw .fragment}
-build step by step
-:::
-::: {.hex .pos-se .fragment}
-reduce complexity
-:::
-:::
-
-::: {.notes}
-Wrap up the troubleshooting section with four practical keywords. First, search the literature and internet -- many people have had the same problem and posted solutions on forums like lavaan's Google Group or Cross Validated. Second, be patient -- SEM troubleshooting takes time and iteration. Third, build step by step: measurement first, then structural. Fourth, reduce complexity when needed: fewer parameters, item parcels, or simpler factor structures. Bayesian estimation, which we cover tomorrow morning, provides another powerful tool -- informative priors can regularize estimates and prevent boundary violations.
-:::
-
-## Outliers and Influential Cases {.center-v}
-
-::: {.callout-important}
-A single outlying case can distort fit indices and parameter estimates (Bollen, 2026, Sections 5.8 & 6.6).
-:::
-
-::: {.incremental}
-- **Mahalanobis distance:** detect multivariate outliers before fitting
-- **Case-level contributions:** `lavInspect(fit, "case.idx")` identifies influential cases
-- **Sensitivity check:** refit without flagged cases -- do conclusions change?
-- **Never delete without justification** -- document any exclusions
-:::
-
-::: {.notes}
-Bollen (2026) devotes sections in both the CFA and full SEM chapters to outliers and influential cases. In SEM, a single observation can disproportionately affect fit statistics and parameter estimates. Practical advice: compute Mahalanobis distances on the raw data to flag multivariate outliers. After fitting, use lavaan's case diagnostics to identify influential observations. Then refit without them as a sensitivity analysis. If conclusions change substantially, investigate those cases carefully. Never silently delete observations.
-:::
-
----
-
-## {.section-divider}
-
-### Reporting SEM Results
-
-::: {.notes}
-Before we finish Day 2, let's cover how to report SEM results. This ensures everyone has the reporting framework regardless of which optional module they choose tomorrow.
-:::
-
----
-
-## A Well-Written Results Paragraph {.smaller .center-v}
-
-::: {.fragment fragment-index=1}
-> "A three-factor CFA with Working Memory Capacity (4 indicators), Updating (4 indicators), and Reasoning (4 indicators) was fitted using [maximum likelihood estimation in lavaan 0.6-19 (Rosseel, 2012)]{.fragment .highlight-blue fragment-index=3}. [Missing data were handled using full information maximum likelihood (FIML)]{.fragment .highlight-blue fragment-index=4}. The model showed acceptable fit, [$\chi^2$(51) = 85.31, p = .002, CFI = .953, RMSEA = .047 [90% CI: .028, .065], SRMR = .041]{.fragment .highlight-blue fragment-index=5}. All [standardized factor loadings were significant and ranged from .42 to .81]{.fragment .highlight-blue fragment-index=6} (all ps < .001). The [correlation between WMC and Updating was r = .72 [95% CI: .63, .81]]{.fragment .highlight-blue fragment-index=7}, suggesting substantial but not complete overlap between these constructs."
-:::
-
-::: {.fragment fragment-index=2}
-[What elements do you notice?]{style="font-size: 1.3em; font-weight: 700; display: block; text-align: center; margin-top: 0.5em;"}
-:::
-
-::: {.notes}
-Before giving the checklist, let students discover the elements themselves. This activates their analytical reading. They should notice: software version, estimator, missing data note, fit indices with CIs, loading range, factor correlations.
-:::
-
-## Methods Checklist {.center-v}
-
-::: {.incremental}
-1. **Software and version** reported
-2. **Estimator** specified (ML, MLR, Bayesian)
-3. **Missing data** handling described
-4. **Model specification** justified
-5. **Fit evaluation criteria** stated
-6. **Model comparison strategy** described
-7. **Sample size justification** provided
-:::
-
-::: {.notes}
-Seven items for the methods section. Be specific: 'lavaan 0.6-19 in R 4.4.0', not just 'lavaan'. Specify MLR if using robust SEs. State FIML vs. listwise. Describe which fit indices and thresholds you use. Sample size justification is increasingly expected by reviewers.
-:::
-
-## Results Reporting Sequence {.center-v}
-
-::: {.hexes}
-::: {.hex .anchor}
-1 · descriptives
-:::
-::: {.hex}
-2 ·\
-measurement\
-model
-:::
-::: {.hex}
-3 · model comparison
-:::
-::: {.hex}
-4 · structural results
-:::
-::: {.hex}
-5 · path diagram
-:::
-:::
-
-::: {.callout-note}
-Always report: $\chi^2$(df), p, CFI, RMSEA + 90% CI, SRMR
-:::
-
-::: {.notes}
-Results follow a logical sequence. Start with descriptives. Then measurement model -- if it fails, structural results are uninterpretable. Then comparison and structural results. Always include a path diagram.
-:::
-
----
-
 ## {.question-slide}
 
 ### Questions? Preview of Day 3
@@ -1302,5 +1036,5 @@ Results follow a logical sequence. Start with descriptives. Then measurement mod
 Tomorrow: Optional Modules (your choice) + Assignment
 
 ::: {.notes}
-Final questions for Day 2. Preview Day 3: Wednesday morning offers optional modules -- you'll choose from Bayesian SEM, DAGs & Causal Reasoning, or Regression as SEM. The afternoon is reserved for assignment work, where you'll apply everything from all three days to your own analysis.
+Final questions for Day 2. Preview Day 3: Wednesday morning has two 75-minute module slots -- choose two of three: causal thinking (bad controls, measurement error, DAGs), ordinal indicators, Bayesian SEM. The afternoon opens with a troubleshooting demo and the reporting guidelines, then is reserved for assignment work.
 :::

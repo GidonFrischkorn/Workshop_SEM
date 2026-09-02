@@ -1,4 +1,9 @@
-genAbility  =~ x1 + x2 + x3 + x4 + x5 + x6 + 0*x7 + x8 + x9
+# Bifactor-(S-1) model: general factor on all nine tests, specific factors
+# for textual and speed, visual serves as the reference domain (no specific
+# factor). The full bifactor with all three specific factors is empirically
+# underidentified on these data (see Exercise 3, Part B). Fit with
+# orthogonal = TRUE.
+genAbility =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
 
 textual =~ x4 + x5 + x6
 speed   =~ x7 + x8 + x9

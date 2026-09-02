@@ -86,6 +86,18 @@ loadings[, c("lhs", "rhs", "est.std", "R2")]
 # Q5: Which indicator is worst explained? Would you consider dropping it?
 #     What would be a reasonable threshold?
 
+# Reliability from the measurement model: omega uses exactly the loadings
+# and residual variances you just estimated. Compare with Cronbach's alpha,
+# which assumes all loadings are equal.
+library(semTools)
+compRelSEM(fit_3factor)   # omega per factor
+AVE(fit_3factor)          # average variance extracted (share of an average
+                          # item that is construct; < .50 = mostly noise)
+psych::alpha(data[, paste0("x", 1:3)])$total$raw_alpha   # alpha, visual
+
+# Q4b: Is omega higher or lower than alpha for the visual factor? Why?
+#      (Hint: which assumption does alpha add?)
+
 # Look at factor correlations
 factor_cors <- subset(params, op == "~~" & lhs != rhs)
 factor_cors[, c("lhs", "rhs", "est.std", "ci.lower", "ci.upper")]

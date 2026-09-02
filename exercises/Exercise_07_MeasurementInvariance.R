@@ -5,52 +5,58 @@
 # In this exercise you will:
 #   (A) Fit a sequence of increasingly constrained multi-group CFA models
 #   (B) Interpret at which level invariance holds or breaks down
-#   (C) Explore partial invariance as a compromise
-# =============================================================================
-
-pacman::p_load(lavaan, here)
-
-# =============================================================================
-# Background
-# =============================================================================
-# Measurement invariance asks: Does the measurement model work the same
-# way across groups? This is essential before comparing latent means or
-# structural relationships across groups.
+#   (C) Rescue the comparison with partial invariance
+#   (D) Cash in: compare latent means between the groups
 #
-# The invariance hierarchy:
-#   1. Configural:  Same factor structure across groups (same model, free params)
-#   2. Metric:      + Equal factor loadings (same unit of measurement)
-#   3. Scalar:      + Equal intercepts (same origin; needed for mean comparisons)
-#   4. Strict:      + Equal residual variances (same measurement precision)
-#
-# We test this using HolzingerSwineford1939, comparing schools.
+# Data: the Big Five inventory in the psych package (bfi): N = 2800 adults,
+# 25 Likert items (1-6), gender (1 = male, 2 = female). We use three of the
+# five factors with four items each -- Neuroticism, Extraversion,
+# Agreeableness -- and ask whether men and women can be compared on them.
+# =============================================================================
 
-data <- HolzingerSwineford1939
-table(data$school)
+pacman::p_load(lavaan, psych, here)
 
-model_syntax <- readLines(here("models", "HS_model.txt"))
+data(bfi)
+dat <- bfi
+dat$gender <- factor(dat$gender, levels = c(1, 2), labels = c("male", "female"))
+table(dat$gender)
+
+# Item wording (see ?bfi). Note the REVERSE-keyed items E1, E2 (e.g. E1
+# "Don't talk a lot"): their loadings will come out negative -- that is
+# correct, not an error. Do not recode them; a CFA does not need you to.
+model_syntax <- "
+  N =~ N1 + N2 + N3 + N4
+  E =~ E1 + E2 + E3 + E4
+  A =~ A2 + A3 + A4 + A5
+"
+
+# Fitting choices for all models below:
+#   std.lv = TRUE     latent variances fixed to 1 in the FIRST group only;
+#                     with equal loadings lavaan frees them in group 2
+#   missing = "fiml"  the items have a few missing responses
+#   estimator = "MLR" 6-point Likert items are not normal: robust SEs and
+#                     a scaled chi-square (Module C treats them as ordinal)
 
 
 # =============================================================================
-# Part A: Fit the Invariance Hierarchy (20 min)
+# Part A: Fit the Invariance Hierarchy (15 min)
 # =============================================================================
 
-# Step 1: Configural invariance (same structure, all parameters free)
-fit_configural <- cfa(model_syntax, data = data, group = "school")
+fit_configural <- cfa(model_syntax, data = dat, group = "gender",
+                      std.lv = TRUE, missing = "fiml", estimator = "MLR")
 
-# Step 2: Metric invariance (equal loadings across groups)
-fit_metric <- cfa(model_syntax, data = data, group = "school",
+fit_metric <- cfa(model_syntax, data = dat, group = "gender",
+                  std.lv = TRUE, missing = "fiml", estimator = "MLR",
                   group.equal = "loadings")
 
-# Step 3: Scalar invariance (equal loadings + intercepts)
-fit_scalar <- cfa(model_syntax, data = data, group = "school",
+fit_scalar <- cfa(model_syntax, data = dat, group = "gender",
+                  std.lv = TRUE, missing = "fiml", estimator = "MLR",
                   group.equal = c("loadings", "intercepts"))
 
-# Step 4: Strict invariance (equal loadings + intercepts + residuals)
-fit_strict <- cfa(model_syntax, data = data, group = "school",
+fit_strict <- cfa(model_syntax, data = dat, group = "gender",
+                  std.lv = TRUE, missing = "fiml", estimator = "MLR",
                   group.equal = c("loadings", "intercepts", "residuals"))
 
-# Build a comparison table
 models <- list(
   Configural = fit_configural,
   Metric     = fit_metric,
@@ -58,7 +64,8 @@ models <- list(
   Strict     = fit_strict
 )
 
-fit_indices <- c("chisq", "df", "pvalue", "cfi", "rmsea")
+# With MLR, report the robust versions of the fit indices
+fit_indices <- c("chisq.scaled", "df", "cfi.robust", "rmsea.robust", "srmr")
 
 comparison <- do.call(rbind, lapply(names(models), function(name) {
   fm <- fitMeasures(models[[name]], fit_indices)
@@ -66,87 +73,120 @@ comparison <- do.call(rbind, lapply(names(models), function(name) {
 }))
 print(comparison, row.names = FALSE)
 
+# Q1: Look at the CONFIGURAL model first. CFI is about .89, RMSEA about
+#     .09: the three-factor model itself fits these items only moderately
+#     (personality items usually do; see Module C for one reason). Why can
+#     we still test invariance? (Hint: the ladder compares each model to
+#     the one before it -- it asks whether the CONSTRAINTS hurt, not
+#     whether the model is good in absolute terms. Both questions matter,
+#     and you report both.)
+
 # Likelihood ratio tests for each step
 cat("\n--- Invariance Hierarchy: Step-by-step LRT ---\n")
 lavTestLRT(fit_configural, fit_metric, fit_scalar, fit_strict)
 
-# Q1: At which step does the model fit significantly worsen?
-#     (Look for significant chi-square difference tests)
-#
-# Q2: Also check the change in CFI (delta-CFI). A common rule of thumb:
-#     delta-CFI < .01 suggests invariance holds at that level.
-#     Does this criterion agree with the LRT?
+# Q2: At which step does the fit worsen significantly?
+#     Also check delta-CFI (rule of thumb: a drop of more than .01 means
+#     the constraints are too strong; Cheung & Rensvold, 2002; Chen, 2007).
+#     Do the two criteria agree?
 
-cat("\n--- Delta-CFI ---\n")
-cfis <- sapply(models, function(m) fitMeasures(m, "cfi"))
-delta_cfi <- diff(cfis)
-print(round(data.frame(
+cat("\n--- Delta-CFI (robust) ---\n")
+cfis <- sapply(models, function(m) fitMeasures(m, "cfi.robust"))
+print(data.frame(
   Step = c("Configural -> Metric", "Metric -> Scalar", "Scalar -> Strict"),
-  delta_CFI = delta_cfi
-), 4))
+  delta_CFI = round(diff(cfis), 4)
+), row.names = FALSE)
 
 
 # =============================================================================
-# Part B: Interpret the Results (15 min)
+# Part B: Interpret the Results (10 min)
 # =============================================================================
 
 # Q3: Based on your analysis, what is the highest level of invariance
-#     that holds? What does this mean in practical terms?
+#     that holds without qualification? What does this mean in practice?
 #
-# Q4: If scalar invariance fails, what are the consequences?
-#     Can you still compare:
-#     - Factor loadings across groups? (yes / no / depends)
-#     - Latent means across groups? (yes / no / depends)
-#     - Structural relationships? (yes / no / depends)
-#
-# Q5: Examine the parameter estimates for the scalar model to see
-#     WHERE invariance breaks down:
+# Q4: Scalar invariance fails. Can you still compare between men and women
+#     - factor loadings?                         (yes / no / depends)
+#     - the N-E and N-A correlations?            (yes / no / depends)
+#     - latent means?                            (yes / no / depends)
+#     - raw sum scores?                          (yes / no / depends)
 
-cat("\n--- Scalar Model: Parameter Estimates by Group ---\n")
-summary(fit_scalar, standardized = TRUE)
+# Q5: WHERE does invariance break down? lavTestScore() tests each
+#     equality constraint of the scalar model on its own. The .pXX. labels
+#     refer to rows of parTable(fit_scalar); the second table translates.
+score <- lavTestScore(fit_scalar)
+print(head(score$uni[order(-score$uni$X2), ], 6))
 
-# Look at modification indices for the scalar model
-mi_scalar <- modindices(fit_scalar, sort. = TRUE, minimum.value = 5)
-print(head(mi_scalar, 10))
+pt <- parTable(fit_scalar)
+pt[pt$op == "~1" & pt$group == 1 & pt$lhs %in% c("N1","N2","N3","N4","E1","E2","E3","E4","A2","A3","A4","A5"),
+   c("lhs", "plabel")]
 
-# Q6: Which intercept(s) are causing the most misfit? These are the
-#     parameters that differ most across groups.
+# Q6: Which two intercepts differ most between men and women? Look up
+#     the item wording in ?bfi. Is there a plausible reason why that item
+#     is "easier" for one group?
 
 
 # =============================================================================
 # Part C: Partial Invariance (10 min)
 # =============================================================================
+# Keep all intercepts equal except the ones that clearly differ. Rule of
+# thumb (Byrne, Shavelson & Muthen, 1989): at least two invariant
+# indicators per factor keep the latent means comparable. Free ONE at a
+# time, re-test, and stop as soon as the constrained model is acceptable.
 
-# If full scalar invariance fails, you can test partial invariance by
-# freeing specific intercepts that differ across groups.
+fit_partial1 <- cfa(model_syntax, data = dat, group = "gender",
+                    std.lv = TRUE, missing = "fiml", estimator = "MLR",
+                    group.equal = c("loadings", "intercepts"),
+                    group.partial = c("N3 ~ 1"))
 
-# Option 1: Free just the most problematic intercept
-# (You would identify this from the modification indices above)
+fit_partial2 <- cfa(model_syntax, data = dat, group = "gender",
+                    std.lv = TRUE, missing = "fiml", estimator = "MLR",
+                    group.equal = c("loadings", "intercepts"),
+                    group.partial = c("N3 ~ 1", "E1 ~ 1"))
 
-# Option 2: Try a different compromise -- constrain loadings and
-# residual variances but free intercepts
-fit_compromise <- cfa(model_syntax, data = data, group = "school",
-                      group.equal = c("loadings", "residuals",
-                                      "lv.variances", "lv.covariances"))
+cat("\n--- Metric vs. partial scalar ---\n")
+lavTestLRT(fit_metric, fit_partial1)
+lavTestLRT(fit_metric, fit_partial2)
 
-cat("\n--- Compromise Model ---\n")
-fitMeasures(fit_compromise, c("chisq", "df", "pvalue", "cfi", "rmsea"))
+cat("\n--- Fit across the ladder ---\n")
+round(sapply(list(metric = fit_metric, scalar = fit_scalar,
+                  partial_N3 = fit_partial1, partial_N3_E1 = fit_partial2),
+             fitMeasures, fit_indices), 3)
 
-# Compare compromise to configural
-cat("\n--- Compromise vs. Configural ---\n")
-lavTestLRT(fit_configural, fit_metric, fit_compromise)
+# Q7: With N = 2800 the LRT will flag even tiny intercept differences.
+#     Which criterion do you trust more here, the LRT or delta-CFI, and
+#     why? What would you free next, and when would you stop?
 
-# Q7: Does the compromise model fit acceptably? What constraints are
-#     imposed and which are relaxed?
+
+# =============================================================================
+# Part D: The Payoff -- Latent Mean Differences (10 min)
+# =============================================================================
+# In a (partial) scalar model the latent mean is fixed to 0 for the first
+# group (men) and estimated for the second (women): it IS the mean
+# difference, on the latent scale, corrected for measurement error.
+
+pe <- parameterEstimates(fit_partial2)
+pe[pe$op == "~1" & pe$lhs %in% c("N", "E", "A") & pe$group == 2,
+   c("lhs", "est", "se", "z", "pvalue", "ci.lower", "ci.upper")]
+
+# Because std.lv = TRUE fixes the latent SD to 1 in the male group, the
+# estimate reads directly as a standardized difference (roughly a Cohen d
+# relative to men). For the E factor remember that E1 and E2 are
+# reverse-keyed -- check the sign of the loadings before you interpret
+# the direction of the difference.
+
+# Q8: On which trait(s) do women score higher, on which lower? Which of
+#     these differences would you have trusted from a t-test on sum scores
+#     -- and what would that t-test have got wrong?
 #
-# Q8: For the assignment data, measurement invariance across universities
+# Q9: For the assignment data, measurement invariance across universities
 #     is an optional analysis. Based on what you learned here:
-#     - What sequence of models would you fit?
+#     - What sequence of models would you fit? (five groups!)
 #     - What would you do if scalar invariance fails?
-#     - How would you report the results?
+#     - What would a latent-mean difference between universities mean?
 
-# Summary: Write down which level of invariance holds and what this
-# means for comparing groups on this measure.
+# Summary: write down which level of invariance holds and what this
+# means for comparing men and women on these three traits.
 #
 # Your summary:
 #

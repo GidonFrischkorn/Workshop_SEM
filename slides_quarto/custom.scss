@@ -186,6 +186,45 @@ $hex-w: 7.4em;
 $hex-h: $hex-w * 0.8660254;
 $hex-gap: 0.16em;
 
+// ---------------------------------------------------------------------------
+// Chip type scale (density pass, 2026-09-01)
+//
+// Every lattice constant above is in em, so the chip font-size scales the whole
+// honeycomb correctly. SCALE VIA FONT-SIZE ONLY -- never touch $hex-w/$hex-h
+// and never add width/height to .hex: the clip-path needs H = W * 0.8660254.
+// Chip width, padding and font all share one em, so the line-breaking ratio is
+// invariant: hard `\` breaks in chip labels stay valid at any size here.
+//
+// Row sizes are the largest that still fit the 1280px slide's ~1138px content
+// box:  6-chip .hexes at 0.64em = 1063px; 7-chip .hexes-stagger at 0.64em =
+// 957px; 2-chip .hexes-stagger in a 33% column at 0.66em = 311px of 375px.
+// ---------------------------------------------------------------------------
+$hex-font-cluster: 0.80em;  // .hex-cluster (was 0.52em)
+$hex-font-split:   0.76em;  // cluster inside a .split column (fits a 50% column)
+$hex-font-row:     0.78em;  // .hexes / .hexes-stagger, <= 4 chips
+$hex-font-row-5:   0.70em;  // 5 chips
+$hex-font-row-6:   0.64em;  // >= 6 chips
+$hex-font-row-col: 0.66em;  // any chip row inside a .column
+
+// The row carries the em basis (so `gap` scales with the chips); the chips
+// inherit it. Quantity queries step the size down as chips are added.
+.reveal .hexes,
+.reveal .hexes-stagger {
+  font-size: $hex-font-row;
+
+  > .hex { font-size: 1em; }
+}
+
+.reveal .hexes:has(> .hex:nth-child(5)),
+.reveal .hexes-stagger:has(> .hex:nth-child(5)) { font-size: $hex-font-row-5; }
+
+.reveal .hexes:has(> .hex:nth-child(6)),
+.reveal .hexes-stagger:has(> .hex:nth-child(6)) { font-size: $hex-font-row-6; }
+
+// chip rows sharing a slide with other columns get less width to play with
+.reveal .column .hexes,
+.reveal .column .hexes-stagger { font-size: $hex-font-row-col; }
+
 .reveal .hexes {
   display: flex;
   flex-wrap: wrap;
@@ -203,7 +242,10 @@ $hex-gap: 0.16em;
   justify-content: center;
   align-items: flex-start;
   margin: 0.5em 0;
-  padding-bottom: 1.4em; // room for the offset (even) chips
+  // room for the offset (even) chips: translateY moves them visually but not
+  // in layout, so this must match the offset exactly or the next element
+  // (usually the caption) slides underneath them.
+  padding-bottom: ($hex-h * 0.5) + ($hex-gap * 0.5);
 
   p { margin: 0; }
 
@@ -239,12 +281,28 @@ $hex-adv-v: $hex-h + $hex-gap;                    // vertical-neighbor offset
 
 .reveal .hex-cluster {
   position: relative;
-  font-size: 0.52em;
+  font-size: $hex-font-cluster;
   width: $hex-w + 2 * $hex-adv-x;
   height: $hex-h + 2 * $hex-adv-v;
   margin: 0.5em auto;
 
-  &.big { font-size: 0.62em; }
+  // Box fitted to the satellites actually in use. The default box above
+  // reserves room for all six neighbours; with only three satellites a third
+  // of that height is empty AND the cluster sits visibly below centre.
+  // Width is identical in all three (every cluster uses nw + ne).
+  &.c2 {                                   // nw ne
+    height: $hex-adv-y + $hex-h;
+    > .hex { top: $hex-adv-y + $hex-h * 0.5; }
+  }
+
+  &.c3 {                                   // nw ne s
+    height: $hex-adv-y + $hex-h + $hex-adv-v;
+    > .hex { top: $hex-adv-y + $hex-h * 0.5; }
+  }
+
+  &.c4 {                                   // nw ne sw se
+    height: 2 * $hex-adv-y + $hex-h;
+  }
 
   > .hex {
     font-size: 1em; // inherit the cluster's em basis
@@ -274,7 +332,7 @@ $hex-adv-v: $hex-h + $hex-gap;                    // vertical-neighbor offset
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 0.52em;
+  font-size: $hex-font-row; // fallback for a chip outside .hexes/.hex-cluster
   font-weight: 400;
   line-height: 1.15;
   padding: 0 1.0em;
@@ -291,7 +349,8 @@ $hex-adv-v: $hex-h + $hex-gap;                    // vertical-neighbor offset
   &.apple  { background-color: $uzh-apple; color: $uzh-grey-5; }
   &.cyan   { background-color: $uzh-cyan; color: $uzh-grey-5; }
   &.black  { background-color: #000000; }
-  &.big    { font-size: 0.62em; } // scales the whole hexagon, geometry intact
+  // (the old `.big` modifier is retired: the container now carries the em
+  // basis, so a per-chip font-size would break the shared lattice.)
 }
 
 // ---------------------------------------------------------------------------
@@ -302,6 +361,12 @@ $hex-adv-v: $hex-h + $hex-gap;                    // vertical-neighbor offset
 // content block centered in the space below the title
 .reveal .slide.split .columns {
   align-items: center;
+}
+
+// a cluster sharing the slide with a diagram: one step down so it fits a
+// 50% column (541px at $hex-font-cluster would overflow it by ~8px)
+.reveal .slide.split .hex-cluster {
+  font-size: $hex-font-split;
 }
 
 .reveal .slides section.split:not([aria-hidden="true"]) {
@@ -456,6 +521,28 @@ body.on-dark-slide .reveal .slide-logo {
   line-height: 1.5;
 }
 
+// Short blocks: the global $code-block-font-size stays 0.62em (long blocks —
+// deck 03 sem() arguments, deck 02 syntax — would overflow), but a four-line
+// snippet in a full-width box is mostly white. These shrink-wrap the box to
+// the code and centre it, so it reads as a card instead of an empty bar.
+// (`width: fit-content` + auto inline margins also disables flex stretch on
+// .center-v slides, which is exactly what we want here.)
+//   .code-lg  <= 8 lines      .code-md  9-14 lines
+// shrink-wrap BOTH the <pre> and quarto's div.sourceCode wrapper — for an
+// executable {r} cell the wrapper carries the visible background, so sizing
+// only the <pre> leaves a full-width grey band around a narrow code card.
+.reveal .slide.code-lg pre,
+.reveal .slide.code-md pre,
+.reveal .slide.code-lg div.sourceCode,
+.reveal .slide.code-md div.sourceCode {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.reveal .slide.code-lg pre { font-size: 0.88em; }  // <= 8 lines
+.reveal .slide.code-md pre { font-size: 0.70em; }  // 9-12 lines (13+ overflows a .center-v slide)
+
 .reveal code.sourceCode.r {
   font-family: $font-family-monospace;
 }
@@ -524,6 +611,12 @@ body.on-dark-slide .reveal .slide-logo {
 .reveal table tr:nth-child(even) {
   background-color: $uzh-lightgrey-2;
 }
+
+// Small reference tables (3–6 rows) float in white at the 0.7em base. Opt in
+// per slide; the wide ones (deck 03 fit-index summary, deck 02 variable
+// mapping) must NOT get this. A table on a slide that just lost .smaller is
+// already 1.8x bigger — do not also give it .tbl-lg.
+.reveal .slide.tbl-lg table { font-size: 0.95em; }
 
 // ---------------------------------------------------------------------------
 // Diagrams
@@ -606,6 +699,17 @@ body.automated-capture .rotate-handle {
 .small { font-size: 0.7em; }
 .smaller { font-size: 0.55em; }
 
+// Slide-level type ladder. NB: `.smaller` on a <section> is a Quarto built-in
+// (`.reveal .slides section.smaller { font-size: 0.7em }`) which outranks the
+// bare `.smaller` rule above — that one only ever bit on inline divs. So a
+// `.smaller` slide is 0.7em, and `.small` on a section did nothing at all.
+// This gives the ladder a real middle rung at slide level:
+//   (no class) 1.0em  ->  .small 0.82em  ->  .smaller 0.7em
+.reveal .slides section.small { font-size: 0.82em; }
+.reveal .slides section.small h1 { font-size: calc(1.6em / 0.82); }
+.reveal .slides section.small h2 { font-size: calc(1.25em / 0.82); }
+.reveal .slides section.small h3 { font-size: calc(1em / 0.82); }
+
 .reveal .slide .ojs-cell { margin: 0.5em 0; }
 
 .reveal .slide input[type="range"] {
@@ -637,6 +741,11 @@ body.automated-capture .rotate-handle {
   align-items: flex-start;
 }
 
+// NB: the auto inline margins make this shrink-to-fit when it is a direct
+// child of a flex section (.center-v/.split/.statement) — a flex item with
+// auto cross-axis margins does not stretch. That is intended (the box hugs
+// the formula), but it means the type size, not max-width, sets how much of
+// the slide a formula occupies.
 .formula-box {
   background-color: $uzh-lightgrey-2;
   border: 1px solid $uzh-lightgrey-4;
@@ -645,6 +754,9 @@ body.automated-capture .rotate-handle {
   margin: 0.5em auto;
   text-align: center;
   max-width: 85%;
+  font-size: 1.1em;
+
+  &.lg { font-size: 1.35em; }
 }
 
 // ---------------------------------------------------------------------------
@@ -653,6 +765,41 @@ body.automated-capture .rotate-handle {
 // scaled rendering. Size diagrams via these classes on the slide instead.
 // ---------------------------------------------------------------------------
 // (attrs are normalized to the viewBox aspect at runtime by uzh-badge.html)
-.reveal .slide.dg-sm div.cell svg { max-height: 300px !important; width: auto !important; }
-.reveal .slide.dg-md div.cell svg { max-height: 420px !important; width: auto !important; }
-.reveal .slide.dg-lg div.cell svg { max-height: 540px !important; width: auto !important; }
+//
+// TARGET HEIGHT, not a cap (density pass, 2026-09-01). These used to set
+// max-height only, and uzh-badge.html `fixSvgs()` pins each SVG to its
+// Graphviz natural size (width attr + inline `style.height = "auto"`), so a
+// diagram could only ever be shrunk — a small graph stayed small and a slide
+// with no .dg-* class rendered at whatever size Graphviz happened to emit.
+// `!important` is required here: important CSS beats the non-important inline
+// style that fixSvgs() writes.
+//
+// The sm/md/lg pixel values are UNCHANGED, so any diagram that was previously
+// hitting the cap renders identically — the Phase-D overflow fixes still hold.
+//
+// Which class to use:
+//   .dg-xl   full-slide diagram with nothing below it
+//   .dg-lg   full-slide diagram with a caption/callout below
+//   .dg-md   diagram sharing the slide with a code block or table
+//   .dg-fill diagram inside a .split / .column — width-driven, height follows
+$dg-sm: 300px;
+$dg-md: 420px;
+$dg-lg: 540px;
+$dg-xl: 600px;
+
+@each $name, $h in ("sm": $dg-sm, "md": $dg-md, "lg": $dg-lg, "xl": $dg-xl) {
+  .reveal .slide.dg-#{$name} div.cell svg,
+  .reveal .slide.dg-#{$name} div.cell img {
+    height: $h !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+  }
+}
+
+.reveal .slide.dg-fill div.cell svg,
+.reveal .slide.dg-fill div.cell img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: $dg-xl !important;
+}

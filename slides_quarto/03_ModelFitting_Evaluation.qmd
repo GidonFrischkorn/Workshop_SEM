@@ -70,7 +70,7 @@ execute:
 Show the fit indices first and ask: "Good model?" Let students say "great fit!" Then click to reveal the Heywood case --- a negative variance. Lesson: fit indices alone are not enough. We return to this example at the end of the lecture (Heywood-cases slide).
 :::
 
-## Day 2 Morning: Overview {.smaller .split}
+## Day 2 Morning: Overview {.split}
 
 :::: {.columns}
 
@@ -91,9 +91,15 @@ Show the fit indices first and ask: "Good model?" Let students say "great fit!" 
 
 | Time | Topic |
 |------|-------|
-| 9:15--10:00 | How models are fitted (ML estimation) |
-| 10:15--11:00 | How to evaluate fit ($\chi^2$, RMSEA, CFI) |
+| 9:00--9:40 | How models are fitted (ML estimation) |
+| 9:40--10:20 | How to evaluate fit ($\chi^2$, RMSEA, CFI) |
+| 10:35--11:00 | Comparing models, checking parameters |
 | 11:00--11:45 | Exercise 5: Fit, Evaluate, Compare |
+| 11:45--12:00 | Summary and questions |
+
+::: {.small}
+**By noon you can:** say what ML minimises without a formula · read global *and* local fit · explain why cutoffs are not laws · justify a sample size
+:::
 :::
 
 ::::
@@ -124,7 +130,7 @@ Your model parameters (loadings, variances) **predict** a specific covariance pa
 This is the conceptual bridge from model specification to model fitting. Every model implies a specific pattern of covariances. Each element of the implied covariance matrix is a function of model parameters. For example, the covariance between two indicators of the same factor equals the product of their loadings times the factor variance. The full implied covariance matrix collects all these predictions. Model fitting is the process of finding parameter values that make these predictions match the observed data as closely as possible. This is the core insight from Bollen (2026, Chapters 3-5).
 :::
 
-## The Fitting Problem {.smaller .center-v}
+## The Fitting Problem {.smaller .center-v .dg-fill}
 
 ::: {.fragment fragment-index=1}
 ::: {.formula-box}
@@ -165,7 +171,7 @@ digraph fitting {
 The core idea of model fitting: we have an observed covariance matrix from the data and a model that predicts what that matrix should look like. The parameters theta (loadings, variances, covariances) are chosen to minimize the discrepancy between implied and observed. This is an optimization problem.
 :::
 
-## Discrepancy Functions --- Overview {.smaller .center-v}
+## Discrepancy Functions --- Overview {.small .center-v}
 
 <div style="font-size: 0.9em; margin-top: 1em;">
 
@@ -187,25 +193,53 @@ The core idea of model fitting: we have an observed covariance matrix from the d
 Present the three methods briefly. Emphasize ML as the default. ULS is simplest but cannot produce a chi-square test and is not scale-independent. GLS and ML are both scale-independent and testable. For non-normal data, use MLR (robust ML with scaled chi-square). For categorical data with few levels, use WLSMV.
 :::
 
-## ML Discrepancy Function {.smaller .center-v}
+## What ML minimises: the gap between S and Σ(θ) {.small .split}
 
-::: {.formula-box}
-$$F_{ML} = \log|\Sigma(\theta)| + \text{tr}(S \cdot \Sigma(\theta)^{-1}) - \log|S| - p$$
+:::: {.columns}
+
+::: {.column width="58%"}
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.2
+#| fig-dpi: 150
+suppressMessages({library(lavaan); library(ggplot2)})
+hs_fit <- cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+              data = HolzingerSwineford1939, std.lv = TRUE)
+S  <- cov2cor(lavInspect(hs_fit, "sampstat")$cov)
+Sg <- cov2cor(fitted(hs_fit)$cov)
+mk <- function(m, lab) {
+  d <- as.data.frame(as.table(m)); names(d) <- c("row", "col", "value"); d$panel <- lab; d
+}
+dd <- rbind(mk(S, "Observed  S"), mk(Sg, "Model-implied  Σ(θ)"))
+dd$panel <- factor(dd$panel, levels = c("Observed  S", "Model-implied  Σ(θ)"))
+dd$row <- factor(dd$row, levels = rev(paste0("x", 1:9)))
+ggplot(dd, aes(col, row, fill = value)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", value)), size = 2.6) +
+  scale_fill_gradient2(low = "#fc4c02", mid = "white", high = "#0028a5", midpoint = 0, limits = c(-0.2, 1)) +
+  facet_wrap(~panel) +
+  coord_equal() +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none", panel.grid = element_blank(), strip.text = element_text(face = "bold"))
+```
 :::
 
-::: {.fragment}
-- Software handles the math
-- Finds most likely parameters
+::: {.column width="42%"}
+::: {.incremental}
+- The model turns its parameters into a full covariance matrix Σ(θ)
+- Estimation moves θ until Σ(θ) is as close to S as the model allows
+- ML measures "close" in a way that weights each element by how precisely it is known --- the formula lives in the notes
+- What remains is the **residual** S − Σ(θ): misfit you can *see*
+:::
 :::
 
-::: {.fragment}
-::: {.callout-important}
-You don't need to memorize this! The key idea: **ML finds the parameters that make the observed data most likely under the model.**
-:::
-:::
+::::
 
 ::: {.notes}
-Show the formula but immediately reassure: you don't need to memorize this. The key idea is that ML finds the parameter values that maximize the likelihood of observing the data given the model. The software handles the optimization --- we just need to understand what it's doing conceptually.
+No formula on the slide, on purpose. Left: the observed correlation matrix of the nine Holzinger-Swineford tests; right: what the fitted three-factor model implies. Estimation is the search for parameter values that make the right panel look as much like the left panel as the model's structure allows -- and the structure is restrictive: within a block the implied correlations are products of two loadings, across blocks products of two loadings and a factor correlation (Day 1, path tracing). ML defines "as much like" through the likelihood: it finds the theta under which the observed data are most probable, which for multivariate normal data is equivalent to minimising F_ML = log|Sigma(theta)| + tr(S Sigma(theta)^-1) - log|S| - p. Students never need that expression; they need the picture: two matrices, one gap. The gap is what the next section quantifies (globally, chi-square and the fit indices) and what the local-fit slide shows element by element.
 :::
 
 ## Prerequisites for ML Estimation {.smaller .center-v}
@@ -230,6 +264,117 @@ Show the formula but immediately reassure: you don't need to memorize this. The 
 ML assumes multivariate normality. In practice, psychological data is often somewhat non-normal. With 5+ point Likert scales, ML works reasonably well. For severely non-normal data, use MLR which provides robust standard errors and a scaled chi-square test. For categorical data (binary or ordinal with few levels), use WLSMV instead.
 :::
 
+## Which estimator? One table {.small .center-v}
+
+| Your indicators | Estimator | lavaan | Report |
+|---|---|---|---|
+| continuous, roughly normal | ML | default | $\chi^2$, CFI, RMSEA, SRMR |
+| continuous, skewed or heavy-tailed | MLR (robust SE, scaled $\chi^2$) | `estimator = "MLR"` | `.scaled` / `.robust` versions |
+| ordinal, ≥ 5 categories, mild skew | MLR is acceptable | `estimator = "MLR"` | as above |
+| ordinal, ≤ 4 categories, binary, or ceiling/floor | WLSMV on polychorics | `ordered = TRUE` | `.scaled` versions; thresholds |
+| small N, boundary estimates, prior knowledge | Bayesian (blavaan) | `bcfa()` / `bsem()` | PPp, LOO/WAIC, credible intervals |
+
+::: {.fragment}
+::: {.callout-note}
+Missing data: `missing = "fiml"` with ML / MLR (next slide); WLSMV needs pairwise deletion or imputation.
+:::
+:::
+
+::: {.notes}
+Everything about estimators on one slide so students have one place to look. The decision follows the data type, not the fit you would like. ML is the default and fine for continuous, roughly normal indicators. MLR keeps the ML estimates and repairs the standard errors and the chi-square when normality fails -- for most questionnaire data with five or more categories this is the workhorse, and there is no cost to using it by default. Fewer categories, binary items, or strong ceilings: the threshold model with WLSMV (Module C). Bayesian estimation is the topic of Module D and earns its keep in three situations: small samples, boundary estimates such as negative variances, and genuine prior information. The report column matters: whatever you choose, report the fit statistics that belong to that estimator.
+:::
+
+---
+
+## How many participants? {.small .split}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+**N needed for a stable latent correlation** (corridor ±.10, 80% confidence; Kretzschmar & Gignac, 2019, Table 1)
+
+| Reliability $\omega$ | $\rho$ = .20 | $\rho$ = .30 | $\rho$ = .50 |
+|:--:|:--:|:--:|:--:|
+| .50 | 970 | 940 | 870 |
+| .70 | **490** | 450 | 370 |
+| .90 | 250 | 220 | 180 |
+| 1.00 | 220 | 190 | 130 |
+
+::: {.small}
+Observed correlations stabilize at about N = 250 (Schönbrodt & Perugini, 2013). Latent ones do not: the model *corrects* for unreliability, and pays for it with variance.
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+**Rules of thumb are not a justification.**
+
+- "N > 200" or "5–10 per parameter" came from simulations with good indicators
+- With $\omega \approx .70$ (typical) and a modest correlation, plan for **≈ 500**
+- Assignment data: N = 1280 --- comfortable
+:::
+
+::: {.fragment}
+::: {.callout-note}
+Next slide: a formal a-priori power analysis with `semPower`.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+Sample size appears here, not in a footnote, because it is where students' plans go wrong. Kretzschmar and Gignac (2019, in the background literature) re-ran Schoenbrodt and Perugini's corridor-of-stability simulation for latent correlations between two 3-indicator factors: with perfect reliability the latent correlation stabilizes at the same N as an observed one, about 220. With omega = .70 -- the textbook minimum -- you need about 490 for rho = .20, and with omega = .50 roughly a thousand. The correction for attenuation is not free: the disattenuated estimate has a larger standard error than the observed correlation it corrects. The right response is not despair but planning: the next slide does it formally.
+:::
+
+---
+
+## Power analysis for SEM: `semPower` {.small .split}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```r
+# 1. the world you expect: r = .20, loadings .70
+pop <- 'f1 =~ .7*x1 + .7*x2 + .7*x3
+        f2 =~ .7*x4 + .7*x5 + .7*x6
+        f1 ~~ .2*f2'
+Sigma <- fitted(sem(pop))$cov
+# 2. how badly does H0 (r = 0) misfit it?
+h0 <- 'f1 =~ x1 + x2 + x3
+       f2 =~ x4 + x5 + x6
+       f1 ~~ 0*f2'
+F0 <- 2 * fitMeasures(sem(h0, sample.cov = Sigma,
+                          sample.nobs = 1e6), "fmin")
+# 3. N such that N * F0 gives 80% power
+semPower.aPriori(effect = F0, effect.measure = "F0",
+                 df = 1, alpha = .05, power = .80)
+```
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+| Loadings | Required N |
+|:--:|:--:|
+| .50 | 783 |
+| .70 | 354 |
+| .90 | 226 |
+:::
+
+::: {.fragment}
+- Same logic for "is $\rho$ = .60 different from 1?" (assignment RQ1), for a regression path, or for RMSEA-based model fit
+- Report the analysis in the methods (checklist item 7)
+:::
+:::
+
+::::
+
+::: {.notes}
+semPower (Moshagen and Bader, 2024, in the background literature) does a-priori, post-hoc and compromise power analysis for SEM. The three steps on the slide are the whole logic of SEM power, so walk through them rather than hiding them behind a wrapper: (1) write down the population model you expect and get its covariance matrix; (2) fit the null-hypothesis model to that matrix -- the misfit F0 is the effect size, it does not depend on N; (3) the chi-square noncentrality is N times F0, so semPower solves for the N that gives 80 percent power at 1 df. (semPower's convenience wrapper semPower.powerCFA does the same in one call, but in the current package version it fails with our lavaan, hence the explicit route.) The table shows how strongly the answer depends on measurement quality -- 783 with loadings of .5, 226 with .9 -- which is the Kretzschmar and Gignac message in power-analysis clothing; 783 is also the worked example in the semPower paper. For the assignment: the same logic with H0 "r = 1" and r = .60 shows RQ1 is very well powered at N = 1280; the interesting power question is usually a structural path, not a correlation.
+:::
+
+---
+
 ## Fitting SEM in lavaan {.smaller .split}
 
 :::: {.columns}
@@ -237,9 +382,11 @@ ML assumes multivariate normality. In practice, psychological data is often some
 ::: {.column width="45%"}
 ### Functions & Data Input
 
+::: {.fragment}
 - `cfa()` or `sem()`
 - `missing = "fiml"` recommended
 - Input: raw data or cov matrix + N
+:::
 :::
 
 ::: {.column width="55%"}
@@ -253,8 +400,10 @@ fit <- sem(model, data,
 )
 ```
 
+::: {.fragment}
 ::: {.callout-important}
 Use `missing = "fiml"` for **Full Information Maximum Likelihood** --- handles missing data without listwise deletion.
+:::
 :::
 :::
 
@@ -262,6 +411,46 @@ Use `missing = "fiml"` for **Full Information Maximum Likelihood** --- handles m
 
 ::: {.notes}
 Show the key arguments. std.lv=TRUE standardizes latent variables. The estimator argument selects the discrepancy function. missing='fiml' is important --- it uses all available data rather than deleting cases with any missing values. Sample size rules of thumb: at least 5 observations per parameter (Bentler & Chou, 1987), better N > 200 (Hoyle, 1995), best is simulation-based power analysis with semPower2.
+:::
+
+## Missing data: what FIML does and does not fix {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```r
+fit <- cfa(model, data = dat,
+           missing = "fiml")
+
+# who is missing what?
+colSums(is.na(dat[, items]))
+lavInspect(fit, "coverage")   # pairwise N
+
+# make MAR more plausible:
+# add variables that predict missingness
+library(semTools)
+fit_aux <- cfa.auxiliary(model, data = dat,
+                         aux = c("age", "site"))
+```
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+- **Listwise deletion** (the default without `missing =`) throws away every case with one gap --- biased unless missing completely at random
+- **FIML** uses every observed value; each case contributes what it has
+- Assumes **missing at random**: the gaps may depend on the *observed* variables, not on the missing value itself
+- **Auxiliary variables** that predict who is missing make that assumption more credible
+:::
+
+::: {.fragment}
+Assignment data: 145 of 1280 participants miss at least one task --- say what you assumed.
+:::
+:::
+
+::::
+
+::: {.notes}
+A switch on the previous slide deserves a slide of its own. Without missing = "fiml", lavaan drops every participant with a single missing score -- in the assignment data that is 145 people, and it is unbiased only if the gaps are missing completely at random. FIML keeps everybody: the likelihood is built case by case from whatever each case has, which is unbiased under the weaker assumption that missingness depends on observed variables only (MAR). Two practical moves: check the coverage matrix so you know where the gaps are, and include auxiliary variables -- things that predict who is missing, like age or site -- which semTools does with cfa.auxiliary() without putting them in the model. What FIML cannot fix: gaps that depend on the missing value itself (a participant who skips the hardest task because they would score low). Bollen (2026, Chapter 2.5) covers the taxonomy; for the assignment the requirement is simply that students name their assumption.
 :::
 
 ## {.question-slide}
@@ -286,7 +475,7 @@ Retrieval check closing Wave 1: ML minimizes the discrepancy F between the model
 Transition to fit evaluation. We've fitted the model --- now how do we know if it's any good? This is Wave 2.
 :::
 
-## The Problem: $F_{\min} > 0$ {.smaller .center-v}
+## The Problem: $F_{\min} > 0$ {.center-v}
 
 ::: {.formula-box}
 After fitting, always some discrepancy remains: $F_{\min} > 0$
@@ -328,7 +517,7 @@ Finite sample
 Even a correctly specified model won't fit perfectly because of sampling error. The question is: is the misfit small enough to be explained by chance, or is the model fundamentally wrong? This is the core problem that fit indices try to solve.
 :::
 
-## $\chi^2$ Test --- The Formula {.smaller .center-v}
+## $\chi^2$ Test --- The Formula {.center-v}
 
 ::: {.formula-box}
 $$\chi^2 = (N-1) \cdot F_{\min} \sim \chi^2(df)$$
@@ -355,51 +544,57 @@ Same model, same $F_{\min}$ --- **different verdict:**
 :::: {.columns}
 
 ::: {.column width="33%"}
+::: {.fragment}
 <div style="background: #ecf6d6; border: 2px solid #7ca023; padding: 1em; border-radius: 6px; text-align: center;">
 
 **N = 50**
 
-$\chi^2$ = 0.98, p = .45
+$\chi^2$(24) = 2.45, p ≈ 1.00
 
 [Pass]{.fit-good}
 
 </div>
 :::
+:::
 
 ::: {.column width="33%"}
+::: {.fragment}
 <div style="background: #fff4da; border: 2px solid #f3ab00; padding: 1em; border-radius: 6px; text-align: center;">
 
 **N = 500**
 
-$\chi^2$ = 9.98, p = .03
+$\chi^2$(24) = 24.95, p = .41
 
-[Borderline]{.fit-acceptable}
+[Pass]{.fit-acceptable}
 
 </div>
 :::
+:::
 
 ::: {.column width="33%"}
+::: {.fragment}
 <div style="background: #fbe6ec; border: 2px solid #bf0d3e; padding: 1em; border-radius: 6px; text-align: center;">
 
 **N = 5,000**
 
-$\chi^2$ = 99.8, p < .001
+$\chi^2$(24) = 249.95, p < .001
 
 [Reject]{.fit-poor}
 
 </div>
+:::
 :::
 
 ::::
 
 ::: {.fragment}
 ::: {.callout-important}
-**Any model rejected eventually.** This is why we need approximate fit indices.
+**Any model rejected eventually.** Same $F_{\min}$ = 0.05, same df = 24 --- and in all three cases RMSEA = $\sqrt{0.05/24}$ = .046. This is why we need approximate fit indices.
 :::
 :::
 
 ::: {.notes}
-This is the interactive chi-square slide. Walk through: same model, same misspecification --- the only thing that changes is N. The chi-square is directly proportional to sample size. A trivially misspecified model will be rejected with large N. This is why we need approximate fit indices like RMSEA and CFI that are less sensitive to sample size.
+Walk through: same model, same misspecification (F_min = 0.05 with df = 24) --- the only thing that changes is N. Chi-square = (N - 1) * F_min, so it is directly proportional to sample size: 49 * 0.05 = 2.45, 499 * 0.05 = 24.95, 4999 * 0.05 = 249.95 against a critical value of 36.4. A trivially misspecified model will be rejected with large N. The callout already plants the next idea: F_min per df does not change with N, and that quantity is RMSEA.
 :::
 
 ## $\chi^2$ Sensitivity: Interactive Demo {.smaller .scrollable}
@@ -412,7 +607,7 @@ jStat = require("jstat@1.9.6")
 ```{ojs}
 //| echo: false
 viewof sampleSize = Inputs.range([20, 5000], {value: 200, step: 10, label: "Sample Size (N)"})
-viewof fMin = Inputs.range([0, 0.1], {value: 0.02, step: 0.002, label: "F_min (misfit)"})
+viewof fMin = Inputs.range([0, 0.1], {value: 0.05, step: 0.002, label: "F_min (misfit)"})
 ```
 
 ```{ojs}
@@ -442,7 +637,7 @@ viewof fMin = Inputs.range([0, 0.1], {value: 0.02, step: 0.002, label: "F_min (m
 ```
 
 ::: {.notes}
-This interactive demo lets students manipulate sample size and model misfit directly. The key insight: with the same degree of misfit, increasing N will eventually reject the model. Try setting F_min to a small value like 0.02 and sliding N from 50 to 5000 --- watch the verdict flip from pass to reject. This is the fundamental limitation of the chi-square test. The next (uncounted) slide is a static version of this demo for the PDF handout --- skip it live.
+This interactive demo lets students manipulate sample size and model misfit directly. The key insight: with the same degree of misfit, increasing N will eventually reject the model. With the default F_min = 0.05 (the value from the previous slide), slide N from 50 to 5000 --- the verdict flips from pass to reject at roughly N = 730. Then lower F_min to 0.02 and show that the flip only moves later; it never disappears. This is the fundamental limitation of the chi-square test. The next (uncounted) slide is a static version of this demo for the PDF handout --- skip it live.
 :::
 
 ## $\chi^2$ Sensitivity: Static View {visibility="uncounted" .center-v}
@@ -484,9 +679,11 @@ Static fallback for the PDF handout (uncounted). Live sessions use the interacti
 :::: {.columns}
 
 ::: {.column width="40%"}
+::: {.fragment}
 - Misfit per degree of freedom
 - Rewards model parsimony
 - Report 90% CI always
+:::
 :::
 
 ::: {.column width="60%"}
@@ -520,9 +717,11 @@ RMSEA adjusts for model complexity --- a more complex model needs to fit proport
 :::: {.columns}
 
 ::: {.column width="40%"}
+::: {.fragment}
 - Compared to null model
 - Range 0 to 1
 - Not complexity-sensitive
+:::
 :::
 
 ::: {.column width="60%"}
@@ -572,13 +771,66 @@ CFI compares your model to the worst possible model (null model where nothing co
 
 </div>
 
+::: {.fragment}
 ::: {.callout-important}
 **Guidelines, not strict rules.** Optimal cutoffs depend on the specific model (Hu & Bentler, 1999; Niemand & Mai, 2018). Use **multiple indices** and look for convergent evidence.
+:::
 :::
 
 ::: {.notes}
 Present the table as a quick reference. Emphasize these are conventional guidelines, not hard rules. Hu and Bentler (1999) proposed these cutoffs based on specific simulation conditions that may not match your data. Niemand and Mai (2018) showed cutoffs are context-dependent. The key principle: use multiple indices and look for convergent evidence of good or poor fit.
 :::
+
+## Local fit: *where* does the model fail? {.small .split}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 6
+#| fig-height: 4.6
+#| fig-dpi: 150
+suppressMessages({library(lavaan); library(ggplot2)})
+hs_fit <- cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+              data = HolzingerSwineford1939, std.lv = TRUE)
+z <- lavResiduals(hs_fit)$cov.z
+d <- as.data.frame(as.table(z)); names(d) <- c("row", "col", "z")
+d <- d[as.integer(d$row) >= as.integer(d$col), ]
+d$row <- factor(d$row, levels = rev(paste0("x", 1:9)))
+ggplot(d, aes(col, row, fill = z)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.1f", z), fontface = ifelse(abs(z) > 2, "bold", "plain")), size = 2.8) +
+  scale_fill_gradient2(low = "#fc4c02", mid = "white", high = "#0028a5", midpoint = 0, limits = c(-4, 4)) +
+  coord_equal() +
+  labs(x = NULL, y = NULL, title = "Standardized residuals, S − Σ(θ̂)") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none", panel.grid = element_blank())
+```
+:::
+
+::: {.column width="45%"}
+```r
+lavResiduals(fit)$cov.z   # standardized
+lavResiduals(fit)$summary # SRMR family
+```
+
+::: {.incremental}
+- Global indices summarise the gap in one number; residuals show **which covariances** the model gets wrong
+- |z| > 2: the model under- or over-predicts that pair
+- Here: x7–x8 (speed) under-predicted, x9 pulled toward the visual tests
+- Where a residual sits tells you *what kind* of respecification would help --- and whether it is defensible
+:::
+:::
+
+::::
+
+::: {.notes}
+Bollen's main diagnostic, and the answer to the troubleshooting question "poor fit -- now what?". A standardized residual is the difference between an observed and a model-implied covariance divided by its standard error, so |z| > 2 marks a pair the model cannot reproduce. Read the map with the students: the speed block has x7 and x8 correlating more than the model allows, and x9 shares something with the visual tests (x1 in particular) -- which is exactly what the modification indices will suggest this afternoon as a cross-loading of x9 on visual. The residual matrix tells you where the problem is; theory tells you whether you may do anything about it. SRMR is nothing but the average of these residuals, which is why it belongs in the report next to the incremental indices.
+:::
+
+---
 
 ## {.question-slide}
 
@@ -596,7 +848,7 @@ Retrieval check closing Wave 2: chi-square = (N-1) * F_min, so the SAME residual
 
 ---
 
-## Model Comparison --- Nested Models {.smaller .split}
+## Model Comparison --- Nested Models {.smaller .split .dg-fill}
 
 :::: {.columns}
 
@@ -624,11 +876,15 @@ digraph nested {
 lavTestLRT(fit1, fit2)
 ```
 
+::: {.fragment}
 - Likelihood ratio test (LRT)
 - One model constrains another
+:::
 
+::: {.fragment}
 ::: {.callout-note}
 $p < .05$: Constraint worsens fit significantly $\rightarrow$ keep the more complex model.
+:::
 :::
 :::
 
@@ -644,9 +900,11 @@ For nested models (one is a restricted version of the other), use the likelihood
 $$\text{AIC} = 2q - 2\text{LL} \qquad \qquad \text{BIC} = q \cdot \log(N) - 2\text{LL}$$
 :::
 
+::: {.fragment}
 - AIC penalizes parameters
 - BIC penalizes more strongly
 - Not CFI/RMSEA for comparison
+:::
 
 ::: {.fragment}
 ::: {.callout-important}
@@ -658,7 +916,51 @@ $$\text{AIC} = 2q - 2\text{LL} \qquad \qquad \text{BIC} = q \cdot \log(N) - 2\te
 For non-nested models (e.g., bifactor vs. hierarchical), use information criteria. AIC favors fit, BIC favors parsimony. They may disagree --- report both. Important: CFI and RMSEA describe how well a single model fits, but they are not designed for comparing models against each other. Use AIC/BIC or LRT for that purpose.
 :::
 
-## Parameter Significance {.smaller .split}
+## Testing a claim with a constraint {.small .split}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```r
+# free: two predictors, two coefficients
+m_free  <- '
+  REA ~ WMC + UPD
+'
+# claim: they contribute equally
+m_equal <- '
+  REA ~ b*WMC + b*UPD
+'
+fit_free  <- sem(m_free,  data = dat)
+fit_equal <- sem(m_equal, data = dat)
+
+lavTestLRT(fit_equal, fit_free)
+```
+:::
+
+::: {.column width="45%"}
+::: {.incremental}
+- Same label = same value: an **equality constraint**
+- The constrained model is **nested** in the free one → LRT with 1 df
+- Significant → the claim of equality is rejected
+- Works for *any* claim you can write as a restriction: equal loadings, zero path, equal means
+:::
+
+::: {.fragment}
+::: {.callout-note}
+"Which predictor is stronger?" is answered by a test, not by comparing two βs by eye. This is assignment RQ2.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+Model comparison is not only about choosing between factor structures; it is how you test substantive claims inside one model. The pattern: write the hypothesis as a restriction (two paths equal, a path zero, two groups' loadings equal), fit both versions, LRT. Students have already seen the same mechanism twice today without naming it -- the nested factor models, and tomorrow the invariance ladder is exactly this. Assignment RQ2 asks whether WMC and Updating contribute equally to reasoning: eyeballing .38 versus .61 is not an answer; the constrained model is.
+:::
+
+---
+
+## Parameter Significance {.small .split}
 
 :::: {.columns}
 
@@ -679,17 +981,19 @@ $H_0$: parameter = 0
 | Result | Action |
 |--------|--------|
 | $p < .05$ | Parameter significantly $\neq$ 0 |
-| $p > .05$ | Non-significant? Fix to zero |
+| $p > .05$ | Not distinguishable from 0 --- report it, do not prune on $p$ |
 
+::: {.fragment}
 ::: {.callout-note}
-After finding good global fit, always check individual parameter estimates for significance and interpretability.
+After finding good global fit, always check individual parameter estimates for size, sign, and plausibility --- not only significance.
+:::
 :::
 :::
 
 ::::
 
 ::: {.notes}
-After finding a well-fitting model, check that individual parameters are sensible. Each parameter is tested against the null hypothesis that it equals zero. Non-significant parameters may be candidates for removal --- fix them to zero and re-estimate. This simplifies the model without significantly worsening fit.
+After finding a well-fitting model, check that individual parameters are sensible: right sign, plausible size, standard errors that are not absurdly large. Each parameter is also tested against the null hypothesis that it equals zero. A non-significant parameter is not evidence that it IS zero, and dropping parameters because p > .05 is data-driven respecification --- the same capitalisation on chance we warn about with modification indices this afternoon. Keep theoretically motivated paths whether or not they reach significance, and report them.
 :::
 
 ## Heywood Cases {.smaller .center-v}
@@ -730,6 +1034,7 @@ Connect back to the Einstieg (slide 2): "Remember the model with CFI = 0.99? Thi
 2. **Fit 4 competing models** and extract fit indices
 3. **Build a comparison table** ($\chi^2$, df, p, CFI, RMSEA, AIC, BIC)
 4. **Interpret:** Which model wins and why?
+5. **Local fit:** `lavResiduals()` --- where does the losing model fail?
 
 ```r
 # compare fit across models
@@ -754,19 +1059,19 @@ Students work through Exercise 5. The key learning: (1) the generating model sho
 
 ## End-of-Morning Summary {.center-v}
 
-::: {.hex-cluster}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 Day 2 AM
 :::
-::: {.hex .pos-nw}
+::: {.hex .pos-nw .fragment}
 ML\
 minimizes\
 discrepancy
 :::
-::: {.hex .pos-ne}
+::: {.hex .pos-ne .fragment}
 χ² scales with N
 :::
-::: {.hex .pos-s}
+::: {.hex .pos-s .fragment}
 compare: LRT · AIC · BIC
 :::
 :::

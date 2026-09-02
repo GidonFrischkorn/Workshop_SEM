@@ -5,7 +5,7 @@
 # final fragment state; uncounted static-fallback slides stand in for the
 # OJS demos; editable chrome is hidden via the navigator.webdriver hook in
 # assets/uzh-badge.html.
-# Usage: ./export_pdf_handout.sh [deck-basename ...]  (default: all 9 decks)
+# Usage: ./export_pdf_handout.sh [deck-basename ...]  (default: all 8 active decks)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -23,8 +23,7 @@ DECKS=("$@")
 if [ ${#DECKS[@]} -eq 0 ]; then
   DECKS=(01_WhySEM_ModelSpecification 02_CFA_FactorStructures
          03_ModelFitting_Evaluation 04_Mediation_Invariance_Troubleshooting
-         05_BayesianSEM_Reporting 06_Assignment
-         07A_RegressionAsSEM 07B_DAGs_CausalSEM 07D_BayesianSEM)
+         06_Assignment 07B_DAGs_CausalSEM 07C_OrdinalIndicators 07D_BayesianSEM)
 fi
 
 for deck in "${DECKS[@]}"; do

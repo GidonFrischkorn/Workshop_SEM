@@ -32,32 +32,455 @@ execute:
   eval: false
 ---
 
-## Afternoon Overview {.center-v}
+## Afternoon Overview {.center-v .tbl-lg}
 
 | Time | Activity |
 |------|----------|
-| 13:00 -- 13:30 | Assignment briefing |
-| 13:30 -- 14:30 | Exercise 9: Kickstart (scaffolded) |
-| 14:30 -- 14:45 | Break |
-| 14:45 -- 16:15 | Exercise 10: Independent work |
-| 16:15 -- 16:45 | Student presentations |
-| 16:45 -- 17:00 | Wrap-up & Q&A |
+| 13:00 -- 13:20 | Troubleshooting SEM (demo) |
+| 13:20 -- 13:35 | Reporting SEM results |
+| 13:35 -- 13:50 | Assignment briefing |
+| 13:50 -- 14:50 | Exercise 9: Kickstart (scaffolded) |
+| 14:50 -- 15:05 | Break |
+| 15:05 -- 15:45 | Exercise 10: Independent work |
+| 15:45 -- 16:00 | Presentations & wrap-up |
+
+::: {.small}
+**By 16:00 you can:** diagnose the four common failures · report an SEM so that a reader can reproduce it · run the assignment pipeline from data to structural model
+:::
 
 ::: {.notes}
-The whole afternoon is dedicated to the assignment. Briefing first, then guided walk-through, then independent work with instructor support. The goal is that you leave today with a solid start on your assignment.
+The afternoon opens with the two things students need before touching their own analysis: the troubleshooting demo and the reporting guidelines. Then briefing, guided walk-through, and independent work with instructor support. The goal is that you leave today with a solid start on your assignment.
 
-DREHBUCH Wed PM: briefing (30': RQs, data, deliverables, grading) -> Ex 9 scaffolded (60', follow the 7-step pipeline) -> break -> Ex 10 independent (90') -> presentations (30': each student states model, challenge, result) -> wrap-up. The presentations are the final Ausatmen: articulating their own analysis is the deepest consolidation of the workshop.
+DREHBUCH Wed PM: troubleshooting demo (20') -> reporting (15') -> briefing (15': RQs, data, deliverables, grading) -> Ex 9 scaffolded (60', follow the 7-step pipeline) -> break -> Ex 10 independent (40') -> presentations (15': three or four volunteers state model, challenge, result) -> wrap-up. The presentations are the final Ausatmen: articulating their own analysis is the deepest consolidation of the workshop.
+:::
+
+## Have you seen this? {.center-v .code-lg}
+
+<br>
+
+::: {.callout-important}
+```
+lavaan WARNING: the optimizer warns that a solution has NOT been found!
+```
+:::
+
+::: {.notes}
+This is the Einstieg for the Wednesday afternoon. Almost every SEM practitioner has seen this warning at some point. It is discouraging but not the end of the world. This 20-minute demo covers the four most common problems in SEM and what to do about each, right before students meet them in the assignment data. FLEX SLIDES (skip under time pressure, they are self-contained reference): Item Parceling, Outliers and Influential Cases, Modification Indices: What?.
 :::
 
 ---
 
-## What elements do you notice? {.smaller .center-v}
+## {.section-divider}
 
-> The three-factor CFA was estimated using the `lavaan` package (v0.6-19; Rosseel, 2012) with [maximum likelihood estimation and full-information maximum likelihood for missing data]{style="background-color: #ecf6d6;"} (`missing = 'fiml'`). The model showed [acceptable fit]{style="background-color: #ecf0f9;"}: $\chi^2$(24) = 85.31, *p* < .001, [CFI = .931, TLI = .896, RMSEA = .092, 90% CI [.071, .114], SRMR = .065]{style="background-color: #ecf0f9;"}. [Standardized factor loadings ranged from .42 to .85]{style="background-color: #fff4da;"}, with all loadings significant at *p* < .001. [The latent correlation between Visual and Textual was *r* = .41]{style="background-color: #dbf4f9;"}, while Speed showed weaker associations with both Visual (*r* = .26) and Textual (*r* = .17).
+### Troubleshooting SEM
 
 ::: {.notes}
-Callback to the morning's reporting section. Show the paragraph first without highlights, then ask students to identify the key elements. Then reveal the color coding: green = estimator and missing data handling, blue = fit indices with CIs, yellow = loading range, cyan = factor correlations. Transition: "Your assignment should contain all these elements. Let's look at what you need to do."
+This final section covers the practical problems you will encounter when fitting SEM models. These tips feed directly into the assignment work this afternoon. No separate exercise here -- this is a demo-lecture with live examples of what can go wrong and how to fix it.
 :::
+
+---
+
+## Four Common Problems {.center-v}
+
+::: {.hex-cluster .c4}
+::: {.hex .anchor .pos-c}
+Trouble-shooting
+:::
+::: {.hex .berry .pos-nw .fragment}
+non-convergence
+:::
+::: {.hex .berry .pos-ne .fragment}
+Heywood cases
+:::
+::: {.hex .berry .pos-sw .fragment}
+poor fit
+:::
+::: {.hex .berry .pos-se .fragment}
+n.s. parameters
+:::
+:::
+
+::: {.notes}
+These are the four most common problems you will encounter. We will discuss strategies for each. The key principle: do not panic. Most problems have systematic solutions. We will go through each one with symptoms and solutions. Remember that every SEM researcher has encountered these problems many times. They are not signs that you are doing something wrong -- they are part of the normal workflow.
+:::
+
+---
+
+## Non-Convergence: Symptoms {.center-v}
+
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+non-\
+convergence
+:::
+::: {.hex .pos-nw .fragment}
+"no\
+convergence"\
+warning
+:::
+::: {.hex .pos-ne .fragment}
+huge SEs
+:::
+::: {.hex .pos-s .fragment}
+unstable estimates
+:::
+:::
+
+::: {.notes}
+Non-convergence means the optimizer could not find a stable set of parameter estimates. The most obvious symptom is the explicit warning message. But sometimes the model technically converges but produces enormous standard errors -- orders of magnitude larger than the estimates themselves. Another red flag is instability: if you run the model with slightly different starting values and get very different results, the solution is not trustworthy. All three symptoms point to the same underlying issue: the model is too complex for the data, or there is an identification problem.
+:::
+
+---
+
+## Non-Convergence: Solutions {.center-v}
+
+::: {.fragment}
+1. **More iterations:** `control = list(iter.max = 10000)`
+:::
+
+::: {.fragment}
+2. **Starting values:** `start = "simple"`
+:::
+
+::: {.fragment}
+3. **Simplify model** (fewer parameters)
+:::
+
+::: {.fragment}
+4. **3+ indicators** per factor
+:::
+
+::: {.fragment}
+5. **Try Bayesian** estimation (Module D)
+:::
+
+::: {.notes}
+Start with the simplest solution: maybe the optimizer just needed more iterations. If that does not work, try providing starting values -- lavaan's default "simple" starting values are often good enough. The most common real fix is simplifying the model: remove paths that are not essential, reduce the number of factors, or use item parcels. A factor with only two indicators is barely identified and prone to convergence failures -- aim for at least three. Finally, Bayesian estimation with informative priors can regularize the solution and avoid convergence issues entirely (Module D this morning).
+:::
+
+---
+
+## Heywood Cases: What? {.split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="40%"}
+
+::: {.fragment}
+Negative variance estimate
+:::
+
+::: {.fragment}
+Correlation exceeds 1.0
+:::
+
+:::
+
+::: {.column width="60%"}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph heywood {
+  node [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  F [label="F", pos="2,2.5!", shape=ellipse, width=1.0, height=0.7,
+     style="", color="black", penwidth=1.5, fontsize=13];
+
+  x1 [label="x1", pos="0.5,0.8!", shape=box, width=0.6, height=0.4,
+      style="", color="black", penwidth=1.0];
+  x2 [label="x2", pos="2,0.8!", shape=box, width=0.6, height=0.4,
+      style="", color="black", penwidth=1.0];
+  x3 [label="x3", pos="3.5,0.8!", shape=box, width=0.6, height=0.4,
+      style=filled, fillcolor="white", color="black", penwidth=2.0];
+
+  F -> x1; F -> x2;
+  F -> x3 [color="black", penwidth=2.0];
+
+  // Negative residual
+  neg [label="θ₃ < 0", pos="3.5,0!", shape=plaintext, fontsize=10,
+       fontcolor="#333333"];
+}
+```
+
+:::
+
+::::
+
+::: {.notes}
+A Heywood case occurs when a variance estimate is negative -- which is impossible in reality. It means the model says the factor explains more than 100 percent of an indicator's variance. The diagram shows indicator x3 highlighted with a negative residual variance. This can also manifest as a correlation exceeding 1.0 between two factors. Common causes: too few indicators per factor, factors that are empirically indistinguishable and should be merged, small sample sizes, or model misspecification. Never ignore Heywood cases, even if overall fit looks acceptable.
+:::
+
+---
+
+## Heywood Cases: What To Do {.center-v .dg-xl}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph heywood_decision {
+  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
+  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
+  rankdir=TB;
+
+  problem [label="Negative variance\ndetected", width=2.6];
+  test [label="Significantly\n< 0?", shape=diamond, width=2.2];
+  fix [label="Fix variance to zero\n(boundary estimate)", width=2.6];
+  recon [label="Reconsider model\nstructure", width=2.6];
+  merge [label="Merge overlapping\nfactors", width=2.4];
+  bayes [label="Bayesian priors\non variances", width=2.4];
+
+  problem -> test;
+  test -> fix [label="p > .05"];
+  test -> recon [label="p < .05"];
+  recon -> merge;
+  recon -> bayes;
+}
+```
+
+::: {.notes}
+The key question is whether the negative variance is statistically significant. If the estimate is not significantly different from zero (p > .05), you can fix it to zero -- it is essentially a boundary estimate caused by sampling variability. If it IS significantly negative (p < .05), the model is likely misspecified. Consider merging factors that correlate above .90, or use Bayesian estimation with informative priors that prevent variances from going negative.
+:::
+
+---
+
+## Modification Indices: What? {.center-v .code-lg}
+
+```r
+# Get top modification indices
+modindices(fit, sort. = TRUE,
+           minimum.value = 10)
+```
+
+<br>
+
+::: {.fragment}
+Expected $\chi^2$ improvement
+:::
+
+::: {.notes}
+Modification indices tell you how much the chi-square statistic would improve if you freed a currently constrained parameter. The modindices function in lavaan returns a table sorted by the expected improvement. The minimum.value argument filters out trivially small indices. Each MI represents the expected drop in chi-square if that one parameter were freed. They are useful diagnostic tools but dangerous if used blindly. The next slide covers the critical judgment call of when to follow versus resist them.
+:::
+
+---
+
+## Modification Indices: Follow or Resist {.split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+### [Follow]{style="color:#7ca023; font-weight:700;"}
+
+::: {.fragment}
+Same item, different time
+:::
+
+::: {.fragment}
+Theory-driven cross-loading
+:::
+
+:::
+
+::: {.column width="50%"}
+
+### [Resist]{style="color:#bf0d3e; font-weight:700;"}
+
+::: {.fragment}
+No theoretical basis
+:::
+
+::: {.fragment}
+Many changes = exploratory
+:::
+
+:::
+
+::::
+
+::: {.notes}
+This is perhaps the most important judgment call in SEM practice. Follow a modification index when the freed parameter makes theoretical sense. Residual correlations between the same items measured at different time points are the classic example -- their errors should correlate because they share method variance. A cross-loading suggested by prior theory is also acceptable. But resist the temptation to free parameters just because the MI is large. Data-driven modifications with no theoretical basis capitalize on chance. If you free many parameters one at a time, you have transformed your confirmatory analysis into an exploratory one. Report all modifications transparently.
+:::
+
+---
+
+## Step-by-Step Model Building {.center-v .dg-fill}
+
+::: {.hexes}
+::: {.hex .anchor .fragment}
+1 · each construct
+:::
+::: {.hex .fragment}
+2 · combined CFA
+:::
+::: {.hex .fragment}
+3 · structural paths
+:::
+:::
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph strategy {
+  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
+  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
+  rankdir=LR;
+
+  fit [label="Fit current\nmodel"];
+  check [label="Fit OK?\nEstimates OK?", shape=diamond];
+  fix [label="Fix: weak items,\noverlapping factors"];
+  next [label="Next phase", penwidth=1.5];
+
+  fit -> check;
+  check -> next [label="Yes"];
+  check -> fix [label="No"];
+  fix -> fit;
+}
+```
+
+::: {.small .fragment style="text-align: center;"}
+the same fit → check → fix loop runs at every phase
+:::
+
+::: {.notes}
+This is the strategy I recommend for the assignment. Do not try to fit the full structural model all at once. Three phases: separate measurement models for each construct, then one combined CFA, and only then the structural paths -- the regressions between latent variables. At every phase you run the same loop: fit, check loadings and fit, fix problems (weak items, overlapping factors, justified covariances) before moving on. This way, if something goes wrong, you know exactly where the problem is. Is it the measurement of one particular construct, or the structural relationships? This step-by-step approach saves enormous amounts of debugging time.
+:::
+
+---
+
+## Item Parceling {.statement}
+
+::: {.fragment}
+**Aggregate items into parcels.**
+:::
+
+::: {.fragment}
+Worth considering with 8+ items per factor — not needed for the assignment data.
+:::
+
+::: {.fragment}
+*Reference: Little et al. (2002)*
+:::
+
+::: {.notes}
+Item parceling means averaging groups of items before running SEM. For example, instead of 12 items loading on one factor, create 4 parcels of 3 items each. This simplifies the model and often improves fit and convergence. But it hides item-level problems and assumes unidimensionality within each parcel. Only use parceling when you have many items per factor and clear unidimensionality. It is controversial -- some reviewers object to it. For the assignment data, you have 4 indicators per factor, so parceling is not needed. Little, Cunningham, Shahar, and Widaman (2002) provide the standard reference and guidelines.
+:::
+
+---
+
+## Troubleshooting Summary {.center-v}
+
+::: {.hex-cluster .c4}
+::: {.hex .anchor .pos-c}
+when stuck
+:::
+::: {.hex .pos-nw .fragment}
+search the literature
+:::
+::: {.hex .pos-ne .fragment}
+be patient
+:::
+::: {.hex .pos-sw .fragment}
+build step by step
+:::
+::: {.hex .pos-se .fragment}
+reduce complexity
+:::
+:::
+
+::: {.notes}
+Wrap up the troubleshooting section with four practical keywords. First, search the literature and internet -- many people have had the same problem and posted solutions on forums like lavaan's Google Group or Cross Validated. Second, be patient -- SEM troubleshooting takes time and iteration. Third, build step by step: measurement first, then structural. Fourth, reduce complexity when needed: fewer parameters, item parcels, or simpler factor structures. Bayesian estimation (Module D) provides another powerful tool -- informative priors can regularize estimates and prevent boundary violations.
+:::
+
+## Outliers and Influential Cases {.center-v}
+
+::: {.callout-important}
+A single outlying case can distort fit indices and parameter estimates (Bollen, 2026, Sections 5.8 & 6.6).
+:::
+
+::: {.incremental}
+- **Mahalanobis distance:** detect multivariate outliers before fitting
+- **Case-level influence:** refit leaving out the flagged cases (or use the `influence.SEM` package for case-wise fit contributions)
+- **Sensitivity check:** refit without flagged cases -- do conclusions change?
+- **Never delete without justification** -- document any exclusions
+:::
+
+::: {.notes}
+Bollen (2026) devotes sections in both the CFA and full SEM chapters to outliers and influential cases. In SEM, a single observation can disproportionately affect fit statistics and parameter estimates. Practical advice: compute Mahalanobis distances on the raw data (base R mahalanobis()) to flag multivariate outliers. lavaan itself has no case-influence diagnostic; the influence.SEM package computes case-wise contributions to fit, and the simplest check is to refit without the flagged cases as a sensitivity analysis. If conclusions change substantially, investigate those cases carefully. Never silently delete observations.
+:::
+
+---
+
+## {.section-divider}
+
+### Reporting SEM Results
+
+::: {.notes}
+Fifteen minutes on how to report SEM results, immediately before the assignment briefing: the checklist below is also the grading rubric.
+:::
+
+---
+
+## A Well-Written Results Paragraph {.smaller .center-v}
+
+::: {.fragment fragment-index=1}
+> "A three-factor CFA with Working Memory Capacity (4 indicators), Updating (4 indicators), and Reasoning (4 indicators) was fitted using [maximum likelihood estimation in lavaan 0.7-2 (Rosseel, 2012)]{.fragment .highlight-blue fragment-index=3}. [Missing scores (145 participants with at least one missing task) were handled using full information maximum likelihood (FIML)]{.fragment .highlight-blue fragment-index=4}. Model fit was borderline, [$\chi^2$(51) = 435.01, p < .001, CFI = .922, TLI = .899, RMSEA = .077 [90% CI: .070, .083], SRMR = .052]{.fragment .highlight-blue fragment-index=5}. All [standardized factor loadings were significant and ranged from .37 to .83]{.fragment .highlight-blue fragment-index=6} (all ps < .001). The [correlation between WMC and Updating was r = .61 [95% CI: .56, .67]]{.fragment .highlight-blue fragment-index=7}, suggesting substantial but not complete overlap between these constructs."
+:::
+
+::: {.fragment fragment-index=2}
+[What elements do you notice?]{style="font-size: 1.3em; font-weight: 700; display: block; text-align: center; margin-top: 0.5em;"}
+:::
+
+::: {.notes}
+Before giving the checklist, let students discover the elements themselves. This activates their analytical reading. They should notice: software version, estimator, missing data note, fit indices with CIs, loading range, factor correlations. The numbers are the real 3-factor CFA on the assignment data, which they fit themselves in Exercise 9 -- note the honest verdict "borderline" (CFI .92, RMSEA .077): do not call this good fit.
+:::
+
+## Methods Checklist {.center-v}
+
+1. **Software and version** reported
+2. **Estimator** specified (ML, MLR, Bayesian)
+3. **Missing data** handling described
+4. **Model specification** justified
+5. **Fit evaluation criteria** stated
+6. **Model comparison strategy** described
+7. **Sample size justification** provided
+
+::: {.notes}
+Seven items for the methods section. Be specific: 'lavaan 0.6-19 in R 4.4.0', not just 'lavaan'. Specify MLR if using robust SEs. State FIML vs. listwise. Describe which fit indices and thresholds you use. Sample size justification is increasingly expected by reviewers.
+:::
+
+## Results Reporting Sequence {.center-v}
+
+::: {.hexes}
+::: {.hex .anchor .fragment}
+1 · descriptives
+:::
+::: {.hex .fragment}
+2 ·\
+measurement\
+model
+:::
+::: {.hex .fragment}
+3 · model comparison
+:::
+::: {.hex .fragment}
+4 · structural results
+:::
+::: {.hex .fragment}
+5 · path diagram
+:::
+:::
+
+::: {.callout-note}
+Always report: $\chi^2$(df), p, CFI, RMSEA + 90% CI, SRMR
+:::
+
+::: {.notes}
+Results follow a logical sequence. Start with descriptives. Then measurement model -- if it fails, structural results are uninterpretable. Then comparison and structural results. Always include a path diagram.
+:::
+
 
 ---
 
@@ -67,19 +490,19 @@ Callback to the morning's reporting section. Show the paragraph first without hi
 
 1. Do complex span and updating tasks measure **different constructs**?
 
-2. How are WMC and updating **related to reasoning**?
+2. Do WMC and updating contribute **equally** to reasoning? Test it.
 
 3. *(Optional)* Is measurement **invariant across universities**?
 
 :::
 
 ::: {.notes}
-Walk through each question. Question 1 is about measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC+UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. Question 2 is about structural relationships: add regression paths from WMC and UPD to REA. Question 3 is optional: use the uni grouping variable to test measurement invariance.
+Walk through each question. Question 1 is about measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC+UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. Question 2 is about structural relationships AND about testing a claim: add regression paths from WMC and UPD to REA, then fit a second model in which both paths carry the same label (REA ~ b*WMC + b*UPD) and compare the two with a likelihood-ratio test. "Equally" is a hypothesis about the model, so it is answered by a constraint, not by eyeballing two coefficients. Question 3 is optional: use the uni grouping variable to test measurement invariance.
 :::
 
 ---
 
-## Assignment Data Structure {.editable .center-v .dg-lg}
+## Assignment Data Structure {.editable .center-v .dg-xl}
 
 ```{dot}
 //| eval: true
@@ -139,16 +562,16 @@ This is the full hypothesized model. WMC has four complex span indicators, UPD h
 ## What to Submit -- Deliverables {.center-v}
 
 ::: {.hexes}
-::: {.hex .anchor}
+::: {.hex .anchor .fragment}
 PDF report ≤ 10 pages
 :::
-::: {.hex}
+::: {.hex .fragment}
 reproducible R script
 :::
-::: {.hex}
+::: {.hex .fragment}
 data file or link
 :::
-::: {.hex}
+::: {.hex .fragment}
 one zip archive
 :::
 :::
@@ -169,9 +592,11 @@ Be explicit about deliverables. The R script is as important as the report -- it
 **Your R script must be fully reproducible.** Someone should be able to run it and get the same results.
 :::
 
+::: {.fragment}
 - Use `here()` for file paths
 - Set seed for simulations
 - Comment each analysis step
+:::
 
 ::: {.notes}
 Reproducibility is a core requirement. The script should be clean enough that another student could run it and understand what is happening. Recommend organizing the script following the step-by-step approach from the troubleshooting session. Use here() for file paths so the script works on any machine.
@@ -179,19 +604,20 @@ Reproducibility is a core requirement. The script should be clean enough that an
 
 ---
 
-## Grading Criteria {.center-v}
+## Grading Criteria {.center-v .tbl-lg}
 
-| Criterion | Expectation |
+| Criterion | What earns the points |
 |-----------|------------|
-| Model specification | Described and justified clearly |
-| Model evaluation | Fit indices properly reported |
-| Model comparison | At least two models compared |
-| Interpretation | Substantive parameter interpretation given |
-| Reporting quality | APA-style, clear tables/figures |
-| R script | Reproducible, organized, commented code |
+| Specification | Diagram **and** syntax; every choice justified (indicators, scaling, residual covariances) |
+| Estimation | Estimator and missing-data handling named and justified |
+| Fit | $\chi^2$(df), CFI, RMSEA + CI, SRMR **and** a look at the residuals; verdict honest |
+| Comparison | RQ1 by nested comparison; RQ2 by the equality constraint; at least one alternative structure considered |
+| Measurement quality | Standardized loadings and ω per factor |
+| Interpretation | Effects with uncertainty; what the data can and cannot say (causal caveats) |
+| Reproducibility | Script runs top to bottom on a clean session; `here()`, seed, comments |
 
 ::: {.notes}
-Walk through each criterion. Emphasize: it is not just about getting a model to converge. They need to justify their choices, report properly, and interpret substantively. A well-reported negative result (model does not fit) is better than a poorly reported positive one. The R script should be clean enough that another student could run it and understand what is happening.
+Each row maps onto one of the workshop objectives, so students can grade themselves against the takeaway clusters. Emphasize: it is not just about getting a model to converge. A well-reported borderline fit (the real 3-factor CFA has CFI .92 and RMSEA .077) beats a paragraph that calls it "good". Residuals and omega are new this year: both come straight out of lavaan and semTools and both were in Exercises 2 and 5. The R script should be clean enough that another student could run it and understand what is happening.
 :::
 
 ---
@@ -259,7 +685,7 @@ Students follow the scaffolded exercise. Walk around and help. Common issues: mi
 ::: {.callout-exercise}
 **Task:** Open `Exercise_10_IndependentWork.R` and continue your analysis independently.
 
-**Time:** 90 minutes
+**Time:** 40 minutes
 :::
 
 **Optional extensions:**
@@ -284,14 +710,66 @@ Independent work time. Circulate and help with individual problems. Some student
 **Share your preliminary findings**
 
 ::: {.incremental}
-- 3--5 minutes per student
+- 2 minutes each, three or four volunteers
 - What model did you test?
 - What challenges arose?
 - What results are you getting?
 :::
 
 ::: {.notes}
-Have 3-5 students present briefly. Focus on: what model did you specify, did it converge, what fit did you get, any surprises? This is not graded -- it is a chance to learn from each other and get feedback. Encourage questions from the group after each presentation.
+Have three or four volunteers present briefly (15 minutes in total). Focus on: what model did you specify, did it converge, what fit did you get, any surprises? This is not graded -- it is a chance to learn from each other and get feedback. Encourage questions from the group after each presentation.
+:::
+
+---
+
+## Where next: models for change {.small .split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph riclpm {
+  node [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  x1 [label="X₁", pos="0,2!", shape=box, style="", color="black", penwidth=1.0];
+  x2 [label="X₂", pos="2,2!", shape=box, style="", color="black", penwidth=1.0];
+  x3 [label="X₃", pos="4,2!", shape=box, style="", color="black", penwidth=1.0];
+  y1 [label="Y₁", pos="0,0!", shape=box, style="", color="black", penwidth=1.0];
+  y2 [label="Y₂", pos="2,0!", shape=box, style="", color="black", penwidth=1.0];
+  y3 [label="Y₃", pos="4,0!", shape=box, style="", color="black", penwidth=1.0];
+  x1 -> x2 -> x3; y1 -> y2 -> y3;
+  x1 -> y2; x2 -> y3; y1 -> x2; y2 -> x3;
+  x1 -> y1 [dir=both, style=bold];
+  RIx [label="RI_X", pos="2,3.3!", shape=ellipse, width=0.8, height=0.55, style="", color="black", penwidth=1.5];
+  RIy [label="RI_Y", pos="2,-1.3!", shape=ellipse, width=0.8, height=0.55, style="", color="black", penwidth=1.5];
+  RIx -> x1; RIx -> x2; RIx -> x3;
+  RIy -> y1; RIy -> y2; RIy -> y3;
+  lab [label="cross-lagged panel with random intercepts", pos="2,-2.1!", shape=plaintext, fontsize=11, fontcolor="#333333"];
+}
+```
+:::
+
+::: {.column width="45%"}
+::: {.incremental}
+- **Latent growth curve**: intercept and slope as latent variables over repeated measures
+- **Cross-lagged panel**: does X at *t* predict Y at *t* + 1 beyond Y at *t*?
+- **Random-intercept CLPM**: separates stable between-person differences from within-person change (Hamaker et al., 2015)
+- **Latent change score**: the change itself becomes a latent variable --- bonus in Exercise 10 (`LatChange_data.txt`)
+:::
+
+::: {.fragment}
+Same three operators, same fit logic, one new ingredient: **time**.
+:::
+:::
+
+::::
+
+::: {.notes}
+Fifteen minutes of outlook, because most PhD projects in the room have repeated measures. Everything here is built from what the workshop covered: measurement models, regressions between latent variables, equality constraints, mean structures. Latent growth curves treat the intercept and the slope of each person's trajectory as latent variables with means and variances (McArdle and Epstein, 1987). The classic cross-lagged panel model asks whether X predicts later Y controlling for earlier Y -- and Hamaker, Kuiper and Grasman (2015) showed that it confounds stable between-person differences with within-person dynamics; the random-intercept version on the slide fixes that by giving each variable a person-level intercept factor. Latent change score models make the change between two occasions an explicit latent variable; the repository ships a small example for Exercise 10. Point students to the references on the reading list, and to the lavaan growth() function; the conceptual tools they need are all in the last three days.
 :::
 
 ---
@@ -301,6 +779,7 @@ Have 3-5 students present briefly. Focus on: what model did you specify, did it 
 :::: {.columns}
 
 ::: {.column width="50%"}
+::: {.fragment}
 **Key Takeaways**
 
 1. SEM models covariance structures
@@ -308,14 +787,17 @@ Have 3-5 students present briefly. Focus on: what model did you specify, did it 
 3. Measurement first, then structure
 4. Report transparently and reproducibly
 :::
+:::
 
 ::: {.column width="50%"}
+::: {.fragment}
 **Further Resources**
 
-- lavaan tutorial (in `background_literature/`)
-- semPower2 for power analysis
-- Background papers in repository
-- Email me with questions
+- Bollen (2026), *Elements of SEM*: the conceptual spine of this course
+- lavaan tutorial (in `background_literature/`); the notation card
+- `semPower` for power analysis; `semTools` for reliability, invariance, missing data
+- Reading list by session in the course plan; email me with questions
+:::
 :::
 
 ::::

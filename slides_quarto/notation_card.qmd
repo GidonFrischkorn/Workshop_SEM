@@ -1,0 +1,64 @@
+---
+title: "SEM notation card"
+subtitle: "Introduction to Structural Equation Modeling in R · one page to keep next to the keyboard"
+format:
+  html:
+    theme: default
+    css: fonts.css
+    toc: false
+    page-layout: full
+    embed-resources: true
+execute:
+  echo: false
+---
+
+::: {style="font-family: 'Source Sans Pro', sans-serif;"}
+
+## Symbols (Bollen's notation, used on all slides)
+
+| Symbol | Name | Where it lives | lavaan |
+|:--:|---|---|---|
+| $\xi$, $\eta$ | latent variable (exogenous, endogenous) | ellipse | left of `=~` |
+| $X$, $Y$ | observed indicator | box | right of `=~` |
+| $\lambda$ | factor loading | arrow latent → indicator | `F =~ x1 + x2` (first fixed to 1) or `NA*x1` |
+| $\varepsilon$ | measurement residual (unique part) | bare symbol at an indicator | `x1 ~~ x1` |
+| $\theta$ | residual variance, $\text{Var}(\varepsilon)$ | | `x1 ~~ x1` |
+| $\phi$ | variance / covariance of latent variables | double-headed arrow | `F1 ~~ F2`, `F1 ~~ 1*F1` |
+| $\beta$, $\gamma$ | structural path (regression) | arrow latent → latent | `Y ~ X` |
+| $\zeta$ | structural disturbance | bare symbol at an endogenous latent | `Y ~~ Y` |
+| $\tau$ | intercept of an indicator | mean structure | `x1 ~ 1` |
+| $\alpha$, $\kappa$ | latent mean | mean structure | `F ~ 1` |
+| $\Sigma(\theta)$ | model-implied covariance matrix | what the diagram claims | `fitted(fit)` |
+| $S$ | observed covariance matrix | the data | `lavInspect(fit, "sampstat")` |
+| $\theta$ (bold) | the vector of all free parameters | | `coef(fit)` |
+
+## Six operators do everything
+
+| Operator | Reads as | Example |
+|:--:|---|---|
+| `=~` | is measured by | `visual =~ x1 + x2 + x3` |
+| `~` | is regressed on | `REA ~ WMC + UPD` |
+| `~~` | covaries with (same variable twice: variance) | `WMC ~~ UPD`, `x1 ~~ x1` |
+| `~ 1` | has an intercept / mean | `x1 ~ 1`, `WMC ~ 1` |
+| `:=` | defines a new parameter | `indirect := a*b` |
+| `label*` | names or fixes a parameter | `b*x1` (label), `1*x1` (fix), `NA*x1` (free) |
+
+## Counting
+
+- Observed moments: $p(p+1)/2$ variances and covariances (plus $p$ means with a mean structure).
+- $df = \text{moments} - \text{free parameters}$; $df > 0$ over-identified (testable), $= 0$ just-identified, $< 0$ not estimable. Necessary, not sufficient: three indicators per factor (two if the factor correlates with another) is the working rule, and "identified on paper" can still fail in the data (Heywood case, huge SEs).
+- One scale per latent variable: first loading fixed to 1 (lavaan default) **or** variance fixed to 1 (`std.lv = TRUE`).
+
+## Path tracing (Wright)
+
+Implied covariance of two variables = sum over all legal traces of the product of the coefficients along the trace. A trace may go backward then forward (never forward then backward), visits each variable at most once, and contains at most one double-headed arrow (a latent variance counts as one).
+
+## Fit, reported together
+
+$\chi^2(df)$ and $p$ · CFI (≥ .95 good, ≥ .90 acceptable) · RMSEA with 90% CI (≤ .05 good, ≤ .08 acceptable; unreliable at small df) · SRMR (≤ .08) · standardized residuals from `lavResiduals()` for *where* it fails. Guidelines, not laws (Hu & Bentler, 1999; Niemand & Mai, 2018).
+
+## Comparing models
+
+Nested: `lavTestLRT(fit_restricted, fit_free)`. Not nested: AIC / BIC (lower is better). Any claim you can write as a restriction (equal paths, a zero path, equal loadings across groups) is a nested comparison.
+
+:::

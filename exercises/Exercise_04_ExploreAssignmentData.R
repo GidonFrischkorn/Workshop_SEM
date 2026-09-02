@@ -15,7 +15,9 @@ pacman::p_load(lavaan, readxl, here)
 # =============================================================================
 
 # Load the assignment dataset
-dat <- read_xlsx(here("data", "Data_Assignment.xlsx"))
+# Missing scores are stored as the text "NA" in the spreadsheet -- tell
+# read_xlsx() so, otherwise every column is read as character.
+dat <- read_xlsx(here("data", "Data_Assignment.xlsx"), na = c("", "NA"))
 
 # Overview
 str(dat)

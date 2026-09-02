@@ -1,0 +1,330 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Optional Module C: Ordinal Indicators --- When Items Are Not Rulers"
+author: "Gidon Frischkorn"
+institute: "Psychologisches Institut, Universität Zürich"
+date: "September 2026"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    css: fonts.css
+    include-after-body: assets/uzh-badge.html
+    slide-number: true
+    transition: fade
+    code-fold: false
+    highlight-style: github
+    fig-align: center
+    width: 1280
+    height: 720
+    logo: images/uzh_logo.png
+    chalkboard: false
+    navigation-mode: linear
+    controls: true
+    progress: true
+resources:
+  - fonts
+revealjs-plugins:
+  - editable
+filters:
+  - editable
+execute:
+  echo: true
+  eval: false
+---
+
+## Module Overview {.center-v .tbl-lg}
+
+| Time | Content |
+|------|---------|
+| 0:00--0:10 | What ML assumes about an item, and what a Likert item is |
+| 0:10--0:25 | The threshold model and polychoric correlations |
+| 0:25--0:40 | `ordered = TRUE`: WLSMV in lavaan; ML vs. WLSMV on real items |
+| 0:40--1:15 | Exercise: Big Five items, both ways |
+
+**Prerequisites:** Sessions 1--3 (Specification, CFA, Fitting). **Module slots:** 9:00--10:15 and 10:30--11:45.
+
+::: {.small}
+**After this module you can:** say what treating a Likert item as continuous assumes · read thresholds and polychoric correlations · fit and report an ordinal CFA and decide when you need one
+:::
+
+::: {.notes}
+Most students' own data are questionnaire items with four to seven response categories. Everything on Days 1 and 2 treated indicators as continuous and normal. This module shows what that assumption costs, introduces the threshold model that lavaan uses for ordered indicators, and gives a decision rule. Based on Bollen (2026, Chapter 7); the exercise uses the same Big Five items as Exercise 7.
+:::
+
+## A 6-point item is not a ruler {.small .split}
+
+:::: {.columns}
+
+::: {.column width="60%"}
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4
+#| fig-dpi: 150
+suppressMessages({library(psych); library(ggplot2)})
+data(bfi)
+d <- rbind(
+  data.frame(item = "N1  \"Get angry easily\"", resp = bfi$N1),
+  data.frame(item = "A5  \"Make people feel at ease\"", resp = bfi$A5))
+d <- d[!is.na(d$resp), ]
+ggplot(d, aes(factor(resp))) +
+  geom_bar(aes(y = after_stat(prop), group = 1), fill = "#0028a5", width = 0.7) +
+  facet_wrap(~item) +
+  labs(x = "response category (1 = very inaccurate ... 6 = very accurate)", y = "proportion") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"))
+```
+:::
+
+::: {.column width="40%"}
+::: {.incremental}
+- Six ordered boxes, not a continuous scale
+- A5 piles up at the top: **ceiling**
+- Is the step from 5 to 6 the same size as from 1 to 2? Nobody knows
+- ML pretends: continuous, normal, equal intervals
+:::
+:::
+
+::::
+
+::: {.notes}
+Two items from the Big Five inventory (bfi, N = 2800). N1 is spread across the six categories; A5 has 60 percent of the answers in the top two boxes. When we fit a CFA with ML, we treat these as continuous, normally distributed variables with equal distances between the categories. The question of the module is what that costs and what the alternative looks like.
+:::
+
+## What the continuous treatment costs {.center-v}
+
+::: {.incremental}
+- **Correlations shrink.** Pearson correlations between ordinal items are attenuated, most when there are few categories and the items are skewed in *different* directions
+- **Loadings shrink** with them; residual variances grow
+- **$\chi^2$ inflates** and standard errors are off when the categories are few
+- Bollen & Barb (1981): with **five or more** roughly symmetric categories the damage is small; with two to four it is not
+:::
+
+::: {.fragment}
+::: {.callout-note}
+The items on the previous slide: Pearson r(N1, N2) = .71 vs. polychoric .76; r(A4, A5) = .31 vs. .36.
+:::
+:::
+
+::: {.notes}
+Bollen (2026, Chapter 7, pp. 500-507) lists four assumptions that collapsing a continuous variable into categories violates: the measurement equation, the covariance structure, the distributional assumption, and homoscedasticity. The practical summary is the Bollen and Barb (1981) simulation: with five or more categories and no extreme skew the continuous treatment is close enough; with binary or four-category items, or a strong ceiling, correlations and loadings are noticeably attenuated. Note that the attenuation is not uniform -- items skewed in opposite directions lose the most -- so it can also distort the factor structure, not only shrink it. Robitzsch (2020) and Rhemtulla, Brosseau-Liard and Savalei (2012) are the modern references for the threshold "five categories".
+:::
+
+## The threshold model {.split .dg-lg}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph thresh {
+  node [fontname="Source Sans Pro", fontsize=16];
+  edge [fontname="Source Sans Pro", fontsize=13, arrowsize=0.8];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  F  [label="η", pos="0,1.5!", shape=ellipse, width=1.0, height=0.75, style="", color="black", penwidth=1.5, fontsize=20];
+  ys [label="y*\ncontinuous,\nunobserved", pos="2.6,1.5!", shape=box, style="dashed", color="black", penwidth=1.3, width=1.5, height=0.9];
+  y  [label="y\n1 … 6", pos="5.2,1.5!", shape=box, style="", color="black", penwidth=1.2, width=1.1, height=0.75];
+  e  [label="ε", pos="2.6,3.0!", shape=plaintext, fontcolor="#333333", fontsize=16];
+
+  F -> ys; e -> ys;
+  ys -> y [style=dashed];
+  lab1 [label="λ", pos="1.3,1.85!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.28, fontsize=16, fontcolor="#333333"];
+  lab2 [label="τ₁ … τ₅", pos="3.9,1.9!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.9, height=0.28, fontsize=15, fontcolor="#333333"];
+}
+```
+:::
+
+::: {.column width="45%"}
+::: {.incremental}
+- Behind each item sits a **continuous** response tendency $y^*$
+- The factor loads on $y^*$, not on the boxes
+- **Thresholds** $\tau$ cut $y^*$ into the observed categories: 6 boxes → 5 thresholds
+- A ceiling item has its thresholds far to the left (A5: −2.0, −1.3, −0.9, −0.3, +0.7)
+:::
+:::
+
+::::
+
+::: {.notes}
+The trick that makes ordinal CFA possible without changing anything else. We assume that behind item y there is a normally distributed continuous tendency y-star; the person ticks box 3 when y-star falls between the second and third threshold. The measurement model is the familiar one, only written for y-star, and the thresholds replace the intercepts. Read A5's thresholds: four of the five are negative, i.e. most of the y-star distribution lies above the fourth threshold -- that is the ceiling in the bar chart. This is also why an ordinal model cannot have an intercept AND a full set of thresholds: the location is carried by the thresholds.
+:::
+
+## Polychoric correlations {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+The correlation between two $y^*$ variables, estimated from the two items' cross-table given their thresholds.
+
+```r
+library(psych)
+polychoric(bfi[, c("N1", "N2")])$rho
+
+# lavaan does this for you:
+lavCor(bfi[, c("N1", "N2")], ordered = TRUE)
+```
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+| Pair | Pearson | Polychoric |
+|:--:|:--:|:--:|
+| N1 – N2 | .71 | .76 |
+| A4 – A5 | .31 | .36 |
+:::
+
+::: {.fragment}
+- Always $\geq$ Pearson in absolute value
+- The ordinal CFA fits the model to the **polychoric** matrix, not to Pearson
+- Needs the cross-tables: no FIML; missing data via `missing = "pairwise"` or imputation
+:::
+:::
+
+::::
+
+::: {.notes}
+A polychoric correlation is the correlation between the two underlying continuous tendencies, estimated from the contingency table of the two items. It is the ordinal analogue of "what would the correlation be if we had measured y-star directly". The estimator on the next slide fits the CFA to the polychoric correlation matrix. Two practical consequences: the polychoric matrix is what you should show in a descriptive table of item correlations, and because it is built from pairwise cross-tables, full-information ML for missing data is not available -- lavaan uses pairwise deletion by default, or you impute first.
+:::
+
+## lavaan: `ordered = TRUE` {.small .split}
+
+:::: {.columns}
+
+::: {.column width="52%"}
+```r
+model <- '
+  N =~ N1 + N2 + N3 + N4
+  E =~ E1 + E2 + E3 + E4
+  A =~ A2 + A3 + A4 + A5
+'
+
+fit_ord <- cfa(model, data = bfi,
+               ordered = TRUE,        # all indicators
+               estimator = "WLSMV",   # the default for ordered
+               std.lv = TRUE)
+
+summary(fit_ord, fit.measures = TRUE,
+        standardized = TRUE)
+```
+:::
+
+::: {.column width="48%"}
+::: {.incremental}
+- `ordered = TRUE` (or a vector of item names) switches the whole machinery: polychorics, thresholds, WLSMV
+- **WLSMV**: diagonally weighted least squares with mean- and variance-adjusted $\chi^2$ --- report the *scaled* indices
+- Output shows `Thresholds:` instead of `Intercepts:`
+- Fast: 0.3 s for this model
+:::
+:::
+
+::::
+
+::: {.notes}
+One argument. Under the hood lavaan estimates thresholds and polychoric correlations first, then fits the model to them with diagonally weighted least squares and applies the mean-and-variance correction to the chi-square (that is the MV in WLSMV). In the output you read the scaled chi-square, cfi.scaled and rmsea.scaled; the thresholds section replaces the intercepts. If only some indicators are ordinal, pass their names to ordered = and lavaan mixes.
+:::
+
+## ML vs. WLSMV on the same items {.small .split}
+
+:::: {.columns}
+
+::: {.column width="48%"}
+| | ML(R) | WLSMV |
+|---|:--:|:--:|
+| $\chi^2$(51) scaled | 967 | 1638 |
+| CFI | .898 | .927 |
+| RMSEA | .087 | .110 |
+| SRMR | .061 | .069 |
+| λ(N4) | .54 | .66 |
+| λ(A5) | .71 | .80 |
+| r(N, E) | .24 | .30 |
+:::
+
+::: {.column width="52%"}
+::: {.incremental}
+- Loadings and factor correlations are **larger** under WLSMV --- the attenuation is gone
+- The skewed item (A5) moves most
+- **Fit indices are not comparable across estimators**: different $\chi^2$, different baseline model
+- Same substantive structure, better measurement: that is the usual outcome
+:::
+
+::: {.fragment}
+::: {.callout-important}
+Do not pick the estimator by which one gives the nicer CFI.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+The same three-factor model on the same 2800 people. Every loading goes up under the ordinal treatment, the ceiling item A5 the most, and the factor correlations follow. The fit rows are the trap: CFI is higher and RMSEA is lower-quality-looking under WLSMV, and students will want to read that as "the ordinal model fits worse" or "fits better". Neither: the scaled chi-square has a different distribution and the null model is a different null model, so the numbers live on different scales. Choose the estimator from the data type, then evaluate fit within that choice.
+:::
+
+## Which estimator? {.center-v .tbl-lg}
+
+| Indicators | Estimator | lavaan |
+|---|---|---|
+| Continuous, roughly normal | ML | default |
+| Continuous, non-normal | MLR (robust SE, scaled $\chi^2$) | `estimator = "MLR"` |
+| Ordinal, **≥ 5** categories, mild skew | MLR is acceptable | `estimator = "MLR"` |
+| Ordinal, **≤ 4** categories, or strong ceiling/floor, or binary | WLSMV | `ordered = TRUE` |
+| Ordinal + much missing data | WLSMV after imputation, or marginal ML | `missing = "pairwise"` / `semTools::runMI()` |
+
+::: {.fragment}
+::: {.callout-note}
+Invariance across groups with ordinal items adds threshold constraints to the ladder --- `semTools::measEq.syntax()` writes that syntax for you.
+:::
+:::
+
+::: {.notes}
+The decision table students take home. The five-category rule comes from Bollen and Barb, Rhemtulla et al. 2012 and Robitzsch 2020, and it is a rule about attenuation being small enough to live with, not about the item being continuous. When categories are few, when an item hits the ceiling, or when the items are binary, use the ordinal machinery. Two extensions to know by name: multiple imputation via semTools::runMI for missing data with WLSMV, and semTools::measEq.syntax for invariance testing with thresholds, where the ladder has an extra rung.
+:::
+
+## Exercise: Big Five items, both ways {.exercise-slide .small}
+
+::: {.callout-note}
+Open `Exercise_OM_C_OrdinalIndicators.R`
+:::
+
+**Tasks:**
+
+1. **A** Plot the response distributions; Pearson vs. polychoric correlations
+2. **B** Fit the N/E/A model with MLR and with WLSMV; compare loadings and factor correlations
+3. **C** Read the thresholds of a ceiling item and a symmetric item
+4. **D** Decide, and write two sentences for a methods section
+5. Bonus: ordinal invariance across gender with `measEq.syntax()`
+
+**Timing:** ~35 minutes
+
+::: {.takeaway}
+Takeaway → the item is a box, the construct is a line: the threshold model keeps both honest.
+:::
+
+::: {.notes}
+Same items as Exercise 7 so students can reuse their syntax. Part A makes the attenuation visible in the correlation matrix, Part B in the loadings. Part C is reading practice: thresholds of A5 are all shifted left, those of N1 are spread. Part D forces the decision and its justification in writing -- that sentence goes into their assignment methods if they use questionnaire items. The bonus is for students who finish early; measEq.syntax generates the configural, threshold, loading and intercept-invariance models.
+:::
+
+## Module Summary {.center-v}
+
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Module C
+:::
+::: {.hex .pos-nw .fragment}
+boxes ≠ rulers
+:::
+::: {.hex .pos-ne .fragment}
+thresholds + polychorics
+:::
+::: {.hex .pos-s .fragment}
+≥ 5 categories: ML is OK
+:::
+:::
+
+::: {.notes}
+Three takeaways. A Likert item is a set of ordered boxes; treating it as a ruler attenuates correlations and loadings, most for skewed items with few categories. The threshold model puts a continuous tendency behind each item and fits the factor model to polychoric correlations; in lavaan that is ordered = TRUE. And the decision rule: five or more roughly symmetric categories, ML or MLR is acceptable; fewer, or a ceiling, use WLSMV -- and never compare fit indices across the two.
+:::

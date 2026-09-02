@@ -56,15 +56,42 @@ second_order[, c("lhs", "rhs", "est.std", "ci.lower", "ci.upper")]
 # AND a specific (group) factor. The general and specific factors are
 # orthogonal (uncorrelated).
 
+# Step 1: the textbook ("full") bifactor -- every domain gets a specific factor
+model_bifactor_full <- "
+  general =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+"
+
+# Note: bifactor models require orthogonal = TRUE to constrain the
+# correlations between general and specific factors to zero
+fit_bifactor_full <- cfa(model_bifactor_full, data = data, std.lv = TRUE,
+                         orthogonal = TRUE)
+
+summary(fit_bifactor_full, fit.measures = TRUE, standardized = TRUE)
+
+# Q: Read the warning and look at the visual loadings and the residual
+#    variances. What went wrong? (Hint: visual -> x1 is about -1.2 with a
+#    standard error above 3, and one residual variance is negative.)
+#    The model has 18 df, so it is identified on paper -- but three weak
+#    indicators leave nothing for the visual specific factor once the
+#    general factor is in. This is EMPIRICAL underidentification.
+
+# Step 2: the principled repair -- bifactor-(S-1) (Eid & Koch, 2014):
+# one domain becomes the reference and gets no specific factor. The general
+# factor is then "ability as measured by the visual tests", and the two
+# specific factors are what textual and speed add beyond it.
 model_bifactor <- readLines(here("models", "HS_BiFactor.txt"))
 cat(model_bifactor, sep = "\n")
 
-# Note: bifactor models require orthogonal = TRUE to constrain the
-# correlation between general and specific factors to zero
 fit_bifactor <- cfa(model_bifactor, data = data, std.lv = TRUE,
                     orthogonal = TRUE)
 
 summary(fit_bifactor, fit.measures = TRUE, standardized = TRUE)
+
+# Q: Does this version converge without warnings? Why does dropping ONE
+#    specific factor change the meaning of the general factor?
 
 semPaths(fit_bifactor,
          whatLabels = "std",
@@ -122,8 +149,13 @@ lavTestLRT(fit_1factor, fit_3factor)
 cat("\n--- 3-Factor vs. Hierarchical ---\n")
 lavTestLRT(fit_3factor, fit_hierarchical)
 
-# Note: bifactor is not nested within the hierarchical model, so we
-# compare using AIC/BIC instead.
+# The hierarchical model IS nested in the bifactor model: a higher-order
+# model is a bifactor model with a proportionality constraint on the
+# general and specific loadings within each domain (Yung, Thissen &
+# McLeod, 1999; Gignac, 2016). So the LRT is legitimate here too -- and the
+# bifactor can never fit worse.
+cat("\n--- Hierarchical vs. Bifactor-(S-1) ---\n")
+lavTestLRT(fit_bifactor, fit_hierarchical)
 
 # Interpretation Questions:
 # Q5: Which model fits best according to CFI and RMSEA? Which fits best
@@ -135,7 +167,8 @@ lavTestLRT(fit_3factor, fit_hierarchical)
 #
 # Q7: When would you choose a hierarchical model over a correlated-factors
 #     model? When would a bifactor model be more appropriate? Think about
-#     what theoretical question each model answers.
+#     what theoretical question each model answers -- and remember that
+#     "the bifactor fits better" is not by itself an argument for it.
 #
 # Q8: For the assignment data (Working Memory, Updating, Reasoning):
 #     Which factor structure would you hypothesize? Why?

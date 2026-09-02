@@ -10,7 +10,9 @@
 
 pacman::p_load(lavaan, blavaan, semPlot, readxl, here)
 
-dat <- read_xlsx(here("data", "Data_Assignment.xlsx"))
+# Missing scores are stored as the text "NA" in the spreadsheet -- tell
+# read_xlsx() so, otherwise every column is read as character.
+dat <- read_xlsx(here("data", "Data_Assignment.xlsx"), na = c("", "NA"))
 
 # =============================================================================
 # Option A: Measurement Invariance Across Universities
@@ -42,7 +44,11 @@ dat <- read_xlsx(here("data", "Data_Assignment.xlsx"))
 # =============================================================================
 # Option B: Alternative Factor Structures
 # =============================================================================
-# Test whether a bifactor or hierarchical model fits better.
+# Test whether a bifactor or hierarchical model fits better. Remember
+# Exercise 3: a full bifactor with few indicators per specific factor can
+# be empirically underidentified (Heywood cases, huge SEs). If that
+# happens here, drop one specific factor (bifactor-(S-1)) and justify
+# which domain serves as the reference.
 
 # model_bifactor <- "
 #   # General WM factor

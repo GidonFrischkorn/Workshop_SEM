@@ -32,7 +32,7 @@ execute:
   eval: false
 ---
 
-## Day 3 Morning: Overview {.smaller .split}
+## Day 3 Morning: Overview {.split}
 
 :::: {.columns}
 
@@ -49,19 +49,24 @@ execute:
 
 | Time | Topic |
 |------|-------|
-| 9:15--10:00 | Bayesian estimation |
-| 10:15--10:45 | Bayesian fit & comparison |
-| 10:45--11:30 | Exercise 8: Bayesian CFA |
-| 11:30--12:00 | Reporting SEM results |
+| 0:00--0:20 | Bayesian estimation |
+| 0:20--0:30 | Bayesian fit & comparison |
+| 0:30--1:15 | Exercise 8: Bayesian CFA |
+
+**Module slots:** 9:00--10:15 and 10:30--11:45
+
+::: {.small}
+**After this module you can:** explain prior × likelihood → posterior · fit and diagnose a Bayesian CFA · choose LOO/WAIC over a Bayes factor when the priors are vague
+:::
 :::
 
 ::::
 
 ::: {.notes}
-Quick Day 2 recap. Today covers Bayesian estimation as an alternative to ML, then wraps up with practical reporting advice.
+Quick Day 2 recap. This is one of the three 75-minute Wednesday-morning modules (B causal thinking, C ordinal indicators, D Bayesian); students attend two. Reporting is covered in the assignment briefing this afternoon, so this module is estimation, fit, and the exercise only.
 :::
 
-## Same Model, Different Result {.smaller .split}
+## Same Model, Different Result {.small .split}
 
 :::: {.columns}
 
@@ -282,7 +287,7 @@ prior N(0, 1), data centered at 0.6 — with growing N the posterior detaches fr
 Static fallback for the PDF handout (uncounted). Live sessions use the interactive slider version on the previous slide.
 :::
 
-## Why Bayesian for SEM? {.center-v}
+## Why Bayesian for SEM? {.center-v .tbl-lg}
 
 | Advantage | Explanation |
 |-----------|-------------|
@@ -295,16 +300,18 @@ Static fallback for the PDF handout (uncounted). Live sessions use the interacti
 Four practical advantages in a compact table. The first is most relevant: priors prevent Heywood cases. The third appeals to researchers: credible intervals have direct probability interpretation.
 :::
 
-## blavaan -- Bayesian lavaan {.smaller .split}
+## blavaan -- Bayesian lavaan {.small .split}
 
 :::: {.columns}
 
 ::: {.column width="45%"}
+::: {.fragment}
 ### Key Differences
 
 - `bcfa()` replaces `cfa()`
 - Same model syntax
 - Uses **Stan** (MCMC) internally
+:::
 :::
 
 ::: {.column width="55%"}
@@ -321,8 +328,10 @@ fit <- bcfa(model, data = data,
 summary(fit, standardized = TRUE)
 ```
 
+::: {.fragment}
 ::: {.callout-important}
 MCMC is slow! Workshop: 1000 samples. Real analysis: 5000+.
+:::
 :::
 :::
 
@@ -332,7 +341,7 @@ MCMC is slow! Workshop: 1000 samples. Real analysis: 5000+.
 blavaan is a drop-in replacement. Only the function name changes. Under the hood, it translates to Stan code.
 :::
 
-## MCMC Diagnostics -- Traceplots {.smaller .split}
+## MCMC Diagnostics -- Traceplots {.small .split .dg-fill}
 
 :::: {.columns}
 
@@ -347,11 +356,13 @@ plot(fit, "trace")
 :::
 
 ::: {.column width="50%"}
+::: {.fragment}
 ### Bad Traceplot
 
 Trending or stuck chains -- not converged
 
 Chains drifting, not overlapping
+:::
 :::
 
 ::::
@@ -372,15 +383,17 @@ Traceplot should look like a hairy caterpillar -- random fluctuation around a st
 | $n_{\text{eff}}$ | > 400 | Enough effective samples |
 | Traceplots | "Caterpillar" | Visual convergence check |
 
+::: {.fragment}
 ::: {.callout-important}
 R-hat > 1.05 $\rightarrow$ do **not** interpret results
+:::
 :::
 
 ::: {.notes}
 PSR (Potential Scale Reduction, R-hat) should be close to 1.00. Effective sample size (neff) should be at least 400 for reliable estimates.
 :::
 
-## Bayesian Fit Evaluation {.smaller .split}
+## Bayesian Fit Evaluation {.small .split}
 
 :::: {.columns}
 
@@ -396,6 +409,7 @@ Reported automatically by `blavaan`.
 :::
 
 ::: {.column width="50%"}
+::: {.fragment}
 ### Bayesian RMSEA & CFI
 
 Same interpretation as frequentist. Requires fitting a **null model manually**.
@@ -409,6 +423,7 @@ blavFitIndices(fit,
   baseline.model = fit_null)
 ```
 :::
+:::
 
 ::::
 
@@ -416,7 +431,7 @@ blavFitIndices(fit,
 PPp is the primary Bayesian fit index. Near .50 means good fit. Unlike frequentist chi-square, PPp is not directly sample-size sensitive.
 :::
 
-## Bayesian Model Comparison {.smaller .split}
+## Bayesian Model Comparison {.split}
 
 :::: {.columns}
 
@@ -436,19 +451,21 @@ blavCompare(fit1, fit2)
 :::
 
 ::: {.column width="50%"}
-### Avoid These
+::: {.fragment}
+### Use With Care
 
 ::: {.callout-important}
-**Bayes Factors:** Computationally unreliable for SEM
+**Bayes Factors:** possible via bridge sampling in blavaan, but sensitive to the priors --- not a default
 
-**Frequentist LRT:** Does not apply to Bayesian models
+**Frequentist LRT:** does not apply to Bayesian models
+:::
 :::
 :::
 
 ::::
 
 ::: {.notes}
-LOO-IC and WAIC are the Bayesian analogues of AIC/BIC. blavCompare() reports the difference and SE.
+LOO-IC and WAIC are the Bayesian analogues of AIC/BIC. blavCompare() reports the difference and SE. Bayes factors for SEM are no longer out of reach: blavaan can compute them with bridge sampling (Pfadt, Wagenmakers and Merkle, 2026; tutorial in Luo, Merkle et al., 2026). But a Bayes factor compares marginal likelihoods, so it depends on the priors in a way LOO does not --- with blavaan's default vague priors it is not interpretable. Use LOO/WAIC unless you have deliberately chosen priors.
 :::
 
 ## Exercise 8: Bayesian CFA {.exercise-slide .smaller}
@@ -483,7 +500,7 @@ MCMC takes ~2-3 minutes per model. While waiting, students can review their freq
 Open the floor for questions before moving to the reporting section.
 :::
 
-## Frequentist vs. Bayesian -- When? {.center-v}
+## Frequentist vs. Bayesian -- When? {.center-v .tbl-lg}
 
 | Scenario | Recommendation |
 |----------|---------------|
@@ -500,17 +517,17 @@ Practical decision guide. With typical N > 200 and well-specified models, both g
 
 ## Module Summary {.center-v}
 
-::: {.hex-cluster}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 Module D
 :::
-::: {.hex .pos-nw}
+::: {.hex .pos-nw .fragment}
 tool, not replacement
 :::
-::: {.hex .pos-ne}
+::: {.hex .pos-ne .fragment}
 large N: ≈ ML
 :::
-::: {.hex .pos-s}
+::: {.hex .pos-s .fragment}
 for specific problems
 :::
 :::

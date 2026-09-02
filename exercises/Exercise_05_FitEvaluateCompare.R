@@ -84,6 +84,18 @@ summary(fit1, standardized = TRUE)
 # Q6: Are all parameter estimates significant? Are there any improper
 #     solutions (negative variances, correlations > 1)?
 
+# --- Local fit: WHERE does a model fail? ---
+# Global indices summarise misfit in one number. The residual matrix
+# S - Sigma(theta) shows which covariances the model gets wrong.
+# Standardized residuals beyond about |2| deserve a look.
+res2 <- lavResiduals(fit2)
+round(res2$cov.z, 2)          # standardized residuals, Model 2
+res2$summary                  # SRMR-type summaries
+
+# Q6b: For the misspecified Model 2, which pair(s) of indicators carry the
+#      largest residuals? Does that point to the parameter the generating
+#      model has and Model 2 lacks? (Compare the two model files.)
+
 
 # =============================================================================
 # Part C: Sample Size Effects (15 min)

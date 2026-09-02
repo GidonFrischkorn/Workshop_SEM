@@ -58,16 +58,20 @@ Show the heatmap first without explaining it. Let students notice the three visi
 
 ---
 
-## Afternoon Overview {.center-v}
+## Afternoon Overview {.center-v .tbl-lg}
 
 | Time | Topic |
 |---|---|
-| 13:00--13:30 | Input: What is CFA? |
-| 13:30--14:15 | Exercise 2: Your First CFA |
-| 14:30--15:00 | Input: Hierarchical & Bifactor Models |
-| 15:00--15:45 | Exercise 3: Competing Factor Structures |
-| 16:00--16:30 | Input: Assignment Data Preview |
-| 16:30--17:00 | Exercise 4: Explore the Assignment Data |
+| 13:00--13:25 | Input: What is CFA? |
+| 13:25--14:10 | Exercise 2: Your First CFA |
+| 14:25--14:45 | Input: Hierarchical & Bifactor Models |
+| 14:45--15:25 | Exercise 3: Competing Factor Structures |
+| 15:25--15:40 | Input: Assignment Data Preview |
+| 15:40--16:00 | Exercise 4: Explore the Assignment Data |
+
+::: {.small}
+**By 16:00 you can:** fit and read a CFA · compute and interpret ω · compare correlated, higher-order and bifactor structures and say what each claims · recognise a model that is identified on paper but not by the data
+:::
 
 ::: {.notes}
 Orient students to the afternoon structure. Three input-exercise cycles, each approximately 75 minutes. CFA basics first, then alternative factor structures, then the assignment data preview.
@@ -85,27 +89,27 @@ DREHBUCH Mon PM (three full waves, each input <= 30' -> exercise):
 ## The CFA pipeline (Bollen, 2026) {.center-v}
 
 ::: {.hexes}
-::: {.hex .anchor}
+::: {.hex .anchor .fragment}
 1 · specify
 :::
-::: {.hex}
+::: {.hex .fragment}
 2 · implied moments
 :::
-::: {.hex}
+::: {.hex .fragment}
 3 · identify
 :::
-::: {.hex}
+::: {.hex .fragment}
 4 · estimate
 :::
-::: {.hex}
+::: {.hex .fragment}
 5 · fit + interpret
 :::
-::: {.hex}
+::: {.hex .fragment}
 6 · respecify
 :::
 :::
 
-::: {.small style="text-align: center;"}
+::: {.small .fragment style="text-align: center;"}
 respecification loops back to step 1 — only with theoretical justification
 :::
 
@@ -115,30 +119,100 @@ Bollen (2026, Chapter 5) follows this systematic progression for CFA: (1) Specif
 
 ---
 
-## What is CFA? {.split .smaller}
+## Measured by, or made of? {.small .split .dg-sm}
 
 :::: {.columns}
 
-::: {.column width="40%"}
-::: {.hex-cluster}
+::: {.column width="50%"}
+**Reflective: anxiety**
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph refl {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  F [label="η", pos="1.5,2!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5, fontsize=14];
+  a [label="worry", pos="0,0.6!", shape=box, style="", color="black", penwidth=1.0];
+  b [label="tense", pos="1.5,0.6!", shape=box, style="", color="black", penwidth=1.0];
+  c [label="restless", pos="3,0.6!", shape=box, style="", color="black", penwidth=1.0];
+  F -> a; F -> b; F -> c;
+  e1 [label="ε", pos="0,-0.2!", shape=plaintext, fontsize=10, fontcolor="#333333"];
+  e2 [label="ε", pos="1.5,-0.2!", shape=plaintext, fontsize=10, fontcolor="#333333"];
+  e3 [label="ε", pos="3,-0.2!", shape=plaintext, fontsize=10, fontcolor="#333333"];
+  e1 -> a; e2 -> b; e3 -> c;
+}
+```
+
+::: {.fragment}
+The construct **causes** the items; they should correlate; dropping one changes little.
+:::
+:::
+
+::: {.column width="50%"}
+**Formative: socio-economic status**
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph form {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  F [label="η", pos="1.5,2!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5, fontsize=14];
+  a [label="income", pos="0,0.6!", shape=box, style="", color="black", penwidth=1.0];
+  b [label="education", pos="1.5,0.6!", shape=box, style="", color="black", penwidth=1.0];
+  c [label="occupation", pos="3,0.6!", shape=box, style="", color="black", penwidth=1.0];
+  a -> F; b -> F; c -> F;
+  z [label="ζ", pos="2.6,2.6!", shape=plaintext, fontsize=11, fontcolor="#333333"];
+  z -> F;
+}
+```
+
+::: {.fragment}
+The items **make up** the construct; they need not correlate; dropping one changes its meaning.
+:::
+:::
+
+::::
+
+::: {.fragment}
+::: {.callout-important}
+`=~` always means *reflective*. A formative construct needs a different model (and extra indicators to be identified) --- Bollen & Bauldry (2011).
+:::
+:::
+
+::: {.notes}
+Before "What is CFA": the one conceptual question that decides whether a CFA is the right tool at all. Reflective indicators are effects of the construct -- anxiety makes you worry, tense, restless -- so they correlate, they are interchangeable, and the measurement error logic of Day 1 applies. Formative (causal) indicators are the ingredients of the construct: income, education and occupation add up to socio-economic status, need not correlate, and are not interchangeable -- drop education and you have defined a different SES. Applied students write =~ for both, and lavaan will happily fit a "factor" of SES with low loadings and a poor fit that means nothing. Bollen and Bauldry (2011, "Three Cs") give the vocabulary: causal indicators, composite indicators, covariates. The practical rule: ask, for each indicator, "if the construct went up, would this item go up?" -- if yes, reflective; if the arrow points the other way, stop and think before you type =~.
+:::
+
+---
+
+## What is CFA? {.split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 What is CFA?
 :::
-::: {.hex .pos-nw}
+::: {.hex .pos-nw .fragment}
 tests\
 theorized\
 structure
 :::
-::: {.hex .pos-ne}
+::: {.hex .pos-ne .fragment}
 maps items to factors
 :::
-::: {.hex .pos-s}
+::: {.hex .pos-s .fragment}
 estimates loadings + correlations
 :::
 :::
 :::
 
-::: {.column width="60%"}
+::: {.column width="50%"}
 ```{dot}
 //| eval: true
 //| echo: false
@@ -204,17 +278,17 @@ CFA is the most common application of SEM. Unlike exploratory factor analysis (E
 
 ## What CFA Tells Us {.center-v}
 
-::: {.hex-cluster}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 What CFA tells us
 :::
-::: {.hex .pos-nw}
+::: {.hex .pos-nw .fragment}
 model fit adequate?
 :::
-::: {.hex .pos-ne}
+::: {.hex .pos-ne .fragment}
 indicator quality sufficient?
 :::
-::: {.hex .pos-s}
+::: {.hex .pos-s .fragment}
 construct\
 relations\
 meaningful?
@@ -227,15 +301,17 @@ CFA gives us three types of information. First, does the model fit -- is a 3-fac
 
 ---
 
-## HolzingerSwineford Dataset {.smaller .split}
+## HolzingerSwineford Dataset {.small .split}
 
 :::: {.columns}
 
 ::: {.column width="40%"}
 
+::: {.fragment}
 - N = 301 children
 - 9 cognitive tests
 - Built into `lavaan`
+:::
 
 :::
 
@@ -261,7 +337,7 @@ This dataset is built into lavaan, so no file loading needed. It's the workhorse
 
 ---
 
-## CFA in lavaan -- Code {.smaller .center-v}
+## CFA in lavaan -- Code {.small .center-v}
 
 ```r
 library(lavaan)
@@ -289,7 +365,7 @@ Walk through the code line by line. The model syntax is just three lines -- one 
 
 ---
 
-## Reading Output: Loadings {.smaller .split}
+## Reading Output: Loadings {.small .split}
 
 :::: {.columns}
 
@@ -327,7 +403,7 @@ The key column is 'Std.all' -- the fully standardized loading. This tells you ho
 
 ---
 
-## Reading Output: Correlations {.smaller .split}
+## Reading Output: Correlations {.small .split .dg-fill}
 
 :::: {.columns}
 
@@ -374,6 +450,61 @@ Factor correlations tell you about discriminant validity. If two factors correla
 
 ---
 
+## From loadings to reliability {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.formula-box}
+$$\omega = \frac{(\sum \lambda_i)^2}{(\sum \lambda_i)^2 + \sum \theta_i}$$
+:::
+
+::: {.fragment}
+- $\omega$: share of the **sum score's** variance that is construct
+- Same ingredients as the model: loadings and residual variances
+- Unlike $\alpha$, it does not assume equal loadings
+:::
+
+::: {.fragment}
+```r
+library(semTools)
+compRelSEM(fit)   # omega per factor
+AVE(fit)          # average variance extracted
+```
+:::
+:::
+
+::: {.column width="50%"}
+```{r}
+#| eval: true
+#| echo: false
+suppressMessages({library(lavaan); library(semTools)})
+hs_fit <- cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+              data = HolzingerSwineford1939, std.lv = TRUE)
+rel <- data.frame(
+  Factor = c("visual", "textual", "speed"),
+  omega = round(unlist(compRelSEM(hs_fit)), 2),
+  AVE = round(unlist(AVE(hs_fit)), 2),
+  alpha = round(c(psych::alpha(HolzingerSwineford1939[, paste0("x", 1:3)])$total$raw_alpha,
+                  psych::alpha(HolzingerSwineford1939[, paste0("x", 4:6)])$total$raw_alpha,
+                  psych::alpha(HolzingerSwineford1939[, paste0("x", 7:9)])$total$raw_alpha), 2)
+)
+knitr::kable(rel, align = "lccc", row.names = FALSE)
+```
+
+::: {.fragment}
+This closes the loop with this morning: the model *gives* you the reliability that attenuated $r$.
+:::
+:::
+
+::::
+
+::: {.notes}
+Students compute alpha and then run a CFA as if the two were unrelated. They are the same information: omega is built from the loadings and residual variances the CFA just estimated -- the squared sum of loadings is construct variance of the sum score, the sum of residual variances is error variance. Alpha is omega under the extra assumption that all loadings are equal (tau-equivalence), which is why alpha is usually a little lower. AVE (average of squared standardized loadings) answers a different question: how much of the average item is construct; below .50 the items are more noise than signal. Two things to say out loud: (1) omega is the reliability of the SUM score -- if you use factor scores or latent variables in later analyses you do not need it for those, but reviewers still ask for it; (2) the sum-score debate (Rhemtulla et al. 2020; Sijtsma et al. 2024, both on the reading list): a sum score is fine when the measurement model is close to tau-equivalent and the indicators are good, and misleading when it is not -- and the CFA is how you find out which case you are in.
+:::
+
+---
+
 ## Visualizing CFA: semPaths {.split .smaller}
 
 :::: {.columns}
@@ -387,8 +518,10 @@ semPaths(fit,
   sizeMan = 8, sizeLat = 12)
 ```
 
+::: {.fragment}
 ::: {.callout-note}
 `semPaths()` draws path diagrams from fitted lavaan objects. This workshop's wrapper `R/plot_sem_model.R` adds staggered labels and clean connect points (shown right).
+:::
 :::
 :::
 
@@ -428,7 +561,7 @@ semPaths is a quick way to visualize your fitted model. The whatLabels='std' arg
 **Steps:**
 
 1. Fit 3-factor CFA
-2. Interpret loadings
+2. Interpret loadings, ω and AVE
 3. Compare to 1-factor
 :::
 
@@ -466,7 +599,7 @@ After the break, we explore alternative factor structures that go beyond simple 
 
 ---
 
-## Hierarchical Model {.smaller .split}
+## Hierarchical Model {.small .split .dg-fill}
 
 :::: {.columns}
 
@@ -553,7 +686,73 @@ The hierarchical model is an extension of the correlated-factors model. Instead 
 
 ---
 
-## Bifactor Model {.smaller .split}
+## A higher-order model in the wild {.small .split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="62%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph colom {
+  node [fontname="Source Sans Pro", fontsize=14];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  G  [label="G", pos="3.9,4.2!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5, fontsize=14];
+  WM [label="WM", pos="0.6,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
+  PS [label="PS", pos="2.8,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
+  CI [label="CI", pos="5.0,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
+  SA [label="SA", pos="7.2,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
+  G -> WM; G -> PS; G -> CI; G -> SA;
+  l1 [label="1", pos="2.1,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.2, fontsize=10, fontcolor="#333333"];
+  l2 [label=".80", pos="3.2,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.2, fontsize=10, fontcolor="#333333"];
+  l3 [label=".52", pos="4.6,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.2, fontsize=10, fontcolor="#333333"];
+  l4 [label=".98", pos="5.8,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.2, fontsize=10, fontcolor="#333333"];
+
+  z1 [label="counter", pos="-0.3,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z2 [label="sentence", pos="0.6,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z3 [label="line", pos="1.5,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z4 [label="odd-even", pos="2.0,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z5 [label="rect/tri", pos="2.8,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z6 [label="vowel/cons", pos="3.6,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z7 [label="DAT-VR", pos="4.2,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z8 [label="PMA-V", pos="5.0,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z9 [label="Monedas", pos="5.8,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z10 [label="surface", pos="6.4,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z11 [label="ident. fig.", pos="7.2,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z12 [label="Raven", pos="8.1,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  WM -> z1; WM -> z2; WM -> z3;
+  PS -> z4; PS -> z5; PS -> z6;
+  CI -> z7; CI -> z8; CI -> z9;
+  SA -> z10; SA -> z11; SA -> z12;
+}
+```
+:::
+
+::: {.column width="38%"}
+Colom et al. (2004), reanalysed in Bollen (2026, §6.7.2.5): *g* over working memory, processing speed, crystallized intelligence, spatial ability; 12 tasks, N = 198 students.
+
+::: {.fragment}
+| $\chi^2$(50) | TLI | CFI | RMSEA | BIC |
+|:--:|:--:|:--:|:--:|:--:|
+| 103.6, p < .001 | .856 | .891 | .074 | −160.8 |
+:::
+
+::: {.fragment}
+Bollen's verdict: "a mixed view" --- TLI and CFI below the usual bar, RMSEA acceptable, BIC strongly in favour. Same model, four opinions.
+:::
+:::
+
+::::
+
+::: {.notes}
+A published higher-order model, straight from the book, so students see what the structures on the previous slides look like in a paper -- and with a real, untidy fit. Colom and colleagues asked whether general intelligence is largely working memory: G is a second-order factor over four first-order abilities with three tasks each, WM being the scaling indicator. The second-order loadings tell the substantive story (WM 1.00 by scaling, spatial .98, speed .80, crystallized .52). The fit row is the lesson we return to tomorrow morning: the indices disagree, and Bollen's own reading is that none of them alone settles it. Note that the book works from the published correlation matrix and standard deviations, not raw data: lavaan takes exactly that via sample.cov = and sample.nobs =, which is how you re-analyse any published SEM. Identification here is the two-step rule from the next slide's notes: the first-order part by the three-indicator rule, the second-order part because four first-order factors are more than the three needed.
+:::
+
+---
+
+## Bifactor Model {.small .split .dg-fill}
 
 :::: {.columns}
 
@@ -632,7 +831,7 @@ The bifactor model is an alternative to the hierarchical model. Instead of the g
 
 ---
 
-## Hierarchical vs. Bifactor -- Diagrams {.smaller .split}
+## Hierarchical vs. Bifactor -- Diagrams {.smaller .split .dg-fill}
 
 :::: {.columns}
 
@@ -715,7 +914,9 @@ digraph BiSmall {
 
 ::::
 
+::: {.fragment}
 Indirect vs. direct general influence
+:::
 
 ::: {.notes}
 Show both diagrams without text. Let students spot the difference: in the hierarchical model, General works through first-order factors (indirect influence); in the bifactor model, General directly influences each indicator. Ask students: "What is the key structural difference between these two models?"
@@ -723,7 +924,7 @@ Show both diagrams without text. Let students spot the difference: in the hierar
 
 ---
 
-## Hierarchical vs. Bifactor -- Comparison {.smaller .center-v}
+## Hierarchical vs. Bifactor -- Comparison {.center-v}
 
 | Feature | Hierarchical | Bifactor |
 |---------|-------------|----------|
@@ -733,12 +934,12 @@ Show both diagrams without text. Let students spot the difference: in the hierar
 | When to use | Strong general factor | Quantify general vs. specific |
 
 ::: {.notes}
-Walk through each row of the comparison table. The hierarchical model says the general factor works THROUGH the specific factors (indirect influence). The bifactor model says the general factor directly affects each indicator. With exactly 3 first-order factors, the hierarchical model is equivalent to the correlated-factors model in terms of fit. The bifactor model is not nested within either and must be compared via AIC/BIC.
+Walk through each row of the comparison table. The hierarchical model says the general factor works THROUGH the specific factors (indirect influence). The bifactor model says the general factor directly affects each indicator. With exactly 3 first-order factors, the hierarchical model is equivalent to the correlated-factors model in terms of fit. Important and often stated wrongly: the hierarchical model IS nested in the bifactor model. A higher-order model is a bifactor model with a proportionality constraint on the general and specific loadings within each domain (Yung, Thissen and McLeod, 1999; Gignac, 2016, in the background literature). Consequence: the bifactor model always fits at least as well, so a better fit is not evidence for it. Compare with the LRT or with parsimony-penalised indices (TLI, BIC), and ask whether the extra freedom is theoretically meaningful.
 :::
 
 ---
 
-## lavaan: Hierarchical Syntax {.smaller .center-v}
+## lavaan: Hierarchical Syntax {.small .center-v}
 
 ```r
 model_hier <- '
@@ -765,14 +966,15 @@ The hierarchical model syntax first defines the first-order factors, then adds a
 
 ---
 
-## lavaan: Bifactor Syntax {.smaller .center-v}
+## lavaan: Bifactor Syntax {.small .center-v}
 
 ```r
 model_bi <- '
   # General factor loads on all indicators
-  general =~ x1 + x2 + x3 + x4 + x5 + x6 + 0*x7 + x8 + x9
+  general =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
 
-  # Group factors (orthogonal to general)
+  # Specific factors (orthogonal to general and to each other)
+  visual  =~ x1 + x2 + x3
   textual =~ x4 + x5 + x6
   speed   =~ x7 + x8 + x9
 '
@@ -780,13 +982,40 @@ model_bi <- '
 fit_bi <- cfa(model_bi, data = data, std.lv = TRUE, orthogonal = TRUE)
 ```
 
-::: {.incremental}
-- All indicators on general
-- Group factors orthogonal
+::: {.fragment}
+::: {.callout-important}
+On these data this model **does not identify empirically**: `visual → x1` = −1.16 (SE 3.57) and a negative residual variance. Three weak indicators per specific factor are not enough.
+:::
 :::
 
 ::: {.notes}
-The bifactor model syntax defines a general factor that loads on all indicators, plus specific group factors. The orthogonal = TRUE argument forces all factors to be uncorrelated -- this is required for bifactor models. Note the 0*x7: this fixes the loading of x7 on the general factor to zero, matching the model specification.
+The bifactor model syntax defines a general factor that loads on all indicators, plus specific group factors. The orthogonal = TRUE argument forces all factors to be uncorrelated -- this is required for bifactor models. Then the lesson: this textbook specification fails on Holzinger-Swineford. The df count is fine (18 df), but the visual specific factor has almost nothing left to explain once the general factor is in, so the solution wanders off to a loading of -1.16 with a standard error of 3.57 and a negative residual variance. This is empirical underidentification: identified on paper, not by these data. Do not paper over it with a fixed-zero loading. Next slide: the principled repair.
+:::
+
+---
+
+## Bifactor-(S−1): one domain as reference {.small .center-v}
+
+```r
+model_bi_s1 <- '
+  general =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+
+  # visual is the reference domain: no specific factor
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+
+fit_bi_s1 <- cfa(model_bi_s1, data = data, std.lv = TRUE, orthogonal = TRUE)
+```
+
+::: {.incremental}
+- General factor is now defined *relative to* the visual tests
+- Specific factors = what textual / speed add beyond that
+- Converges cleanly: $\chi^2$(21) = 42.3, CFI = .976, RMSEA = .058
+:::
+
+::: {.notes}
+Eid and colleagues' bifactor-(S-1) model (Eid and Koch, 2014, for the interpretation of higher-order and bifactor structures): drop the specific factor of one domain, which becomes the reference. The general factor is then interpretable as "ability as measured by the visual tests", and the two remaining specific factors are what textual and speed add beyond it. This is a change of meaning, not a technical trick, so the choice of reference domain must be justified substantively. On these data it converges cleanly. This is the model in HS_BiFactor.txt that students fit in Exercise 3; they also try the full bifactor first and see the failure themselves.
 :::
 
 ---
@@ -810,7 +1039,7 @@ Takeaway → factor structures are competing hypotheses: compare them, never ass
 :::
 
 ::: {.notes}
-Students fit the hierarchical and bifactor models and compare all four structures (1-factor, 3-factor, hierarchical, bifactor). Model files: HS_model.txt (3-factor), HS_singleFactor.txt (1-factor), HS_hierarchical.txt, HS_BiFactor.txt. The key learning: the 3-factor and hierarchical models have identical fit with 3 first-order factors. The bifactor may or may not fit better depending on the data.
+Students fit the hierarchical model, then the full bifactor (which fails: Heywood case, empirical underidentification), then the bifactor-(S-1) model, and compare all four structures (1-factor, 3-factor, hierarchical, bifactor-(S-1)). Model files: HS_model.txt (3-factor), HS_singleFactor.txt (1-factor), HS_hierarchical.txt, HS_BiFactor.txt (the S-1 version). Key learnings: the 3-factor and hierarchical models have identical fit with 3 first-order factors; the bifactor always fits at least as well as the hierarchical model because the latter is nested in it; and "identified on paper" is not "identified by these data".
 :::
 
 ---
@@ -826,7 +1055,7 @@ sketch 2 minutes — then open questions, then break
 :::
 
 ::: {.notes}
-Retrieval check: hierarchical = general -> visual -> x1 (indirect, through the first-order factor); bifactor = general -> x1 directly, with Visual as an orthogonal specific factor. Students who can sketch both have the structural difference. Then questions, then 15-minute break.
+Retrieval check: hierarchical = general -> visual -> x1 (indirect, through the first-order factor); bifactor = general -> x1 directly, with Visual as an orthogonal specific factor (or, in the S-1 version, with no visual specific factor at all). Students who can sketch both have the structural difference. Then questions, then 15-minute break.
 :::
 
 ---
@@ -862,11 +1091,12 @@ Introduce the assignment early so students have time to think about it. Question
 
 ---
 
-## Three Constructs Overview {.smaller .center-v}
+## Three Constructs Overview {.small .center-v}
 
 :::: {.columns}
 
 ::: {.column width="33%"}
+::: {.fragment}
 ### Working Memory
 
 4 complex span tasks
@@ -876,8 +1106,10 @@ Introduce the assignment early so students have time to think about it. Question
 - Reading Span
 - Letter-Number Seq.
 :::
+:::
 
 ::: {.column width="33%"}
+::: {.fragment}
 ### Updating
 
 4 monitoring tasks
@@ -887,8 +1119,10 @@ Introduce the assignment early so students have time to think about it. Question
 - Keep Track
 - Tone Monitoring
 :::
+:::
 
 ::: {.column width="34%"}
+::: {.fragment}
 ### Reasoning
 
 4 standard tests
@@ -897,6 +1131,7 @@ Introduce the assignment early so students have time to think about it. Question
 - Cattell's CFT
 - Letter Sets
 - Number Series
+:::
 :::
 
 ::::
@@ -907,7 +1142,7 @@ Walk through the three constructs at a high level. Working Memory Capacity is me
 
 ---
 
-## Variable Mapping {.smaller .center-v}
+## Variable Mapping {.center-v}
 
 | Working Memory Capacity | Updating | Reasoning |
 |---|---|---|
@@ -924,7 +1159,7 @@ This table maps the constructs to their specific indicators. All variables are Z
 
 ---
 
-## Hypothesized Model {.smaller .center-v .dg-lg}
+## Hypothesized Model {.small .center-v .dg-fill}
 
 ```{dot}
 //| eval: true
@@ -990,7 +1225,9 @@ digraph Assignment {
 }
 ```
 
+::: {.fragment}
 Starting point for analysis
+:::
 
 ::: {.notes}
 This is the hypothesized 3-factor CFA. But the research question asks whether WMC and Updating are truly separable -- so we should also test a 2-factor model (WMC+UPD combined). Ask: "Based on what you learned about hierarchical and bifactor models, what alternative structures might you test?" Students will explore this in Exercise 4 and more thoroughly in Exercise 9 on Day 3.
@@ -1024,17 +1261,17 @@ Students familiarize with the data. They should notice within-construct correlat
 
 ## Day 1 Summary {.center-v}
 
-::: {.hex-cluster}
+::: {.hex-cluster .c3}
 ::: {.hex .anchor .pos-c}
 Day 1
 :::
-::: {.hex .pos-nw}
+::: {.hex .pos-nw .fragment}
 CFA tests factor structure
 :::
-::: {.hex .pos-ne}
+::: {.hex .pos-ne .fragment}
 compare competing models
 :::
-::: {.hex .pos-s}
+::: {.hex .pos-s .fragment}
 tomorrow: fit evaluation
 :::
 :::

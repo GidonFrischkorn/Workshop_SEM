@@ -9,8 +9,8 @@
 # Research questions:
 #   1. Do complex span and updating tasks measure different aspects of
 #      working memory capacity?
-#   2. If so, how are complex span and updating performance related to
-#      reasoning ability?
+#   2. Do complex span and updating contribute EQUALLY to reasoning
+#      ability? (A claim about the model -> test it with a constraint.)
 #   (Optional) 3. Is the measurement model invariant across universities?
 # =============================================================================
 
@@ -20,7 +20,9 @@ pacman::p_load(lavaan, semPlot, readxl, here)
 # Step 1: Data Preparation (10 min)
 # =============================================================================
 
-dat <- read_xlsx(here("data", "Data_Assignment.xlsx"))
+# Missing scores are stored as the text "NA" in the spreadsheet -- tell
+# read_xlsx() so, otherwise every column is read as character.
+dat <- read_xlsx(here("data", "Data_Assignment.xlsx"), na = c("", "NA"))
 
 # Define variable sets (using cleaned Z-scored versions)
 wmc_vars <- c("SymSpanScore_Z", "RotspanPartialScore_Z",
@@ -48,7 +50,8 @@ desc <- data.frame(
   Max = sapply(dat[, all_vars], max, na.rm = TRUE),
   N_miss = sapply(dat[, all_vars], function(x) sum(is.na(x)))
 )
-print(round(desc, 2), row.names = FALSE)
+desc[, -1] <- round(desc[, -1], 2)
+print(desc, row.names = FALSE)
 
 # Correlation matrix
 cat("\n--- Correlation Matrix ---\n")
@@ -189,7 +192,33 @@ semPaths(fit_structural,
 
 # Q: Are both WMC and Updating significant predictors of Reasoning?
 #    How much variance in Reasoning is explained (R-squared)?
-#    Which is the stronger predictor?
+#    Which LOOKS like the stronger predictor?
+
+# "Equally" is a hypothesis about the model, so test it as one: give both
+# paths the same label, which forces them to be equal, and compare the
+# constrained model to the free one with a likelihood-ratio test.
+model_equal <- "
+  WMC =~ SymSpanScore_Z + RotspanPartialScore_Z +
+         ReadSpanFacScore_Z + LNSscore_Z
+  UPD =~ SpatialNback_Z + LetterNback_Z +
+         Keeptrack_Z + ToneMonitoring_Z
+  REA =~ Ravens_Z + Cattels_Z +
+         LetterSets_Z + NumSeries_Z
+
+  # Same label = same value: the equality claim
+  REA ~ b*WMC + b*UPD
+"
+
+fit_equal <- sem(model_equal, data = dat, std.lv = TRUE,
+                 missing = "fiml")
+
+cat("\n--- RQ2: equal contributions? ---\n")
+lavTestLRT(fit_equal, fit_structural)
+
+# Q: Does constraining the two paths to be equal worsen fit
+#    significantly? What is your answer to Research Question 2, and how
+#    would you phrase it with the two unconstrained coefficients and the
+#    test result together?
 
 
 # =============================================================================
