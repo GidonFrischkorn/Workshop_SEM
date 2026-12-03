@@ -1,280 +1,255 @@
-<!-- Unit 06: Beyond correlated factors. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
-     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+<!-- Unit 06: Beyond correlated factors. -->
 
 ## Beyond correlated factors {.section-divider data-unit="06"}
 
-::: {.notes}
-After the break, we explore alternative factor structures that go beyond simple correlated factors. Two key alternatives: hierarchical models and bifactor models.
+::: labels
+- Compare correlated, higher-order and bifactor structures
+- Say what each structure claims
+- Recognise a model identified on paper but not by the data
 :::
 
-<!-- from 02_CFA_FactorStructures.qmd, lines 602-1062 -->
-
-## Hierarchical Model {.small .split .dg-fill}
-
-:::: {.columns}
-
-::: {.column width="35%"}
-
-::: {.incremental}
-- Higher-order explains correlations
-- Specific variance in residuals
-- Classic g-factor structure
+::: notes
+This unit explores alternative factor structures that go beyond simple correlated factors. Two key alternatives are hierarchical models and bifactor models.
 :::
 
-:::
+## A higher-order factor explains why the first-order factors correlate {.dg-lg}
 
-::: {.column width="65%"}
 ```{dot}
+//| label: fig-u06-hierarchical
+//| fig-cap: "Hierarchical model: a general factor over Visual, Textual and Speed, each with three indicators"
 //| eval: true
 //| echo: false
 digraph Hierarchical {
-  node [fontname="Source Sans Pro", fontsize=11];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.6];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  // General factor at TOP
-  general [label="General", pos="2.5,6!", shape=ellipse, width=1.4, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  general [label="General", pos="2.5,6!", shape=ellipse, width=1.5, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
 
-  // First-order factors in MIDDLE (widely spaced)
-  visual  [label="Visual",  pos="-1,4!", shape=ellipse, width=1.2, height=0.6, style="", color="black", penwidth=1.5];
-  textual [label="Textual", pos="2.5,4!", shape=ellipse, width=1.2, height=0.6, style="", color="black", penwidth=1.5];
-  speed   [label="Speed",   pos="6,4!", shape=ellipse, width=1.2, height=0.6, style="", color="black", penwidth=1.5];
+  visual  [label="Visual",  pos="-1,4!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
+  textual [label="Textual", pos="2.5,4!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
+  speed   [label="Speed",   pos="6,4!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
 
-  // Disturbances on first-order factors (to the SIDE)
-  dV [label="ζ_V", pos="-2.5,4.6!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  dT [label="ζ_T", pos="1,4.6!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  dS [label="ζ_S", pos="7.5,4.6!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  dV [label="ζ_V", pos="-2.5,4.6!", shape=plaintext];
+  dT [label="ζ_T", pos="1,4.6!", shape=plaintext];
+  dS [label="ζ_S", pos="7.5,4.6!", shape=plaintext];
 
-  // Observed variables BELOW
-  x1 [label="x1", pos="-2,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="-1,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="0,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x4 [label="x4", pos="1.5,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x5 [label="x5", pos="2.5,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x6 [label="x6", pos="3.5,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x7 [label="x7", pos="5,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x8 [label="x8", pos="6,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x9 [label="x9", pos="7,2!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
+  x1 [pos="-2,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x2 [pos="-1,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x3 [pos="0,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x4 [pos="1.5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x5 [pos="2.5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x6 [pos="3.5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x7 [pos="5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x8 [pos="6,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x9 [pos="7,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
 
-  // Residuals at BOTTOM
-  e1 [label="ε₁", pos="-2,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₂", pos="-1,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₃", pos="0,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₄", pos="1.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e5 [label="ε₅", pos="2.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e6 [label="ε₆", pos="3.5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e7 [label="ε₇", pos="5,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e8 [label="ε₈", pos="6,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e9 [label="ε₉", pos="7,0.8!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e1 [label="ε₁", pos="-2,0.8!", shape=plaintext];
+  e2 [label="ε₂", pos="-1,0.8!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0.8!", shape=plaintext];
+  e4 [label="ε₄", pos="1.5,0.8!", shape=plaintext];
+  e5 [label="ε₅", pos="2.5,0.8!", shape=plaintext];
+  e6 [label="ε₆", pos="3.5,0.8!", shape=plaintext];
+  e7 [label="ε₇", pos="5,0.8!", shape=plaintext];
+  e8 [label="ε₈", pos="6,0.8!", shape=plaintext];
+  e9 [label="ε₉", pos="7,0.8!", shape=plaintext];
 
-  // Higher-order paths (top to middle)
-  general -> visual;
-  general -> textual;
-  general -> speed;
-
-  // Disturbance paths (side to middle)
+  general -> visual; general -> textual; general -> speed;
   dV -> visual; dT -> textual; dS -> speed;
-
-  // Factor loadings (middle to below)
   visual -> x1; visual -> x2; visual -> x3;
   textual -> x4; textual -> x5; textual -> x6;
   speed -> x7; speed -> x8; speed -> x9;
-
-  // Residual arrows (bottom to below)
   e1 -> x1; e2 -> x2; e3 -> x3;
   e4 -> x4; e5 -> x5; e6 -> x6;
   e7 -> x7; e8 -> x8; e9 -> x9;
 }
 ```
+
+::: chips
+[higher-order factor explains the correlations]{.fragment} [specific variance sits in the residuals]{.fragment} [classic g-factor structure]{.fragment}
 :::
 
-::::
+::: notes
+The hierarchical model is an extension of the correlated-factors model. Instead of freely estimating the correlations between the factors, we posit a higher-order factor that explains why they correlate. This is the classic g-factor idea: visual, textual and speed abilities correlate because they all reflect general cognitive ability.
 
-::: {.notes}
-The hierarchical model is an extension of the correlated-factors model. Instead of freely estimating correlations between factors, we posit a higher-order factor that explains why they correlate. This is the classic g-factor idea: visual, textual, and speed abilities correlate because they all reflect general cognitive ability. The residuals on the first-order factors represent specific variance not explained by the general factor.
+▸ The higher-order factor explains the correlations. ▸ The residuals on the first-order factors (ζ) represent specific variance that the general factor does not explain. ▸ This is the classic g-factor structure.
 :::
 
----
+## A published higher-order model puts g over four abilities {.dg-lg}
 
-## A higher-order model in the wild {.small .split .dg-fill}
-
-:::: {.columns}
-
-::: {.column width="62%"}
 ```{dot}
+//| label: fig-u06-colom
+//| fig-cap: "Second-order model of Colom et al. (2004): g over working memory, processing speed, crystallized intelligence and spatial ability, with twelve tasks"
 //| eval: true
 //| echo: false
 digraph colom {
-  node [fontname="Source Sans Pro", fontsize=14];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.6];
   layout=neato; splines=line; bgcolor="transparent";
 
-  G  [label="G", pos="3.9,4.2!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5, fontsize=14];
-  WM [label="WM", pos="0.6,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
-  PS [label="PS", pos="2.8,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
-  CI [label="CI", pos="5.0,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
-  SA [label="SA", pos="7.2,2.4!", shape=ellipse, width=0.9, height=0.6, style="", color="black", penwidth=1.5];
+  G  [label="G", pos="5.75,4.2!", shape=ellipse, width=0.9, height=0.65, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=16];
+  WM [label="WM", pos="0.95,2.4!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  PS [label="PS", pos="4.15,2.4!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  CI [label="CI", pos="7.35,2.4!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  SA [label="SA", pos="10.55,2.4!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
   G -> WM; G -> PS; G -> CI; G -> SA;
-  l1 [label="1", pos="2.1,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.2, fontsize=10, fontcolor="#333333"];
-  l2 [label=".80", pos="3.2,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.2, fontsize=10, fontcolor="#333333"];
-  l3 [label=".52", pos="4.6,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.2, fontsize=10, fontcolor="#333333"];
-  l4 [label=".98", pos="5.8,3.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.2, fontsize=10, fontcolor="#333333"];
+  l1 [label="1", pos="3.35,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.25];
+  l2 [label=".80", pos="4.95,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.45, height=0.25];
+  l3 [label=".52", pos="6.55,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.45, height=0.25];
+  l4 [label=".98", pos="8.15,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.45, height=0.25];
 
-  z1 [label="counter", pos="-0.3,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z2 [label="sentence", pos="0.6,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z3 [label="line", pos="1.5,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z4 [label="odd-even", pos="2.0,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z5 [label="rect/tri", pos="2.8,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z6 [label="vowel/cons", pos="3.6,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z7 [label="DAT-VR", pos="4.2,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z8 [label="PMA-V", pos="5.0,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z9 [label="Monedas", pos="5.8,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z10 [label="surface", pos="6.4,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z11 [label="ident. fig.", pos="7.2,0.8!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
-  z12 [label="Raven", pos="8.1,0.0!", shape=box, fontsize=9, style="", color="black", penwidth=1.0];
+  z1  [label="counter",    pos="0,0.8!", shape=box, penwidth=1.2];
+  z2  [label="sentence",   pos="0.95,0!", shape=box, penwidth=1.2];
+  z3  [label="line",       pos="1.9,0.8!", shape=box, penwidth=1.2];
+  z4  [label="odd-even",   pos="3.2,0!", shape=box, penwidth=1.2];
+  z5  [label="rect/tri",   pos="4.15,0.8!", shape=box, penwidth=1.2];
+  z6  [label="vowel/cons", pos="5.1,0!", shape=box, penwidth=1.2];
+  z7  [label="DAT-VR",     pos="6.4,0.8!", shape=box, penwidth=1.2];
+  z8  [label="PMA-V",      pos="7.35,0!", shape=box, penwidth=1.2];
+  z9  [label="Monedas",    pos="8.3,0.8!", shape=box, penwidth=1.2];
+  z10 [label="surface",    pos="9.6,0!", shape=box, penwidth=1.2];
+  z11 [label="ident. fig.", pos="10.55,0.8!", shape=box, penwidth=1.2];
+  z12 [label="Raven",      pos="11.5,0!", shape=box, penwidth=1.2];
   WM -> z1; WM -> z2; WM -> z3;
   PS -> z4; PS -> z5; PS -> z6;
   CI -> z7; CI -> z8; CI -> z9;
   SA -> z10; SA -> z11; SA -> z12;
 }
 ```
+
+::: caption-line
+N = 198 students, 12 tasks
 :::
 
-::: {.column width="38%"}
-Colom et al. (2004), reanalysed in Bollen (2026, §6.7.2.5): *g* over working memory, processing speed, crystallized intelligence, spatial ability; 12 tasks, N = 198 students.
+[Colom et al. (2004), reanalysed in Bollen (2026, §6.7.2.5)]{.src}
 
-::: {.fragment}
-| $\chi^2$(50) | TLI | CFI | RMSEA | BIC |
-|:--:|:--:|:--:|:--:|:--:|
-| 103.6, p < .001 | .856 | .891 | .074 | −160.8 |
+::: notes
+A published higher-order model, straight from the book, so participants see what the structures on the previous slides look like in a paper. Colom and colleagues asked whether general intelligence is largely working memory: G is a second-order factor over four first-order abilities (working memory WM, processing speed PS, crystallized intelligence CI, spatial ability SA) with three tasks each, WM being the scaling indicator. The data are 12 tasks from N = 198 students. The second-order loadings tell the substantive story: WM 1.00 by scaling, spatial .98, speed .80, crystallized .52.
+
+Note that the book works from the published correlation matrix and standard deviations, not from raw data. lavaan takes exactly that via `sample.cov =` and `sample.nobs =`, which is how you re-analyse any published SEM. Identification here follows the two-step rule from the notes of the hierarchical syntax slide: the first-order part by the three-indicator rule, the second-order part because four first-order factors are more than the three needed.
 :::
 
-::: {.fragment}
-Bollen's verdict: "a mixed view" --- TLI and CFI below the usual bar, RMSEA acceptable, BIC strongly in favour. Same model, four opinions.
-:::
-:::
+## The fit indices of that model give a mixed view {.vcenter}
 
-::::
+| Index | Value |
+|:------|------:|
+| $\chi^2$(50) | 103.6, *p* < .001 |
+| TLI | .856 |
+| CFI | .891 |
+| RMSEA | .074 |
+| BIC | −160.8 |
 
-::: {.notes}
-A published higher-order model, straight from the book, so students see what the structures on the previous slides look like in a paper -- and with a real, untidy fit. Colom and colleagues asked whether general intelligence is largely working memory: G is a second-order factor over four first-order abilities with three tasks each, WM being the scaling indicator. The second-order loadings tell the substantive story (WM 1.00 by scaling, spatial .98, speed .80, crystallized .52). The fit row is the lesson we return to tomorrow morning: the indices disagree, and Bollen's own reading is that none of them alone settles it. Note that the book works from the published correlation matrix and standard deviations, not raw data: lavaan takes exactly that via sample.cov = and sample.nobs =, which is how you re-analyse any published SEM. Identification here is the two-step rule from the next slide's notes: the first-order part by the three-indicator rule, the second-order part because four first-order factors are more than the three needed.
-:::
+: Fit of the second-order model of Colom et al. (2004) {tbl-colwidths="[40,60]"}
 
----
-
-## Bifactor Model {.small .split .dg-fill}
-
-:::: {.columns}
-
-::: {.column width="35%"}
-
-::: {.incremental}
-- General loads all indicators
-- Specific factors orthogonal
-- Quantifies general vs. specific
+::: {.punch .fragment}
+Same model, four opinions.
 :::
 
+[Colom et al. (2004), reanalysed in Bollen (2026, §6.7.2.5): "a mixed view"]{.src}
+
+::: notes
+This is a real and untidy fit. TLI and CFI lie below the usual bar, RMSEA is acceptable, and BIC is strongly in favour of the model. Bollen's own verdict is "a mixed view".
+
+▸ Same model, four opinions. The indices disagree, and none of them alone settles it. This is the lesson we return to in the unit on model fit.
 :::
 
-::: {.column width="65%"}
+## In a bifactor model the general factor reaches every indicator directly {.dg-lg}
+
 ```{dot}
+//| label: fig-u06-bifactor
+//| fig-cap: "Bifactor model: a general factor loading on all nine indicators plus orthogonal specific factors Visual, Textual and Speed"
 //| eval: true
 //| echo: false
 digraph Bifactor {
-  node [fontname="Source Sans Pro", fontsize=10];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.6];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  // General factor at TOP
-  general [label="General", pos="2.5,6!", shape=ellipse, width=1.4, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  general [label="General", pos="2.5,6!", shape=ellipse, width=1.5, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
 
-  // Observed variables in MIDDLE
-  x1 [label="x1", pos="-2,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="-1,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="0,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x4 [label="x4", pos="1.5,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x5 [label="x5", pos="2.5,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x6 [label="x6", pos="3.5,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x7 [label="x7", pos="5,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x8 [label="x8", pos="6,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
-  x9 [label="x9", pos="7,3.5!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
+  x1 [pos="-2,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x2 [pos="-1,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x3 [pos="0,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x4 [pos="1.5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x5 [pos="2.5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x6 [pos="3.5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x7 [pos="5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x8 [pos="6,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x9 [pos="7,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
 
-  // Residuals BELOW indicators
-  e1 [label="ε₁", pos="-2,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₂", pos="-1,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₃", pos="0,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₄", pos="1.5,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e5 [label="ε₅", pos="2.5,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e6 [label="ε₆", pos="3.5,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e7 [label="ε₇", pos="5,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e8 [label="ε₈", pos="6,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e9 [label="ε₉", pos="7,2.3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e1 [label="ε₁", pos="-2,2.3!", shape=plaintext];
+  e2 [label="ε₂", pos="-1,2.3!", shape=plaintext];
+  e3 [label="ε₃", pos="0,2.3!", shape=plaintext];
+  e4 [label="ε₄", pos="1.5,2.3!", shape=plaintext];
+  e5 [label="ε₅", pos="2.5,2.3!", shape=plaintext];
+  e6 [label="ε₆", pos="3.5,2.3!", shape=plaintext];
+  e7 [label="ε₇", pos="5,2.3!", shape=plaintext];
+  e8 [label="ε₈", pos="6,2.3!", shape=plaintext];
+  e9 [label="ε₉", pos="7,2.3!", shape=plaintext];
 
-  // ALL THREE specific factors at BOTTOM
-  visual  [label="Visual",  pos="-1,1!", shape=ellipse, width=1.1, height=0.6, style="", color="black", penwidth=1.5];
-  textual [label="Textual", pos="2.5,1!", shape=ellipse, width=1.1, height=0.6, style="", color="black", penwidth=1.5];
-  speed   [label="Speed",   pos="6,1!", shape=ellipse, width=1.1, height=0.6, style="", color="black", penwidth=1.5];
+  visual  [label="Visual",  pos="-1,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
+  textual [label="Textual", pos="2.5,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
+  speed   [label="Speed",   pos="6,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
 
-  // General factor loadings (top down to all indicators)
   general -> x1; general -> x2; general -> x3;
   general -> x4; general -> x5; general -> x6;
   general -> x7; general -> x8; general -> x9;
 
-  // Specific factor loadings (bottom up to own indicators)
   visual -> x1; visual -> x2; visual -> x3;
   textual -> x4; textual -> x5; textual -> x6;
   speed -> x7; speed -> x8; speed -> x9;
 
-  // Residual arrows (below indicators)
   e1 -> x1; e2 -> x2; e3 -> x3;
   e4 -> x4; e5 -> x5; e6 -> x6;
   e7 -> x7; e8 -> x8; e9 -> x9;
 }
 ```
+
+::: chips
+[general loads all indicators]{.fragment} [specific factors orthogonal]{.fragment} [quantifies general vs. specific]{.fragment}
 :::
 
-::::
+::: notes
+The bifactor model is an alternative to the hierarchical model. Instead of the general factor operating through first-order factors, it influences each indicator directly. The specific factors capture the variance unique to each domain after accounting for the general factor.
 
-::: {.notes}
-The bifactor model is an alternative to the hierarchical model. Instead of the general factor operating through first-order factors, it directly influences each indicator. The specific factors capture variance unique to each domain after accounting for the general factor. General and specific factors must be orthogonal (uncorrelated). If specific factors have near-zero loadings, a single general factor suffices.
+▸ The general factor loads on all indicators. ▸ The specific factors are orthogonal: general and specific factors must be uncorrelated. ▸ The model quantifies how much is general and how much is specific. If the specific factors have near-zero loadings, a single general factor suffices.
 :::
 
----
+## The two models differ in how the general factor acts {.dg-fill}
 
-## Hierarchical vs. Bifactor -- Diagrams {.smaller .split .dg-fill}
-
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="50%"}
-### Hierarchical
+[hierarchical]{.chip-label}
 
 ```{dot}
+//| label: fig-u06-hier-small
+//| fig-cap: "Hierarchical model in compact form: General over Vis, Tex and Spd"
 //| eval: true
 //| echo: false
 digraph HierSmall {
-  node [fontname="Source Sans Pro", fontsize=9];
-  edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.5];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.5];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  general [label="General", pos="2,4!", shape=ellipse, width=1.2, height=0.55, style="", color="black", fontcolor="black", penwidth=1.5];
+  general [label="General", pos="2.35,4!", shape=ellipse, width=1.4, height=0.65, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
 
-  V [label="Vis", pos="0,2.5!", shape=ellipse, width=0.8, height=0.45, style="", color="black", penwidth=1.5];
-  T [label="Tex", pos="2,2.5!", shape=ellipse, width=0.8, height=0.45, style="", color="black", penwidth=1.5];
-  S [label="Spd", pos="4,2.5!", shape=ellipse, width=0.8, height=0.45, style="", color="black", penwidth=1.5];
+  V [label="Vis", pos="0.35,2.5!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
+  T [label="Tex", pos="2.35,2.5!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
+  S [label="Spd", pos="4.35,2.5!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
 
-  dV [label="ζ", pos="-1,2.9!", shape=plaintext, fontcolor="#333333", fontsize=9];
-  dT [label="ζ", pos="0.8,2.9!", shape=plaintext, fontcolor="#333333", fontsize=9];
-  dS [label="ζ", pos="5,2.9!", shape=plaintext, fontcolor="#333333", fontsize=9];
+  dV [label="ζ", pos="-0.6,2.9!", shape=plaintext];
+  dT [label="ζ", pos="1.4,2.9!", shape=plaintext];
+  dS [label="ζ", pos="5.3,2.9!", shape=plaintext];
 
-  x1 [label="x1", pos="-0.7,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="0,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="0.7,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x4 [label="x4", pos="1.3,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x5 [label="x5", pos="2,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x6 [label="x6", pos="2.7,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x7 [label="x7", pos="3.3,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x8 [label="x8", pos="4,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x9 [label="x9", pos="4.7,1!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
+  x1 [pos="-0.35,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x2 [pos="0.35,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x3 [pos="1.05,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x4 [pos="1.65,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x5 [pos="2.35,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x6 [pos="3.05,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x7 [pos="3.65,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x8 [pos="4.35,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x9 [pos="5.05,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
 
   general -> V; general -> T; general -> S;
   dV -> V; dT -> T; dS -> S;
@@ -286,32 +261,36 @@ digraph HierSmall {
 :::
 
 ::: {.column width="50%"}
-### Bifactor
+[bifactor]{.chip-label}
 
 ```{dot}
+//| label: fig-u06-bi-small
+//| fig-cap: "Bifactor model in compact form: General on all indicators, Vis, Tex and Spd as specific factors"
 //| eval: true
 //| echo: false
 digraph BiSmall {
-  node [fontname="Source Sans Pro", fontsize=9];
-  edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.5];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.5];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  general [label="General", pos="2,4!", shape=ellipse, width=1.2, height=0.55, style="", color="black", fontcolor="black", penwidth=1.5];
+  general [label="General", pos="2.35,4!", shape=ellipse, width=1.4, height=0.65, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
 
-  x1 [label="x1", pos="-0.7,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="0,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="0.7,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x4 [label="x4", pos="1.3,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x5 [label="x5", pos="2,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x6 [label="x6", pos="2.7,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x7 [label="x7", pos="3.3,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x8 [label="x8", pos="4,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
-  x9 [label="x9", pos="4.7,2.5!", shape=box, width=0.4, height=0.3, style="", color="black", penwidth=1.0];
+  x1 [pos="-0.35,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x2 [pos="0.35,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x3 [pos="1.05,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x4 [pos="1.65,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x5 [pos="2.35,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x6 [pos="3.05,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x7 [pos="3.65,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x8 [pos="4.35,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
+  x9 [pos="5.05,2.5!", shape=box, width=0.4, height=0.35, penwidth=1.2];
 
-  V [label="Vis", pos="0,1!", shape=ellipse, width=0.8, height=0.45, style="", color="black", penwidth=1.5];
-  T [label="Tex", pos="2,1!", shape=ellipse, width=0.8, height=0.45, style="", color="black", penwidth=1.5];
-  S [label="Spd", pos="4,1!", shape=ellipse, width=0.8, height=0.45, style="", color="black", penwidth=1.5];
+  V [label="Vis", pos="0.35,1!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
+  T [label="Tex", pos="2.35,1!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
+  S [label="Spd", pos="4.35,1!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
 
+  pad1 [pos="-0.6,2.9!", shape=point, style=invis];
+  pad2 [pos="5.3,2.9!", shape=point, style=invis];
   general -> x1; general -> x2; general -> x3;
   general -> x4; general -> x5; general -> x6;
   general -> x7; general -> x8; general -> x9;
@@ -321,20 +300,21 @@ digraph BiSmall {
 }
 ```
 :::
-
 ::::
 
-::: {.fragment}
-Indirect vs. direct general influence
+::: {.punch .fragment}
+Indirect versus direct general influence
 :::
 
-::: {.notes}
-Show both diagrams without text. Let students spot the difference: in the hierarchical model, General works through first-order factors (indirect influence); in the bifactor model, General directly influences each indicator. Ask students: "What is the key structural difference between these two models?"
+::: notes
+Show both diagrams without commentary and let the participants spot the difference. In the hierarchical model, General works through the first-order factors (indirect influence). In the bifactor model, General directly influences each indicator.
+
+▸ The difference in one phrase: indirect versus direct general influence.
+
+Presenter: ask "What is the key structural difference between these two models?" before the click.
 :::
 
----
-
-## Hierarchical vs. Bifactor -- Comparison {.center-v}
+## Hierarchical models act through factors, bifactor models act directly {.tbl-lg}
 
 | Feature | Hierarchical | Bifactor |
 |---------|-------------|----------|
@@ -343,15 +323,16 @@ Show both diagrams without text. Let students spot the difference: in the hierar
 | Factor correlations | Implied by general | Forced to zero |
 | When to use | Strong general factor | Quantify general vs. specific |
 
-::: {.notes}
-Walk through each row of the comparison table. The hierarchical model says the general factor works THROUGH the specific factors (indirect influence). The bifactor model says the general factor directly affects each indicator. With exactly 3 first-order factors, the hierarchical model is equivalent to the correlated-factors model in terms of fit. Important and often stated wrongly: the hierarchical model IS nested in the bifactor model. A higher-order model is a bifactor model with a proportionality constraint on the general and specific loadings within each domain (Yung, Thissen and McLeod, 1999; Gignac, 2016, in the background literature). Consequence: the bifactor model always fits at least as well, so a better fit is not evidence for it. Compare with the LRT or with parsimony-penalised indices (TLI, BIC), and ask whether the extra freedom is theoretically meaningful.
+::: notes
+Walk through each row of the comparison table. The hierarchical model says the general factor works THROUGH the specific factors (indirect influence). The bifactor model says the general factor directly affects each indicator. With exactly three first-order factors, the hierarchical model is equivalent to the correlated-factors model in terms of fit.
+
+Important, and often stated wrongly: the hierarchical model IS nested in the bifactor model. A higher-order model is a bifactor model with a proportionality constraint on the general and specific loadings within each domain (Yung, Thissen and McLeod, 1999; Gignac, 2016, in the background literature). Consequence: the bifactor model always fits at least as well, so a better fit is not evidence for it. Compare with the likelihood-ratio test or with parsimony-penalised indices (TLI, BIC), and ask whether the extra freedom is theoretically meaningful.
 :::
 
----
+## A higher-order factor is a factor of factors in lavaan {.code-md}
 
-## lavaan: Hierarchical Syntax {.small .center-v}
-
-```r
+```{r}
+#| eval: false
 model_hier <- '
   # First-order factors
   visual  =~ x1 + x2 + x3
@@ -365,20 +346,20 @@ model_hier <- '
 fit_hier <- cfa(model_hier, data = data, std.lv = TRUE)
 ```
 
-::: {.incremental}
-- Define first-order factors
-- Then higher-order factor
+::: {.caption-line .fragment}
+First-order factors first, then the factor over them
 :::
 
-::: {.notes}
-The hierarchical model syntax first defines the first-order factors, then adds a higher-order factor that loads on all first-order factors. With exactly 3 first-order factors, the model is just-identified at the higher-order level, which means it has the same fit as the correlated 3-factor model.
+::: notes
+The hierarchical model syntax first defines the first-order factors, then adds a higher-order factor that loads on all of them. With exactly three first-order factors, the model is just-identified at the higher-order level, which means it has the same fit as the correlated three-factor model.
+
+▸ Define the first-order factors, then the higher-order factor.
 :::
 
----
+## The full bifactor model does not identify on these data {.code-md}
 
-## lavaan: Bifactor Syntax {.small .center-v}
-
-```r
+```{r}
+#| eval: false
 model_bi <- '
   # General factor loads on all indicators
   general =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
@@ -392,21 +373,22 @@ model_bi <- '
 fit_bi <- cfa(model_bi, data = data, std.lv = TRUE, orthogonal = TRUE)
 ```
 
-::: {.fragment}
-::: {.callout-important}
-On these data this model **does not identify empirically**: `visual → x1` = −1.16 (SE 3.57) and a negative residual variance. Three weak indicators per specific factor are not enough.
-:::
+::: {.callout-important .fragment}
+`visual → x1` = −1.16 (SE 3.57) and a negative residual variance
 :::
 
-::: {.notes}
-The bifactor model syntax defines a general factor that loads on all indicators, plus specific group factors. The orthogonal = TRUE argument forces all factors to be uncorrelated -- this is required for bifactor models. Then the lesson: this textbook specification fails on Holzinger-Swineford. The df count is fine (18 df), but the visual specific factor has almost nothing left to explain once the general factor is in, so the solution wanders off to a loading of -1.16 with a standard error of 3.57 and a negative residual variance. This is empirical underidentification: identified on paper, not by these data. Do not paper over it with a fixed-zero loading. Next slide: the principled repair.
+[Holzinger & Swineford (1939) data]{.src}
+
+::: notes
+The bifactor model syntax defines a general factor that loads on all indicators, plus specific group factors. The `orthogonal = TRUE` argument forces all factors to be uncorrelated, which is required for bifactor models.
+
+▸ Then the lesson: this textbook specification fails on Holzinger-Swineford. On these data the model does not identify empirically: `visual → x1` = −1.16 (SE 3.57) and a negative residual variance. The degrees-of-freedom count is fine (18 df), but the visual specific factor has almost nothing left to explain once the general factor is in, so the solution wanders off. Three weak indicators per specific factor are not enough. This is empirical underidentification: identified on paper, not by these data. Do not paper over it with a fixed-zero loading. The next slide shows the principled repair.
 :::
 
----
+## Bifactor-(S−1) takes one domain as the reference {.code-md}
 
-## Bifactor-(S−1): one domain as reference {.small .center-v}
-
-```r
+```{r}
+#| eval: false
 model_bi_s1 <- '
   general =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
 
@@ -418,54 +400,56 @@ model_bi_s1 <- '
 fit_bi_s1 <- cfa(model_bi_s1, data = data, std.lv = TRUE, orthogonal = TRUE)
 ```
 
-::: {.incremental}
-- General factor is now defined *relative to* the visual tests
-- Specific factors = what textual / speed add beyond that
-- Converges cleanly: $\chi^2$(21) = 42.3, CFI = .976, RMSEA = .058
+::: {.labels .incremental}
+- General = defined relative to the visual tests
+- Specific = what textual and speed add
 :::
 
-::: {.notes}
-Eid and colleagues' bifactor-(S-1) model (Eid and Koch, 2014, for the interpretation of higher-order and bifactor structures): drop the specific factor of one domain, which becomes the reference. The general factor is then interpretable as "ability as measured by the visual tests", and the two remaining specific factors are what textual and speed add beyond it. This is a change of meaning, not a technical trick, so the choice of reference domain must be justified substantively. On these data it converges cleanly. This is the model in HS_BiFactor.txt that students fit in Exercise 3; they also try the full bifactor first and see the failure themselves.
+::: {.punch .fragment}
+Converges cleanly: $\chi^2$(21) = 42.3, CFI = .976, RMSEA = .058
 :::
 
----
+[Bifactor-(S−1): Eid & Koch (2014) · Holzinger & Swineford (1939) data]{.src}
 
-## Exercise 3: Competing Factor Structures {.exercise-slide}
+::: notes
+Eid and colleagues' bifactor-(S−1) model (Eid and Koch, 2014, for the interpretation of higher-order and bifactor structures) drops the specific factor of one domain, which becomes the reference.
 
-::: {.callout-exercise}
-**Task:** Open `Exercise_03_CompetingFactorStructures.R`
+▸ The general factor is then interpretable as "ability as measured by the visual tests". ▸ The two remaining specific factors are what textual and speed add beyond it. This is a change of meaning, not a technical trick, so the choice of the reference domain must be justified substantively.
 
-**Time:** 45 minutes
-
-**Steps:**
-
-1. Fit hierarchical & bifactor
-2. Build comparison table
-3. Which structure wins?
+▸ On these data the model converges cleanly: $\chi^2$(21) = 42.3, CFI = .976, RMSEA = .058. This is the model in `HS_BiFactor.txt` that participants fit in Exercise 3. They also try the full bifactor first and see the failure themselves.
 :::
 
-::: {.takeaway}
-Takeaway → factor structures are competing hypotheses: compare them, never assume one.
+## Fit the competing factor structures and compare them {.exercise-slide .vcenter}
+
+::: {.exercise data-label="Exercise 3 · 45 min"}
+- Open `Exercise_03_CompetingFactorStructures.R`
+- Fit hierarchical and bifactor models
+- Build a comparison table
+- Which structure wins?
 :::
 
-::: {.notes}
-Students fit the hierarchical model, then the full bifactor (which fails: Heywood case, empirical underidentification), then the bifactor-(S-1) model, and compare all four structures (1-factor, 3-factor, hierarchical, bifactor-(S-1)). Model files: HS_model.txt (3-factor), HS_singleFactor.txt (1-factor), HS_hierarchical.txt, HS_BiFactor.txt (the S-1 version). Key learnings: the 3-factor and hierarchical models have identical fit with 3 first-order factors; the bifactor always fits at least as well as the hierarchical model because the latter is nested in it; and "identified on paper" is not "identified by these data".
+::: {.punch .fragment}
+Factor structures are competing hypotheses: compare them, never assume one.
 :::
 
----
+::: notes
+Participants fit the hierarchical model, then the full bifactor (which fails: Heywood case, empirical underidentification), then the bifactor-(S−1) model, and compare all four structures (1-factor, 3-factor, hierarchical, bifactor-(S−1)). Model files: `HS_model.txt` (3-factor), `HS_singleFactor.txt` (1-factor), `HS_hierarchical.txt`, `HS_BiFactor.txt` (the S−1 version). Key learnings: the 3-factor and hierarchical models have identical fit with three first-order factors; the bifactor model always fits at least as well as the hierarchical model because the latter is nested in it; and "identified on paper" is not "identified by these data".
+
+▸ Takeaway: factor structures are competing hypotheses, so compare them and never assume one.
+:::
 
 ## {.question-slide}
 
-### Check: sketch from memory
+### Check: how does the general factor reach x1 in the *hierarchical* model, and in the *bifactor* model?
 
-How does the general factor reach indicator x1 in the *hierarchical* model — and in the *bifactor* model?
-
-::: {.small}
-sketch 2 minutes — then open questions, then break
+::: {.fragment}
+Hierarchical: general → visual → x1. Bifactor: general → x1 directly.
 :::
 
-::: {.notes}
-Retrieval check: hierarchical = general -> visual -> x1 (indirect, through the first-order factor); bifactor = general -> x1 directly, with Visual as an orthogonal specific factor (or, in the S-1 version, with no visual specific factor at all). Students who can sketch both have the structural difference. Then questions, then 15-minute break.
-:::
+::: notes
+Retrieval check. Hierarchical: general → visual → x1 (indirect, through the first-order factor). Bifactor: general → x1 directly, with Visual as an orthogonal specific factor (or, in the S−1 version, with no visual specific factor at all). Participants who can sketch both have the structural difference.
 
----
+▸ Answer: hierarchical is indirect, bifactor is direct.
+
+Presenter: sketch for 2 minutes, then open questions.
+:::
