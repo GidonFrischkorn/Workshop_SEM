@@ -1,199 +1,186 @@
-<!-- Unit 14: Troubleshooting SEM. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
-     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+<!-- Unit 14: Troubleshooting SEM. -->
 
 ## Troubleshooting SEM {.section-divider data-unit="14"}
 
-::: {.notes}
-This final section covers the practical problems you will encounter when fitting SEM models. These tips feed directly into the assignment work this afternoon. No separate exercise here -- this is a demo-lecture with live examples of what can go wrong and how to fix it.
+::: labels
+- Recognise the four common SEM problems
+- Decide when to follow a modification index
+- Build a model step by step
 :::
 
-<!-- from 06_Assignment.qmd, lines 57-72 -->
+::: notes
+This section covers the practical problems you will encounter when fitting SEM models. These tips feed directly into the assignment work. There is no separate exercise here: it is a demo-lecture with live examples of what can go wrong and how to fix it.
+:::
 
-## Have you seen this? {.center-v .code-lg}
+## Almost every SEM user has met this warning {.vcenter .code-lg}
 
-<br>
-
-::: {.callout-important}
-```
+::: callout-important
+```{.console}
 lavaan WARNING: the optimizer warns that a solution has NOT been found!
 ```
 :::
 
-::: {.notes}
-This is the Einstieg for the Wednesday afternoon. Almost every SEM practitioner has seen this warning at some point. It is discouraging but not the end of the world. This 20-minute demo covers the four most common problems in SEM and what to do about each, right before students meet them in the assignment data. FLEX SLIDES (skip under time pressure, they are self-contained reference): Item Parceling, Outliers and Influential Cases, Modification Indices: What?.
+::: notes
+Almost every SEM practitioner has seen this warning at some point. It is discouraging but not the end of the world. This demo covers the four most common problems in SEM and what to do about each, right before you meet them in the assignment data. Item Parceling, Outliers and Influential Cases, and Modification Indices: What? are self-contained reference slides.
+
+Presenter: flex slides, skip them under time pressure.
 :::
 
----
+## Four problems cover most SEM trouble {.vcenter}
 
-<!-- from 06_Assignment.qmd, lines 83-415 -->
-
-## Four Common Problems {.center-v}
-
-::: {.hex-cluster .c4}
-::: {.hex .anchor .pos-c}
-Trouble-shooting
-:::
-::: {.hex .berry .pos-nw .fragment}
-non-convergence
-:::
-::: {.hex .berry .pos-ne .fragment}
-Heywood cases
-:::
-::: {.hex .berry .pos-sw .fragment}
-poor fit
-:::
-::: {.hex .berry .pos-se .fragment}
-n.s. parameters
-:::
+::: concept
+::: whole
+[the whole]{.verb}
+**Troubleshooting**
 :::
 
-::: {.notes}
-These are the four most common problems you will encounter. We will discuss strategies for each. The key principle: do not panic. Most problems have systematic solutions. We will go through each one with symptoms and solutions. Remember that every SEM researcher has encountered these problems many times. They are not signs that you are doing something wrong -- they are part of the normal workflow.
-:::
-
----
-
-## Non-Convergence: Symptoms {.center-v}
-
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-non-\
-convergence
-:::
-::: {.hex .pos-nw .fragment}
-"no\
-convergence"\
-warning
-:::
-::: {.hex .pos-ne .fragment}
-huge SEs
-:::
-::: {.hex .pos-s .fragment}
-unstable estimates
-:::
-:::
-
-::: {.notes}
-Non-convergence means the optimizer could not find a stable set of parameter estimates. The most obvious symptom is the explicit warning message. But sometimes the model technically converges but produces enormous standard errors -- orders of magnitude larger than the estimates themselves. Another red flag is instability: if you run the model with slightly different starting values and get very different results, the solution is not trustworthy. All three symptoms point to the same underlying issue: the model is too complex for the data, or there is an identification problem.
-:::
-
----
-
-## Non-Convergence: Solutions {.center-v}
-
+::: parts
 ::: {.fragment}
-1. **More iterations:** `control = list(iter.max = 10000)`
+**Non-convergence**
 :::
 
 ::: {.fragment}
-2. **Starting values:** `start = "simple"`
+**Heywood cases**
 :::
 
 ::: {.fragment}
-3. **Simplify model** (fewer parameters)
+**Poor fit**
 :::
 
 ::: {.fragment}
+**Non-significant parameters**
+:::
+:::
+:::
+
+::: notes
+▸ Non-convergence. ▸ Heywood cases. ▸ Poor fit. ▸ Non-significant parameters.
+
+These are the four most common problems you will encounter, and each has a strategy. The key principle is not to panic. Most problems have systematic solutions. Every SEM researcher has met these problems many times. They are not signs that you are doing something wrong; they are part of the normal workflow. We go through each one with symptoms and solutions.
+:::
+
+## Non-convergence shows up in three ways {.vcenter}
+
+::: concept
+::: whole
+[problem]{.verb}
+**Non-convergence**
+:::
+
+::: parts
+::: {.fragment}
+[symptom]{.verb}
+**Warning message**
+[no convergence]{}
+:::
+
+::: {.fragment}
+[symptom]{.verb}
+**Huge SEs**
+[orders of magnitude]{}
+:::
+
+::: {.fragment}
+[symptom]{.verb}
+**Unstable estimates**
+[change with start values]{}
+:::
+:::
+:::
+
+::: notes
+Non-convergence means the optimizer could not find a stable set of parameter estimates. ▸ The most obvious symptom is the explicit warning message. ▸ Sometimes the model technically converges but produces enormous standard errors, orders of magnitude larger than the estimates themselves. ▸ Another red flag is instability: if you run the model with slightly different starting values and get very different results, the solution is not trustworthy. All three symptoms point to the same underlying issue: the model is too complex for the data, or there is an identification problem.
+:::
+
+## Five fixes for non-convergence, simplest first {.vcenter}
+
+::: {.labels .incremental}
+1. **More iterations**: `control = list(iter.max = 10000)`
+2. **Starting values**: `start = "simple"`
+3. **Simplify the model**: fewer parameters
 4. **3+ indicators** per factor
+5. **Try Bayesian** estimation (Unit 13)
 :::
 
-::: {.fragment}
-5. **Try Bayesian** estimation (Module D)
+::: notes
+▸ Start with the simplest solution: maybe the optimizer just needed more iterations. ▸ If that does not work, try providing starting values; lavaan's default "simple" starting values are often good enough. ▸ The most common real fix is simplifying the model: remove paths that are not essential, reduce the number of factors, or use item parcels. ▸ A factor with only two indicators is barely identified and prone to convergence failures, so aim for at least three. ▸ Finally, Bayesian estimation with informative priors can regularize the solution and avoid convergence issues entirely.
 :::
 
-::: {.notes}
-Start with the simplest solution: maybe the optimizer just needed more iterations. If that does not work, try providing starting values -- lavaan's default "simple" starting values are often good enough. The most common real fix is simplifying the model: remove paths that are not essential, reduce the number of factors, or use item parcels. A factor with only two indicators is barely identified and prone to convergence failures -- aim for at least three. Finally, Bayesian estimation with informative priors can regularize the solution and avoid convergence issues entirely (Module D this morning).
-:::
+## A Heywood case is an impossible estimate {.vcenter .dg-fill}
 
----
-
-## Heywood Cases: What? {.split .dg-fill}
-
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="40%"}
-
-::: {.fragment}
-Negative variance estimate
+::: {.labels .incremental}
+- Negative variance estimate
+- Correlation exceeds 1.0
 :::
-
-::: {.fragment}
-Correlation exceeds 1.0
-:::
-
 :::
 
 ::: {.column width="60%"}
-
 ```{dot}
+//| label: fig-heywood-case
+//| fig-cap: "Factor F with three indicators; the residual variance of x3 is negative"
 //| eval: true
 //| echo: false
 digraph heywood {
-  node [fontname="Source Sans Pro", fontsize=11];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  F [label="F", pos="2,2.5!", shape=ellipse, width=1.0, height=0.7,
-     style="", color="black", penwidth=1.5, fontsize=13];
-
-  x1 [label="x1", pos="0.5,0.8!", shape=box, width=0.6, height=0.4,
-      style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="2,0.8!", shape=box, width=0.6, height=0.4,
-      style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="3.5,0.8!", shape=box, width=0.6, height=0.4,
-      style=filled, fillcolor="white", color="black", penwidth=2.0];
+  F  [label="F", pos="2,2.5!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5,
+      color="#0028a5", fontcolor="#0028a5", fontsize=20];
+  x1 [label="x1", pos="0.5,0.8!", shape=box, width=0.6, height=0.4, penwidth=1.2];
+  x2 [label="x2", pos="2,0.8!", shape=box, width=0.6, height=0.4, penwidth=1.2];
+  x3 [label="x3", pos="3.5,0.8!", shape=box, width=0.6, height=0.4, penwidth=2.0,
+      color="#c53030", fontcolor="#c53030"];
 
   F -> x1; F -> x2;
-  F -> x3 [color="black", penwidth=2.0];
+  F -> x3 [color="#c53030", penwidth=2.0];
 
-  // Negative residual
-  neg [label="θ₃ < 0", pos="3.5,0!", shape=plaintext, fontsize=10,
-       fontcolor="#333333"];
+  neg [label="θ₃ < 0", pos="3.5,0!", shape=plaintext, fontcolor="#c53030"];
+  x3 -> neg [color="#c53030", style=dashed, dir=none];
 }
 ```
-
 :::
-
 ::::
 
-::: {.notes}
-A Heywood case occurs when a variance estimate is negative -- which is impossible in reality. It means the model says the factor explains more than 100 percent of an indicator's variance. The diagram shows indicator x3 highlighted with a negative residual variance. This can also manifest as a correlation exceeding 1.0 between two factors. Common causes: too few indicators per factor, factors that are empirically indistinguishable and should be merged, small sample sizes, or model misspecification. Never ignore Heywood cases, even if overall fit looks acceptable.
+::: notes
+A Heywood case occurs when a variance estimate is negative, which is impossible in reality. It means the model says the factor explains more than 100 percent of an indicator's variance. ▸ The diagram shows indicator x3 highlighted with a negative residual variance. ▸ This can also manifest as a correlation exceeding 1.0 between two factors. Common causes are too few indicators per factor, factors that are empirically indistinguishable and should be merged, small sample sizes, or model misspecification. Never ignore Heywood cases, even if overall fit looks acceptable.
 :::
 
----
-
-## Heywood Cases: What To Do {.center-v .dg-xl}
+## Only a significantly negative variance signals misspecification {.vcenter .dg-xl}
 
 ```{dot}
+//| label: fig-heywood-decision
+//| fig-cap: "Decision path after a negative variance estimate"
 //| eval: true
 //| echo: false
 digraph heywood_decision {
-  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
-  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
-  rankdir=TB;
+  node [fontname="Source Sans Pro", fontsize=16, shape=box, style="rounded,filled",
+        color="#0028a5", fillcolor="#eef1f8", fontcolor="#0028a5", penwidth=2, width=2.4, height=0.7];
+  edge [fontname="Source Sans Pro", fontsize=16, color="#0028a5", fontcolor="#1a2340", penwidth=2, arrowsize=0.8];
+  rankdir=LR; bgcolor="transparent"; nodesep=0.5; ranksep=0.8;
 
-  problem [label="Negative variance\ndetected", width=2.6];
-  test [label="Significantly\n< 0?", shape=diamond, width=2.2];
-  fix [label="Fix variance to zero\n(boundary estimate)", width=2.6];
-  recon [label="Reconsider model\nstructure", width=2.6];
-  merge [label="Merge overlapping\nfactors", width=2.4];
-  bayes [label="Bayesian priors\non variances", width=2.4];
+  problem [label="Negative variance\ndetected"];
+  test    [label="Significantly\n< 0?"];
+  fix     [label="Fix variance to zero\n(boundary estimate)"];
+  recon   [label="Reconsider model\nstructure", color="#dc6800", fillcolor="#fff4ea", fontcolor="#b55400"];
+  merge   [label="Merge overlapping\nfactors"];
+  bayes   [label="Bayesian priors\non variances"];
 
   problem -> test;
-  test -> fix [label="p > .05"];
-  test -> recon [label="p < .05"];
+  test -> fix   [label=" p > .05 "];
+  test -> recon [label=" p < .05 ", color="#dc6800"];
   recon -> merge;
   recon -> bayes;
 }
 ```
 
-::: {.notes}
-The key question is whether the negative variance is statistically significant. If the estimate is not significantly different from zero (p > .05), you can fix it to zero -- it is essentially a boundary estimate caused by sampling variability. If it IS significantly negative (p < .05), the model is likely misspecified. Consider merging factors that correlate above .90, or use Bayesian estimation with informative priors that prevent variances from going negative.
+::: notes
+The key question is whether the negative variance is statistically significant. If the estimate is not significantly different from zero (p > .05), you can fix it to zero: it is essentially a boundary estimate caused by sampling variability. If it is significantly negative (p < .05), the model is likely misspecified. Consider merging factors that correlate above .90, or use Bayesian estimation with informative priors that prevent variances from going negative.
 :::
 
----
-
-## Modification Indices: What? {.center-v .code-lg}
+## Modification indices estimate the gain from freeing a parameter {.vcenter .code-lg}
 
 ```r
 # Get top modification indices
@@ -201,161 +188,137 @@ modindices(fit, sort. = TRUE,
            minimum.value = 10)
 ```
 
-<br>
-
-::: {.fragment}
-Expected $\chi^2$ improvement
+::: {.caption-line .fragment}
+Expected χ² improvement
 :::
 
-::: {.notes}
-Modification indices tell you how much the chi-square statistic would improve if you freed a currently constrained parameter. The modindices function in lavaan returns a table sorted by the expected improvement. The minimum.value argument filters out trivially small indices. Each MI represents the expected drop in chi-square if that one parameter were freed. They are useful diagnostic tools but dangerous if used blindly. The next slide covers the critical judgment call of when to follow versus resist them.
+::: notes
+Modification indices tell you how much the chi-square statistic would improve if you freed a currently constrained parameter. The modindices function in lavaan returns a table sorted by the expected improvement. The minimum.value argument filters out trivially small indices. Each MI represents the expected drop in chi-square if that one parameter were freed. ▸ They are useful diagnostic tools but dangerous if used blindly. The next slide covers the critical judgment call of when to follow versus resist them.
 :::
 
----
+## Follow a modification index only with a theoretical reason {.vcenter}
 
-## Modification Indices: Follow or Resist {.split}
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-### [Follow]{style="color:#7ca023; font-weight:700;"}
-
+::: do-dont
 ::: {.fragment}
+[follow]{.verb}
 Same item, different time
-:::
 
-::: {.fragment}
 Theory-driven cross-loading
 :::
-
-:::
-
-::: {.column width="50%"}
-
-### [Resist]{style="color:#bf0d3e; font-weight:700;"}
-
-::: {.fragment}
+::: {.dont .fragment}
+[resist]{.verb}
 No theoretical basis
-:::
 
-::: {.fragment}
 Many changes = exploratory
 :::
-
 :::
 
-::::
-
-::: {.notes}
-This is perhaps the most important judgment call in SEM practice. Follow a modification index when the freed parameter makes theoretical sense. Residual correlations between the same items measured at different time points are the classic example -- their errors should correlate because they share method variance. A cross-loading suggested by prior theory is also acceptable. But resist the temptation to free parameters just because the MI is large. Data-driven modifications with no theoretical basis capitalize on chance. If you free many parameters one at a time, you have transformed your confirmatory analysis into an exploratory one. Report all modifications transparently.
+::: notes
+This is perhaps the most important judgment call in SEM practice. ▸ Follow a modification index when the freed parameter makes theoretical sense. Residual correlations between the same items measured at different time points are the classic example: their errors should correlate because they share method variance. A cross-loading suggested by prior theory is also acceptable. ▸ Resist the temptation to free parameters just because the MI is large. Data-driven modifications with no theoretical basis capitalize on chance. If you free many parameters one at a time, you have transformed your confirmatory analysis into an exploratory one. Report all modifications transparently.
 :::
 
----
+## Build the model in three phases, with one loop each {.vcenter .dg-md}
 
-## Step-by-Step Model Building {.center-v .dg-fill}
-
-::: {.hexes}
-::: {.hex .anchor .fragment}
-1 · each construct
+::: pipeline
+::: {.fragment}
+**1 · each construct**
 :::
-::: {.hex .fragment}
-2 · combined CFA
+::: {.fragment}
+**2 · combined CFA**
 :::
-::: {.hex .fragment}
-3 · structural paths
+::: {.fragment}
+**3 · structural paths**
 :::
 :::
 
 ```{dot}
+//| label: fig-strategy-loop
+//| fig-cap: "Fit, check and fix loop that runs at every phase"
 //| eval: true
 //| echo: false
 digraph strategy {
-  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
-  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
-  rankdir=LR;
+  node [fontname="Source Sans Pro", fontsize=16, shape=box, style="rounded,filled",
+        color="#0028a5", fillcolor="#eef1f8", fontcolor="#0028a5", penwidth=2];
+  edge [fontname="Source Sans Pro", fontsize=16, color="#0028a5", fontcolor="#1a2340", penwidth=2, arrowsize=0.8];
+  rankdir=LR; bgcolor="transparent"; nodesep=0.5; ranksep=0.7;
 
-  fit [label="Fit current\nmodel"];
-  check [label="Fit OK?\nEstimates OK?", shape=diamond];
-  fix [label="Fix: weak items,\noverlapping factors"];
-  next [label="Next phase", penwidth=1.5];
+  fit   [label="Fit current\nmodel"];
+  check [label="Fit OK?\nEstimates OK?"];
+  next  [label="Next phase"];
+  fix   [label="Fix: weak items,\noverlapping factors", color="#dc6800", fillcolor="#fff4ea", fontcolor="#b55400"];
 
   fit -> check;
-  check -> next [label="Yes"];
-  check -> fix [label="No"];
-  fix -> fit;
+  check -> next [label=" Yes "];
+  check -> fix  [label=" No ", color="#dc6800"];
+  {rank=same; next; fix;}
+  fix:s -> fit:s [color="#dc6800", style=dashed, constraint=false];
 }
 ```
 
-::: {.small .fragment style="text-align: center;"}
-the same fit → check → fix loop runs at every phase
+::: {.caption-line .fragment}
+The same fit → check → fix loop runs at every phase
 :::
 
-::: {.notes}
-This is the strategy I recommend for the assignment. Do not try to fit the full structural model all at once. Three phases: separate measurement models for each construct, then one combined CFA, and only then the structural paths -- the regressions between latent variables. At every phase you run the same loop: fit, check loadings and fit, fix problems (weak items, overlapping factors, justified covariances) before moving on. This way, if something goes wrong, you know exactly where the problem is. Is it the measurement of one particular construct, or the structural relationships? This step-by-step approach saves enormous amounts of debugging time.
+::: notes
+This is the strategy I recommend for the assignment. Do not try to fit the full structural model all at once. ▸ Phase one: separate measurement models for each construct. ▸ Phase two: one combined CFA. ▸ Phase three: only then the structural paths, the regressions between latent variables. ▸ At every phase you run the same loop: fit, check loadings and fit, and fix problems (weak items, overlapping factors, justified covariances) before moving on. This way, if something goes wrong, you know exactly where the problem is. Is it the measurement of one particular construct, or the structural relationships? This step-by-step approach saves enormous amounts of debugging time.
 :::
 
----
+## Item parcels simplify models with many items per factor {.vcenter}
 
-## Item Parceling {.statement}
+::: labels
+- **Aggregate items** into parcels
+- Worth considering with 8+ items per factor
+- Not needed for the assignment data
+:::
+
+[Little et al. (2002)]{.src}
+
+::: notes
+Item parceling means averaging groups of items before running SEM. For example, instead of 12 items loading on one factor, create 4 parcels of 3 items each. This simplifies the model and often improves fit and convergence. But it hides item-level problems and assumes unidimensionality within each parcel. Only use parceling when you have many items per factor and clear unidimensionality. It is controversial: some reviewers object to it. For the assignment data, you have 4 indicators per factor, so parceling is not needed. Little, Cunningham, Shahar, and Widaman (2002) provide the standard reference and guidelines.
+:::
+
+## When stuck, four habits get you moving {.vcenter}
+
+::: concept
+::: whole
+[the whole]{.verb}
+**When stuck**
+:::
+
+::: parts
+::: {.fragment}
+**Search the literature**
+:::
 
 ::: {.fragment}
-**Aggregate items into parcels.**
+**Be patient**
 :::
 
 ::: {.fragment}
-Worth considering with 8+ items per factor — not needed for the assignment data.
+**Build step by step**
 :::
 
 ::: {.fragment}
-*Reference: Little et al. (2002)*
+**Reduce complexity**
 :::
-
-::: {.notes}
-Item parceling means averaging groups of items before running SEM. For example, instead of 12 items loading on one factor, create 4 parcels of 3 items each. This simplifies the model and often improves fit and convergence. But it hides item-level problems and assumes unidimensionality within each parcel. Only use parceling when you have many items per factor and clear unidimensionality. It is controversial -- some reviewers object to it. For the assignment data, you have 4 indicators per factor, so parceling is not needed. Little, Cunningham, Shahar, and Widaman (2002) provide the standard reference and guidelines.
-:::
-
----
-
-## Troubleshooting Summary {.center-v}
-
-::: {.hex-cluster .c4}
-::: {.hex .anchor .pos-c}
-when stuck
-:::
-::: {.hex .pos-nw .fragment}
-search the literature
-:::
-::: {.hex .pos-ne .fragment}
-be patient
-:::
-::: {.hex .pos-sw .fragment}
-build step by step
-:::
-::: {.hex .pos-se .fragment}
-reduce complexity
 :::
 :::
 
-::: {.notes}
-Wrap up the troubleshooting section with four practical keywords. First, search the literature and internet -- many people have had the same problem and posted solutions on forums like lavaan's Google Group or Cross Validated. Second, be patient -- SEM troubleshooting takes time and iteration. Third, build step by step: measurement first, then structural. Fourth, reduce complexity when needed: fewer parameters, item parcels, or simpler factor structures. Bayesian estimation (Module D) provides another powerful tool -- informative priors can regularize estimates and prevent boundary violations.
+::: notes
+Wrap up the troubleshooting section with four practical keywords. ▸ First, search the literature and the internet: many people have had the same problem and posted solutions on forums like the lavaan Google Group or Cross Validated. ▸ Second, be patient: SEM troubleshooting takes time and iteration. ▸ Third, build step by step, measurement first and then structural. ▸ Fourth, reduce complexity when needed: fewer parameters, item parcels, or simpler factor structures. Bayesian estimation (Unit 13) provides another powerful tool: informative priors can regularize estimates and prevent boundary violations.
 :::
 
-## Outliers and Influential Cases {.center-v}
+## One outlying case can distort fit and estimates {.vcenter}
 
-::: {.callout-important}
-A single outlying case can distort fit indices and parameter estimates (Bollen, 2026, Sections 5.8 & 6.6).
+::: {.labels .incremental}
+- **Mahalanobis distance**: flag multivariate outliers
+- **Case influence**: `influence.SEM` package
+- **Sensitivity check**: refit without flagged cases
+- **Never delete** without justification
 :::
 
-::: {.incremental}
-- **Mahalanobis distance:** detect multivariate outliers before fitting
-- **Case-level influence:** refit leaving out the flagged cases (or use the `influence.SEM` package for case-wise fit contributions)
-- **Sensitivity check:** refit without flagged cases -- do conclusions change?
-- **Never delete without justification** -- document any exclusions
-:::
+[Bollen (2026), Sections 5.8 & 6.6]{.src}
 
-::: {.notes}
-Bollen (2026) devotes sections in both the CFA and full SEM chapters to outliers and influential cases. In SEM, a single observation can disproportionately affect fit statistics and parameter estimates. Practical advice: compute Mahalanobis distances on the raw data (base R mahalanobis()) to flag multivariate outliers. lavaan itself has no case-influence diagnostic; the influence.SEM package computes case-wise contributions to fit, and the simplest check is to refit without the flagged cases as a sensitivity analysis. If conclusions change substantially, investigate those cases carefully. Never silently delete observations.
+::: notes
+Bollen (2026) devotes sections in both the CFA and full SEM chapters to outliers and influential cases. In SEM, a single observation can disproportionately affect fit statistics and parameter estimates. ▸ Compute Mahalanobis distances on the raw data (base R mahalanobis()) to flag multivariate outliers before fitting. ▸ lavaan itself has no case-influence diagnostic; the influence.SEM package computes case-wise contributions to fit. ▸ The simplest check is a sensitivity analysis: refit without the flagged cases and ask whether conclusions change. If they change substantially, investigate those cases carefully. ▸ Never silently delete observations: document any exclusions and justify them.
 :::
-
----
