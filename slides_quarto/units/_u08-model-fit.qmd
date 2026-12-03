@@ -1,137 +1,105 @@
-<!-- Unit 08: How good is my model?. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
-     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+<!-- Unit 08: How good is my model? -->
 
 ## How good is my model? {.section-divider data-unit="08"}
 
-::: {.notes}
-Transition to fit evaluation. We've fitted the model --- now how do we know if it's any good? This is Wave 2.
+::: labels
+- Read global and local fit
+- Explain why cut-offs are not laws
+- Compare models and check parameters
 :::
 
-<!-- from 03_ModelFitting_Evaluation.qmd, lines 478-1059 -->
-
-## The Problem: $F_{\min} > 0$ {.center-v}
-
-::: {.formula-box}
-After fitting, always some discrepancy remains: $F_{\min} > 0$
+::: notes
+Transition to fit evaluation. We have fitted the model, and now we ask how we know whether it is any good.
 :::
 
-:::: {.columns}
+## Some misfit remains even after fitting {.vcenter}
 
-::: {.column width="50%"}
-::: {.fragment}
-<div style="background: #fbe6ec; border-left: 4px solid #bf0d3e; padding: 0.8em 1em; border-radius: 0 6px 6px 0;">
+::: {.formula-box data-tag="after fitting"}
+$F_{\min} > 0$
+:::
 
+::: cards
+::: {.bad .fragment}
+[cause 1]{.verb}
 **Model is wrong**
 
 Misspecification
-
-</div>
-:::
 :::
 
-::: {.column width="50%"}
 ::: {.fragment}
-<div style="background: #fff4da; border-left: 4px solid #f3ab00; padding: 0.8em 1em; border-radius: 0 6px 6px 0;">
-
+[cause 2]{.verb}
 **Sampling error**
 
 Finite sample
-
-</div>
 :::
 :::
 
-::::
-
-::: {.fragment}
-**Fit indices help you distinguish these two possibilities.**
+::: {.punch .fragment}
+Fit indices help you tell these two apart.
 :::
 
-::: {.notes}
-Even a correctly specified model won't fit perfectly because of sampling error. The question is: is the misfit small enough to be explained by chance, or is the model fundamentally wrong? This is the core problem that fit indices try to solve.
+::: notes
+After fitting, there is always some discrepancy left: F_min is greater than zero. ▸ One reason is that the model is wrong (misspecification). ▸ The other is sampling error, because even a correctly specified model will not fit perfectly in a finite sample. The question is whether the misfit is small enough to be explained by chance or whether the model is fundamentally wrong. ▸ This is the core problem that fit indices try to solve.
 :::
 
-## $\chi^2$ Test --- The Formula {.center-v}
+## The χ² test checks exact fit {.vcenter}
 
-::: {.formula-box}
+::: {.formula-box data-tag="χ² test"}
 $$\chi^2 = (N-1) \cdot F_{\min} \sim \chi^2(df)$$
 :::
 
 | Result | Interpretation |
-|--------|---------------|
-| $p > .05$ | Don't reject model |
-| $p < .05$ | Model doesn't fit |
+|:--------|:-----------------|
+| $p > .05$ | Do not reject the model |
+| $p < .05$ | Model does not fit |
 
-::: {.fragment}
+::: {.labels .fragment}
 - Foundation of fit testing
-- Tests exact fit hypothesis
+- Tests the exact-fit hypothesis
 :::
 
-::: {.notes}
-The chi-square test is the foundation of SEM fit evaluation. It tests whether the discrepancy between the model-implied and observed covariance matrix is larger than expected by chance alone. The degrees of freedom depend on how many unique elements the covariance matrix has minus the number of free parameters. A non-significant p-value means we cannot reject the model. But there is a critical problem with this test...
+::: notes
+The chi-square test is the foundation of SEM fit evaluation. It tests whether the discrepancy between the model-implied and the observed covariance matrix is larger than expected by chance alone. The degrees of freedom depend on how many unique elements the covariance matrix has minus the number of free parameters. A non-significant p-value means we cannot reject the model.
+
+▸ The test is the foundation of fit testing and it tests the hypothesis of exact fit. But there is a critical problem with this test, which the next slide shows.
 :::
 
-## $\chi^2$ --- Sample Size Problem {.smaller .center-v}
+## The same misfit passes at small N and fails at large N {.vcenter}
 
-Same model, same $F_{\min}$ --- **different verdict:**
-
-:::: {.columns}
-
-::: {.column width="33%"}
+::: cards
 ::: {.fragment}
-<div style="background: #ecf6d6; border: 2px solid #7ca023; padding: 1em; border-radius: 6px; text-align: center;">
+[N = 50]{.verb}
+**$\chi^2$(24) = 2.45**
 
-**N = 50**
-
-$\chi^2$(24) = 2.45, p ≈ 1.00
-
-[Pass]{.fit-good}
-
-</div>
+$p \approx 1.00$: [Pass]{.fit-good}
 :::
-:::
-
-::: {.column width="33%"}
-::: {.fragment}
-<div style="background: #fff4da; border: 2px solid #f3ab00; padding: 1em; border-radius: 6px; text-align: center;">
-
-**N = 500**
-
-$\chi^2$(24) = 24.95, p = .41
-
-[Pass]{.fit-acceptable}
-
-</div>
-:::
-:::
-
-::: {.column width="33%"}
-::: {.fragment}
-<div style="background: #fbe6ec; border: 2px solid #bf0d3e; padding: 1em; border-radius: 6px; text-align: center;">
-
-**N = 5,000**
-
-$\chi^2$(24) = 249.95, p < .001
-
-[Reject]{.fit-poor}
-
-</div>
-:::
-:::
-
-::::
 
 ::: {.fragment}
-::: {.callout-important}
-**Any model rejected eventually.** Same $F_{\min}$ = 0.05, same df = 24 --- and in all three cases RMSEA = $\sqrt{0.05/24}$ = .046. This is why we need approximate fit indices.
+[N = 500]{.verb}
+**$\chi^2$(24) = 24.95**
+
+$p = .41$: [Pass]{.fit-acceptable}
+:::
+
+::: {.bad .fragment}
+[N = 5,000]{.verb}
+**$\chi^2$(24) = 249.95**
+
+$p < .001$: [Reject]{.fit-poor}
 :::
 :::
 
-::: {.notes}
-Walk through: same model, same misspecification (F_min = 0.05 with df = 24) --- the only thing that changes is N. Chi-square = (N - 1) * F_min, so it is directly proportional to sample size: 49 * 0.05 = 2.45, 499 * 0.05 = 24.95, 4999 * 0.05 = 249.95 against a critical value of 36.4. A trivially misspecified model will be rejected with large N. The callout already plants the next idea: F_min per df does not change with N, and that quantity is RMSEA.
+::: {.callout-important .fragment}
+Same $F_{\min}$ = 0.05, same df = 24, and RMSEA = $\sqrt{0.05/24}$ = .046 every time.
 :::
 
-## $\chi^2$ Sensitivity: Interactive Demo {.smaller .scrollable}
+::: notes
+Same model, same misspecification (F_min = 0.05 with df = 24): the only thing that changes is N. Chi-square = (N − 1) × F_min, so it is directly proportional to sample size.
+
+▸ N = 50: 49 × 0.05 = 2.45, the model passes. ▸ N = 500: 499 × 0.05 = 24.95, it still passes. ▸ N = 5,000: 4,999 × 0.05 = 249.95 against a critical value of 36.4, and the model is rejected. A trivially misspecified model will be rejected with large N: any model is rejected eventually. ▸ In all three cases RMSEA = √(0.05/24) = .046. This is why we need approximate fit indices. The callout already plants the next idea: F_min per df does not change with N, and that quantity is RMSEA.
+:::
+
+## Moving N flips the verdict while the misfit stays fixed {.vcenter}
 
 ```{ojs}
 //| echo: false
@@ -151,32 +119,36 @@ viewof fMin = Inputs.range([0, 0.1], {value: 0.05, step: 0.002, label: "F_min (m
   const chiSq = (sampleSize - 1) * fMin;
   const pValue = 1 - jStat.chisquare.cdf(chiSq, df);
   const reject = pValue < 0.05;
+  const pText = pValue < 0.001 ? "< .001" : pValue.toFixed(4);
 
   return html`
-    <div style="text-align: center; font-size: 1.2em; margin-top: 0.5em;">
-      <p style="margin: 0.3em 0;">
-        <strong>χ²(${df}) = ${chiSq.toFixed(2)}</strong>, &nbsp;
-        p = <strong style="color: ${reject ? '#bf0d3e' : '#7ca023'}">${pValue < 0.001 ? '< .001' : pValue.toFixed(4)}</strong>
-      </p>
-      <p style="font-size: 1.5em; font-weight: bold; margin: 0.4em 0;
-                color: ${reject ? '#bf0d3e' : '#7ca023'};">
-        ${reject ? '✗ REJECT — Model doesn\'t fit' : '✓ PASS — Model not rejected'}
-      </p>
-      <p style="font-size: 0.75em; color: #666; margin: 0.2em 0;">
-        Same misspecification (F_min = ${fMin.toFixed(3)}) — verdict depends entirely on sample size
-      </p>
+    <div class="stats">
+      <div class="stat">
+        <b>χ²(${df}) = ${chiSq.toFixed(2)}</b>
+        <span>p = ${pText}</span>
+      </div>
+      <div class="stat">
+        <b class="${reject ? 'fit-poor' : 'fit-good'}">${reject ? "Reject: model does not fit" : "Pass: model not rejected"}</b>
+        <span>same misspecification (F_min = ${fMin.toFixed(3)}): the verdict depends on sample size</span>
+      </div>
     </div>
   `;
 }
 ```
 
-::: {.notes}
-This interactive demo lets students manipulate sample size and model misfit directly. The key insight: with the same degree of misfit, increasing N will eventually reject the model. With the default F_min = 0.05 (the value from the previous slide), slide N from 50 to 5000 --- the verdict flips from pass to reject at roughly N = 730. Then lower F_min to 0.02 and show that the flip only moves later; it never disappears. This is the fundamental limitation of the chi-square test. The next (uncounted) slide is a static version of this demo for the PDF handout --- skip it live.
+::: notes
+This interactive demo lets participants manipulate sample size and model misfit directly. The key insight: with the same degree of misfit, increasing N will eventually reject the model.
+
+▸ With the default F_min = 0.05 (the value from the previous slide), slide N from 50 to 5000. The verdict flips from pass to reject at roughly N = 730. ▸ Then lower F_min to 0.02 and show that the flip only moves later; it never disappears. This is the fundamental limitation of the chi-square test.
+
+Presenter: the next (uncounted) slide is a static version of this demo for the PDF handout. Skip it live.
 :::
 
-## $\chi^2$ Sensitivity: Static View {visibility="uncounted" .center-v}
+## The same misfit sails through at small N {visibility="uncounted" .vcenter}
 
 ```{r}
+#| label: fig-chisq-sensitivity
+#| fig-cap: "p-value of the chi-square test (df = 24) as a function of sample size for three levels of misfit"
 #| eval: true
 #| echo: false
 #| fig-width: 8.5
@@ -188,94 +160,73 @@ dat <- expand.grid(N = seq(20, 5000, by = 10), fmin = c(0.01, 0.02, 0.05))
 dat$p <- 1 - pchisq((dat$N - 1) * dat$fmin, df)
 dat$fmin_lab <- factor(dat$fmin, labels = c("F[min] == 0.01", "F[min] == 0.02", "F[min] == 0.05"))
 ggplot(dat, aes(N, p, color = fmin_lab)) +
-  geom_hline(yintercept = 0.05, linetype = "dashed", color = "#333333") +
-  annotate("text", x = 4300, y = 0.09, label = "p = .05", size = 3.6, color = "#333333") +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = wk_colors[["ink"]]) +
+  annotate("text", x = 4300, y = 0.09, label = "p = .05", size = 5, color = wk_colors[["ink"]]) +
   geom_line(linewidth = 1.1) +
   scale_x_log10(breaks = c(20, 50, 200, 500, 2000, 5000)) +
-  scale_color_manual(values = c("#0028a5", "#1ea7c4", "#bf0d3e"),
+  scale_color_manual(values = c(wk_colors[["blue"]], wk_colors[["orange"]], wk_colors[["red"]]),
                      labels = scales::parse_format()) +
   labs(x = "Sample size N (log scale)", y = expression(italic(p) * "-value of " * chi^2 * "(24)"),
        color = "Misfit") +
-  theme_minimal(base_size = 14) +
+  theme_workshop(base_size = 16) +
   theme(legend.position = "top")
 ```
 
-::: {.small style="text-align: center;"}
-the same misfit sails through at small N and is rejected at large N — static version of the interactive demo
+::: caption-line
+Static version of the interactive demo: a verdict that is a pass at small N becomes a rejection at large N
 :::
 
-::: {.notes}
-Static fallback for the PDF handout (uncounted). Live sessions use the interactive slider version on the previous slide.
+::: notes
+Static fallback for the PDF handout (uncounted). The same misfit sails through at small N and is rejected at large N. Live sessions use the interactive slider version on the previous slide.
 :::
 
-## RMSEA --- Absolute Fit {.smaller .split}
+## RMSEA measures misfit per degree of freedom {.vcenter}
 
-:::: {.columns}
+[RMSEA]{.threshold-label}
 
-::: {.column width="40%"}
-::: {.fragment}
+::: threshold
+[< .05 good]{.good} [.05–.08]{.ok} [> .08 poor]{.poor}
+:::
+
+::: {.labels .incremental}
 - Misfit per degree of freedom
 - Rewards model parsimony
-- Report 90% CI always
-:::
-:::
-
-::: {.column width="60%"}
-<div style="margin-top: 1em;">
-
-<div style="height: 40px; border-radius: 20px; overflow: hidden; display: flex; font-size: 0.7em; font-weight: 600;">
-  <div style="flex: 5; background: #7ca023; text-align: center; color: white; line-height: 40px;">&lt; .05 Good</div>
-  <div style="flex: 3; background: #f3ab00; text-align: center; color: white; line-height: 40px;">.05 -- .08</div>
-  <div style="flex: 4; background: #bf0d3e; text-align: center; color: white; line-height: 40px;">&gt; .08 Poor</div>
-</div>
-
-</div>
-
-<div class="fragment">
-
-::: {.callout-note}
-Upper bound of 90% CI < .08 means reasonably confident in acceptable fit. Unreliable with small df (Kenny et al., 2015).
+- Report the 90% CI always
 :::
 
-</div>
+::: {.punch .fragment}
+Upper CI bound < .08: reasonably confident in acceptable fit.
 :::
 
-::::
+[Kenny et al. (2015): RMSEA is unreliable with small df]{.src}
 
-::: {.notes}
-RMSEA adjusts for model complexity --- a more complex model needs to fit proportionally better. The confidence interval is important: if the upper bound is below .08, you can be reasonably confident the fit is acceptable. Kenny et al. (2015) caution that RMSEA can be unreliable with small degrees of freedom.
+::: notes
+▸ RMSEA is misfit per degree of freedom. ▸ It adjusts for model complexity, so it rewards parsimony: a more complex model needs to fit proportionally better. ▸ Always report the 90% confidence interval. ▸ If the upper bound of the interval is below .08, you can be reasonably confident the fit is acceptable. Kenny et al. (2015) caution that RMSEA can be unreliable with small degrees of freedom.
 :::
 
-## CFI --- Comparative Fit {.smaller .split}
+## CFI compares the model with a null model {.vcenter}
 
-:::: {.columns}
+[CFI]{.threshold-label}
 
-::: {.column width="40%"}
-::: {.fragment}
-- Compared to null model
+::: threshold
+[< .90 poor]{.poor} [.90–.95]{.ok} [> .95 good]{.good}
+:::
+
+::: {.labels .incremental}
+- Compared to the null model
 - Range 0 to 1
-- Not complexity-sensitive
-:::
-:::
-
-::: {.column width="60%"}
-<div style="margin-top: 1em;">
-
-<div style="height: 40px; border-radius: 20px; overflow: hidden; display: flex; font-size: 0.7em; font-weight: 600;">
-  <div style="flex: 10; background: #bf0d3e; text-align: center; color: white; line-height: 40px;">&lt; .90 Poor</div>
-  <div style="flex: 5; background: #f3ab00; text-align: center; color: white; line-height: 40px;">.90 -- .95</div>
-  <div style="flex: 5; background: #7ca023; text-align: center; color: white; line-height: 40px;">&gt; .95 Good</div>
-</div>
-
-</div>
-
-<div class="fragment">
-
-::: {.callout-note}
-CFI of .95 = model recovers **95% of covariance** the null model misses. Use RMSEA and CFI together.
+- Not sensitive to complexity
 :::
 
-</div>
+::: {.punch .fragment}
+CFI = .95: the model recovers 95% of the covariance the null model misses.
+:::
+
+::: notes
+▸ CFI compares your model to the worst possible model, the null model in which nothing correlates. ▸ It ranges from 0 to 1. ▸ Unlike RMSEA, CFI does not reward parsimony. ▸ A CFI of .95 means your model recovers 95% of the covariance that the null model misses. Use RMSEA and CFI together: they capture different aspects of fit.
+:::
+
+## One call returns the fit indices {.code-lg .vcenter}
 
 ```r
 fitMeasures(fit,
@@ -284,43 +235,43 @@ fitMeasures(fit,
     "rmsea.ci.upper",
     "srmr"))
 ```
+
+::: caption-line
+Use RMSEA and CFI together
 :::
 
-::::
-
-::: {.notes}
-CFI compares your model to the worst possible model (null model where nothing correlates). A CFI of .95 means your model recovers 95% of the covariance that the null model misses. Unlike RMSEA, CFI doesn't reward parsimony. Use both together --- they capture different aspects of fit.
+::: notes
+`fitMeasures()` extracts the indices from a fitted lavaan model. Here: CFI, RMSEA with the lower and upper bounds of its 90% confidence interval, and SRMR.
 :::
 
-## Fit Indices --- Decision Summary {.smaller .center-v}
-
-<div style="font-size: 0.85em;">
+## Fit-index cut-offs are guidelines, not laws {.vcenter}
 
 | Index | [Good]{.fit-good} | [Acceptable]{.fit-acceptable} | [Poor]{.fit-poor} |
-|-------|:------------------:|:-----------------------------:|:-----------------:|
-| $\chi^2$ p-value | [> .05]{.fit-good} | --- | [< .05]{.fit-poor} |
+|:-------|:------------------:|:-----------------------------:|:-----------------:|
+| $\chi^2$ p-value | [> .05]{.fit-good} | n/a | [< .05]{.fit-poor} |
 | RMSEA | [< .05]{.fit-good} | [< .08]{.fit-acceptable} | [> .08]{.fit-poor} |
 | CFI | [> .95]{.fit-good} | [> .90]{.fit-acceptable} | [< .90]{.fit-poor} |
 | SRMR | [< .05]{.fit-good} | [< .08]{.fit-acceptable} | [> .08]{.fit-poor} |
 
-</div>
-
-::: {.fragment}
-::: {.callout-important}
-**Guidelines, not strict rules.** Optimal cutoffs depend on the specific model (Hu & Bentler, 1999; Niemand & Mai, 2018). Use **multiple indices** and look for convergent evidence.
-:::
+::: {.callout-important .fragment}
+Use multiple indices and look for convergent evidence.
 :::
 
-::: {.notes}
-Present the table as a quick reference. Emphasize these are conventional guidelines, not hard rules. Hu and Bentler (1999) proposed these cutoffs based on specific simulation conditions that may not match your data. Niemand and Mai (2018) showed cutoffs are context-dependent. The key principle: use multiple indices and look for convergent evidence of good or poor fit.
+[Hu & Bentler (1999); Niemand & Mai (2018)]{.src}
+
+::: notes
+The table is a quick reference.
+
+▸ These are conventional guidelines, not hard rules. Hu and Bentler (1999) proposed these cut-offs based on specific simulation conditions that may not match your data. Niemand and Mai (2018) showed that optimal cut-offs depend on the specific model. The key principle: use multiple indices and look for convergent evidence of good or poor fit.
 :::
 
-## Local fit: *where* does the model fail? {.small .split}
+## Residuals show where the model fails {.vcenter}
 
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="55%"}
 ```{r}
+#| label: fig-local-fit
+#| fig-cap: "Standardized residuals of the three-factor model for the nine Holzinger-Swineford tests"
 #| eval: true
 #| echo: false
 #| fig-width: 6
@@ -336,10 +287,11 @@ d$row <- factor(d$row, levels = rev(paste0("x", 1:9)))
 ggplot(d, aes(col, row, fill = z)) +
   geom_tile(colour = "white") +
   geom_text(aes(label = sprintf("%.1f", z), fontface = ifelse(abs(z) > 2, "bold", "plain")), size = 2.8) +
-  scale_fill_gradient2(low = "#fc4c02", mid = "white", high = "#0028a5", midpoint = 0, limits = c(-4, 4)) +
+  scale_fill_gradient2(low = wk_colors[["orange"]], mid = "white", high = wk_colors[["blue"]],
+                       midpoint = 0, limits = c(-4, 4)) +
   coord_equal() +
   labs(x = NULL, y = NULL, title = "Standardized residuals, S − Σ(θ̂)") +
-  theme_minimal(base_size = 12) +
+  theme_workshop(base_size = 12) +
   theme(legend.position = "none", panel.grid = element_blank())
 ```
 :::
@@ -350,110 +302,104 @@ lavResiduals(fit)$cov.z   # standardized
 lavResiduals(fit)$summary # SRMR family
 ```
 
-::: {.incremental}
-- Global indices summarise the gap in one number; residuals show **which covariances** the model gets wrong
-- |z| > 2: the model under- or over-predicts that pair
-- Here: x7–x8 (speed) under-predicted, x9 pulled toward the visual tests
-- Where a residual sits tells you *what kind* of respecification would help --- and whether it is defensible
+::: {.labels .incremental}
+- |z| > 2: the model mis-predicts that pair
+- x7–x8 under-predicted, x9 pulled toward the visual tests
+- The residual's location suggests which respecification is defensible
 :::
 :::
-
 ::::
 
-::: {.notes}
-Bollen's main diagnostic, and the answer to the troubleshooting question "poor fit -- now what?". A standardized residual is the difference between an observed and a model-implied covariance divided by its standard error, so |z| > 2 marks a pair the model cannot reproduce. Read the map with the students: the speed block has x7 and x8 correlating more than the model allows, and x9 shares something with the visual tests (x1 in particular) -- which is exactly what the modification indices will suggest this afternoon as a cross-loading of x9 on visual. The residual matrix tells you where the problem is; theory tells you whether you may do anything about it. SRMR is nothing but the average of these residuals, which is why it belongs in the report next to the incremental indices.
-:::
+[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
 
----
+::: notes
+Bollen's main diagnostic, and the answer to the troubleshooting question "poor fit, now what?". A standardised residual is the difference between an observed and a model-implied covariance divided by its standard error, so |z| > 2 marks a pair the model cannot reproduce.
+
+▸ Global indices summarise the gap in one number; residuals show which covariances the model gets wrong. Where |z| > 2 the model under- or over-predicts that pair. ▸ Read the map: the speed block has x7 and x8 correlating more than the model allows, and x9 shares something with the visual tests (x1 in particular). This is exactly what the modification indices will suggest later as a cross-loading of x9 on visual. ▸ Where a residual sits tells you what kind of respecification would help, and whether it is defensible. The residual matrix tells you where the problem is; theory tells you whether you may do anything about it. SRMR is nothing but the average of these residuals, which is why it belongs in the report next to the incremental indices.
+:::
 
 ## {.question-slide}
 
 ### Check: explain the paradox
 
-Same model, same misfit — why does N = 5,000 reject it while N = 50 passes?
+Same model, same misfit: why does N = 5,000 reject it while N = 50 passes?
 
-::: {.small}
-discuss 2 minutes — then open questions
+::: {.fragment}
+$\chi^2 = (N-1) \cdot F_{\min}$ grows with N.
 :::
 
-::: {.notes}
-Retrieval check closing Wave 2: chi-square = (N-1) * F_min, so the SAME residual misfit scales linearly with N — the test detects trivial misspecification given enough data. That is the entire reason approximate fit indices exist. Then open questions before model comparison.
+::: notes
+Retrieval check. ▸ Chi-square = (N − 1) × F_min, so the same residual misfit scales linearly with N. The test detects trivial misspecification given enough data. That is the entire reason approximate fit indices exist.
+
+Presenter: discuss for two minutes, then take open questions before model comparison.
 :::
 
----
+## Nested models are compared with a likelihood ratio test {.vcenter}
 
-## Model Comparison --- Nested Models {.smaller .split .dg-fill}
-
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="50%"}
-### Likelihood Ratio Test (LRT)
-
 ```{dot}
+//| label: fig-nested-models
+//| fig-cap: "Model 2 is Model 1 with the loadings constrained to be equal"
 //| eval: true
 //| echo: false
 digraph nested {
-  rankdir=LR;
-  node [fontname="Source Sans Pro", fontsize=10];
-  edge [fontname="Source Sans Pro", fontsize=9];
-  M1 [label="Model 1\n(free loadings)", shape=box, style="", color="black", penwidth=1.5];
-  M2 [label="Model 2\n(equal loadings)", shape=box, style="", color="black", penwidth=1.5];
-  M1 -> M2 [label="constrain\nloadings"];
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340", shape=box, penwidth=1.5];
+  edge [color="#1a2340", penwidth=1.5, arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  M1 [label="Model 1\n(free loadings)", pos="0,0!", width=1.9, height=0.8];
+  M2 [label="Model 2\n(equal loadings)", pos="4.6,0!", width=1.9, height=0.8, color="#0028a5", fontcolor="#0028a5"];
+  c1 [label="constrain loadings", pos="2.3,0.4!", shape=plaintext, fixedsize=true, width=1.5, height=0.3];
+
+  M1 -> M2;
 }
 ```
 :::
 
 ::: {.column width="50%"}
-### Usage
-
 ```r
 lavTestLRT(fit1, fit2)
 ```
 
-::: {.fragment}
-- Likelihood ratio test (LRT)
-- One model constrains another
-:::
-
-::: {.fragment}
-::: {.callout-note}
-$p < .05$: Constraint worsens fit significantly $\rightarrow$ keep the more complex model.
+::: {.punch .fragment}
+$p < .05$: the constraint worsens fit, so keep the more complex model.
 :::
 :::
-:::
-
 ::::
 
-::: {.notes}
-For nested models (one is a restricted version of the other), use the likelihood ratio test. It tells you whether the added complexity of the less constrained model is justified. The chi-square difference test compares the fit of the two models directly.
+::: notes
+For nested models, where one is a restricted version of the other, use the likelihood ratio test (LRT). ▸ The chi-square difference test compares the fit of the two models directly. It tells you whether the added complexity of the less constrained model is justified. ▸ If p < .05, the constraint worsens fit significantly, and you keep the more complex model.
 :::
 
-## Model Comparison --- Any Models {.smaller .center-v}
+## Information criteria compare any models {.vcenter}
 
-::: {.formula-box}
-$$\text{AIC} = 2q - 2\text{LL} \qquad \qquad \text{BIC} = q \cdot \log(N) - 2\text{LL}$$
+::: formula-pair
+::: {.formula-box data-tag="AIC"}
+$2q - 2\text{LL}$
+:::
+::: {.formula-box data-tag="BIC"}
+$q \cdot \log(N) - 2\text{LL}$
+:::
 :::
 
-::: {.fragment}
+::: {.labels .fragment}
 - AIC penalizes parameters
 - BIC penalizes more strongly
-- Not CFI/RMSEA for comparison
+- Not CFI or RMSEA for comparison
 :::
 
-::: {.fragment}
-::: {.callout-important}
-**Lower = better.** AIC and BIC may disagree --- report both. CFI/RMSEA describe absolute fit, not relative model comparison.
-:::
+::: {.callout-important .fragment}
+Lower is better. AIC and BIC may disagree: report both.
 :::
 
-::: {.notes}
-For non-nested models (e.g., bifactor vs. hierarchical), use information criteria. AIC favors fit, BIC favors parsimony. They may disagree --- report both. Important: CFI and RMSEA describe how well a single model fits, but they are not designed for comparing models against each other. Use AIC/BIC or LRT for that purpose.
+::: notes
+For non-nested models (for example bifactor versus hierarchical), use information criteria. ▸ AIC penalises parameters (q is the number of parameters, LL the log-likelihood), and BIC penalises more strongly, so AIC favours fit and BIC favours parsimony. CFI and RMSEA describe how well a single model fits, but they are not designed for comparing models against each other. Use AIC/BIC or the LRT for that purpose. ▸ Lower is better. AIC and BIC may disagree: report both. CFI and RMSEA describe absolute fit, not relative model comparison.
 :::
 
-## Testing a claim with a constraint {.small .split}
+## A constraint turns a claim into a test {.vcenter}
 
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="55%"}
 ```r
 # free: two predictors, two coefficients
@@ -472,103 +418,110 @@ lavTestLRT(fit_equal, fit_free)
 :::
 
 ::: {.column width="45%"}
-::: {.incremental}
+::: {.labels .incremental}
 - Same label = same value: an **equality constraint**
-- The constrained model is **nested** in the free one → LRT with 1 df
-- Significant → the claim of equality is rejected
-- Works for *any* claim you can write as a restriction: equal loadings, zero path, equal means
+- The constrained model is **nested**: LRT with 1 df
+- Significant: the equality claim is rejected
+- Works for *any* claim you can write as a restriction
 :::
 
-::: {.fragment}
-::: {.callout-note}
-"Which predictor is stronger?" is answered by a test, not by comparing two βs by eye. This is assignment RQ2.
+::: {.punch .fragment}
+"Which predictor is stronger?" is answered by a test.
 :::
 :::
-:::
-
 ::::
 
-::: {.notes}
-Model comparison is not only about choosing between factor structures; it is how you test substantive claims inside one model. The pattern: write the hypothesis as a restriction (two paths equal, a path zero, two groups' loadings equal), fit both versions, LRT. Students have already seen the same mechanism twice today without naming it -- the nested factor models, and tomorrow the invariance ladder is exactly this. Assignment RQ2 asks whether WMC and Updating contribute equally to reasoning: eyeballing .38 versus .61 is not an answer; the constrained model is.
+::: notes
+Model comparison is not only about choosing between factor structures; it is how you test substantive claims inside one model. The pattern: write the hypothesis as a restriction (two paths equal, a path zero, two groups' loadings equal), fit both versions, and run the LRT. Participants have already seen the same mechanism with the nested factor models, and the invariance ladder later is exactly this.
+
+▸ The same label means the same value: an equality constraint. ▸ The constrained model is nested in the free one, so the LRT has 1 df. ▸ A significant result rejects the claim of equality. ▸ This works for any claim you can write as a restriction: equal loadings, a zero path, equal means. ▸ "Which predictor is stronger?" is answered by a test, not by comparing two βs by eye. This is assignment RQ2: it asks whether WMC and Updating contribute equally to reasoning. Eyeballing .38 versus .61 is not an answer; the constrained model is.
 :::
 
----
+## Check parameter size, sign and plausibility, not only p {.vcenter}
 
-## Parameter Significance {.small .split}
-
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="50%"}
-### Checking Parameters
-
 ```r
 summary(fit,
   standardized = TRUE)
 ```
 
+::: caption-line
 $H_0$: parameter = 0
+:::
 :::
 
 ::: {.column width="50%"}
-### Decision
-
 | Result | Action |
-|--------|--------|
+|:--------|:--------------------|
 | $p < .05$ | Parameter significantly $\neq$ 0 |
-| $p > .05$ | Not distinguishable from 0 --- report it, do not prune on $p$ |
-
-::: {.fragment}
-::: {.callout-note}
-After finding good global fit, always check individual parameter estimates for size, sign, and plausibility --- not only significance.
+| $p > .05$ | Not distinguishable from 0: report it, do not prune on $p$ |
 :::
-:::
-:::
-
 ::::
 
-::: {.notes}
-After finding a well-fitting model, check that individual parameters are sensible: right sign, plausible size, standard errors that are not absurdly large. Each parameter is also tested against the null hypothesis that it equals zero. A non-significant parameter is not evidence that it IS zero, and dropping parameters because p > .05 is data-driven respecification --- the same capitalisation on chance we warn about with modification indices this afternoon. Keep theoretically motivated paths whether or not they reach significance, and report them.
+::: {.punch .fragment}
+After good global fit, still read every estimate.
 :::
 
-## Heywood Cases {.smaller .center-v}
+::: notes
+After finding a well-fitting model, check that individual parameters are sensible: right sign, plausible size, standard errors that are not absurdly large. Each parameter is also tested against the null hypothesis that it equals zero.
 
-::: {.callout-important}
-**Watch out for improper solutions:**
+A non-significant parameter is not evidence that it IS zero, and dropping parameters because p > .05 is data-driven respecification, the same capitalisation on chance we warn about with modification indices later. Keep theoretically motivated paths whether or not they reach significance, and report them.
 
-- Estimated variance is **negative** (Heywood case)
-- Estimated correlation is **larger than 1**
+▸ After finding good global fit, always check the individual parameter estimates for size, sign and plausibility, not only significance.
+:::
+
+## Improper solutions hide behind good global fit {.vcenter}
+
+::: labels
+- Negative variance estimate: a **Heywood case**
+- Estimated correlation larger than 1
 :::
 
 | Situation | Action |
-|-----------|--------|
+|:------------------------|:----------------------|
 | Non-significant ($p > .05$) | Fix to zero, re-estimate |
-| Significant ($p < .05$) | Reconsider model |
+| Significant ($p < .05$) | Reconsider the model |
 
-::: {.fragment}
-<div style="background: #fbe6ec; border: 2px solid #bf0d3e; padding: 0.8em 1.2em; border-radius: 6px; margin-top: 0.5em;">
-
-**Remember the CFI = 0.99 model?** This was hiding underneath. Always check parameter estimates, not just global fit.
-
-</div>
+::: {.callout-important .fragment}
+Remember the CFI = 0.99 model? This was hiding underneath. Check parameters, not just global fit.
 :::
 
-::: {.notes}
-Connect back to the Einstieg (slide 2): "Remember the model with CFI = 0.99? This is what was hiding underneath. Always check parameter estimates, not just global fit." Negative variances are a red flag --- they can occur with small samples or misspecified models. Bayesian estimation with informative priors can prevent improper solutions --- we cover this on Day 3.
+::: notes
+Two kinds of improper solutions to watch for: an estimated variance that is negative (a Heywood case) and an estimated correlation larger than 1. Negative variances are a red flag; they can occur with small samples or misspecified models. If the negative variance is non-significant, fix it to zero and re-estimate; if it is significant, reconsider the model.
+
+▸ Connect back to the opening example of the estimation unit: "Remember the model with CFI = 0.99? This is what was hiding underneath. Always check parameter estimates, not just global fit." Bayesian estimation with informative priors can prevent improper solutions; we cover this in the Bayesian module.
 :::
 
-## Exercise 5: Fit, Evaluate, Compare {.exercise-slide .smaller}
+## Fit, evaluate and compare four competing models {.exercise-slide .vcenter}
 
-::: {.callout-exercise}
-**Task:** Open `Exercise_05_FitEvaluateCompare.R`
-:::
-
-### Steps
+::: {.exercise data-label="Exercise 5"}
+Open `Exercise_05_FitEvaluateCompare.R`
 
 1. **Simulate data** from a known model
 2. **Fit 4 competing models** and extract fit indices
 3. **Build a comparison table** ($\chi^2$, df, p, CFI, RMSEA, AIC, BIC)
-4. **Interpret:** Which model wins and why?
-5. **Local fit:** `lavResiduals()` --- where does the losing model fail?
+4. **Interpret:** which model wins and why?
+5. **Local fit:** `lavResiduals()`: where does the losing model fail?
+:::
+
+::: {.callout-tip .fragment}
+**Bonus:** vary sample size (N = 50 / 200 / 1000). How do the fit indices change?
+:::
+
+::: {.punch .fragment}
+The generating model wins, but the χ² verdict tracks N.
+:::
+
+::: notes
+Participants work through Exercise 5. The key learning: (1) the generating model should have the best fit, (2) the chi-square test becomes overly sensitive with large N, (3) CFI and RMSEA are more stable across sample sizes.
+
+▸ The bonus task reinforces the sample-size sensitivity lesson from the chi-square slides. ▸ Takeaway: the generating model wins the comparison, but the χ² verdict tracks N, not just truth.
+
+Presenter: walk through the results together after about 35 minutes.
+:::
+
+## Two calls build the comparison {.code-md .vcenter}
 
 ```r
 # compare fit across models
@@ -579,14 +532,6 @@ sapply(list(fit1, fit2, fit3, fit4), fitMeasures,
 lavTestLRT(fit1, fit2)
 ```
 
-::: {.fragment}
-**Bonus:** Vary sample size (N = 50 / 200 / 1000) --- how do fit indices change?
-:::
-
-::: {.takeaway}
-Takeaway → the generating model wins the comparison — but the χ² verdict tracks N, not just truth.
-:::
-
-::: {.notes}
-Students work through Exercise 5. The key learning: (1) the generating model should have the best fit, (2) the chi-square test becomes overly sensitive with large N, (3) CFI and RMSEA are more stable across sample sizes. Walk through results together after about 35 minutes. Bonus task reinforces the sample-size sensitivity lesson from the chi-square slides.
+::: notes
+Code hint for Exercise 5: the first call extracts the fit indices of all four models into one table, the second compares nested models with the likelihood ratio test.
 :::
