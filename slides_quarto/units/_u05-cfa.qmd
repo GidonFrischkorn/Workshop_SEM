@@ -12,6 +12,39 @@
 This unit introduces confirmatory factor analysis, the most common application of SEM. By the end you can specify a CFA in lavaan, read its loadings and factor correlations, and compute and interpret omega and AVE.
 :::
 
+## Nine tests were built to measure three abilities in 301 children {.tbl-lg}
+
+| Visual | Textual | Speed |
+|:-------|:--------|:------|
+| x1 Visual perception | x4 Paragraph comprehension | x7 Speeded addition |
+| x2 Cubes | x5 Sentence completion | x8 Speeded counting |
+| x3 Lozenges | x6 Word meaning | x9 Speeded discrimination |
+
+::: {.stats .fragment}
+::: stat
+**301**
+[children]{}
+:::
+::: stat
+**9**
+[tests]{}
+:::
+::: stat
+**3**
+[factors]{}
+:::
+:::
+
+[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
+
+::: notes
+This dataset is built into lavaan, so no file loading is needed. It is the workhorse example for CFA tutorials: N = 301 children from two schools, nine cognitive ability tests loading on three factors. The table lists the tests by factor, with the variable names x1 to x9. The workshop uses it for Exercises 2, 3, 7 and 8.
+
+▸ The counts: 301 children, nine tests, three factors.
+
+The grouping in the table is the design, and so the hypothesis: three tests per ability. The next slide shows whether the correlations agree with it.
+:::
+
 ## Nine tests fall into three correlation blocks {.vcenter}
 
 ```{r}
@@ -37,50 +70,9 @@ corrplot(cor_mat, method = "color", type = "full", diag = FALSE,
 [Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
 
 ::: notes
-Show the heatmap first without explaining it. Let the participants notice the three visible blocks along the diagonal: the tests x1 to x3, x4 to x6 and x7 to x9 correlate more with each other than with the rest. Then reveal what CFA does: it tests whether this block structure is real, that is, whether there are latent factors behind these clusters. The point of the slide is to let the pattern be seen before any formalism.
+The table stated the design; now the data. Let the participants find the three blocks along the diagonal themselves: x1 to x3, x4 to x6 and x7 to x9 correlate more with each other than with the rest, as the design predicts. Then name what CFA does: it tests whether this block structure holds, that is, whether three latent factors behind the tests reproduce these correlations. The point of the slide is to let the pattern be seen before any formalism.
 
-Presenter: ask "What pattern do you see?" before you say anything about the blocks.
-:::
-
-## CFA follows six steps from specification to respecification {.vcenter}
-
-::: pipeline
-::: {}
-**Specify**
-[items to factors]{}
-:::
-::: {}
-**Implied moments**
-[predicted covariances]{}
-:::
-::: {}
-**Identify**
-[unique estimates?]{}
-:::
-::: {}
-**Estimate**
-[reproduce the data]{}
-:::
-::: {}
-**Fit + interpret**
-[fit, parameters]{}
-:::
-::: {.muted}
-**Respecify**
-[if needed]{}
-:::
-:::
-
-::: {.pipeline-result .fragment}
-Respecification loops back to step 1, **only with theoretical justification**.
-:::
-
-[Bollen (2026), ch. 5]{.src}
-
-::: notes
-Bollen (2026, Chapter 5) follows a systematic progression for CFA. (1) Specify the model: which indicators load on which factors. (2) Derive the implied moments: which covariance structure does this model predict? (3) Check identification: can all parameters be estimated uniquely? (4) Estimate: find the parameter values that best reproduce the observed covariances. (5) Evaluate fit and interpret: does the model fit, and are the parameters sensible? (6) Respecify if needed, but only with theoretical justification. The workshop follows this pipeline throughout.
-
-▸ Respecification loops back to step 1, and it needs a theoretical reason, not just a better fit.
+Presenter: ask "Do the correlations show the three groups from the table?" before you say anything about the blocks.
 :::
 
 ## Reflective items are effects, formative items are causes {.dg-sm}
@@ -260,35 +252,45 @@ CFA gives us three types of information.
 ▸ First, does the model fit: is a three-factor structure consistent with the data? ▸ Second, the loadings tell us about indicator quality: high loadings mean the indicator is a good measure. ▸ Third, the factor correlations tell us about the relations between constructs: highly correlated factors might not be separable.
 :::
 
-## Nine tests measure three factors in 301 children {.tbl-lg}
+## CFA follows six steps from specification to respecification {.vcenter}
 
-| Visual | Textual | Speed |
-|:-------|:--------|:------|
-| x1 Visual perception | x4 Paragraph comprehension | x7 Speeded addition |
-| x2 Cubes | x5 Sentence completion | x8 Speeded counting |
-| x3 Lozenges | x6 Word meaning | x9 Speeded discrimination |
+::: pipeline
+::: {}
+**Specify**
+[items to factors]{}
+:::
+::: {}
+**Implied moments**
+[predicted covariances]{}
+:::
+::: {}
+**Identify**
+[unique estimates?]{}
+:::
+::: {}
+**Estimate**
+[reproduce the data]{}
+:::
+::: {}
+**Fit + interpret**
+[fit, parameters]{}
+:::
+::: {.muted}
+**Respecify**
+[if needed]{}
+:::
+:::
 
-::: {.stats .fragment}
-::: stat
-**301**
-[children]{}
-:::
-::: stat
-**9**
-[tests]{}
-:::
-::: stat
-**3**
-[factors]{}
-:::
+::: {.pipeline-result .fragment}
+Respecification loops back to step 1, **only with theoretical justification**.
 :::
 
-[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
+[Bollen (2026), ch. 5]{.src}
 
 ::: notes
-This dataset is built into lavaan, so no file loading is needed. It is the workhorse example for CFA tutorials: N = 301 children from two schools, nine cognitive ability tests loading on three factors. The table lists the tests by factor, with the variable names x1 to x9. The workshop uses it for Exercises 2, 3, 7 and 8.
+Bollen (2026, Chapter 5) follows a systematic progression for CFA. (1) Specify the model: which indicators load on which factors. (2) Derive the implied moments: which covariance structure does this model predict? (3) Check identification: can all parameters be estimated uniquely? (4) Estimate: find the parameter values that best reproduce the observed covariances. (5) Evaluate fit and interpret: does the model fit, and are the parameters sensible? (6) Respecify if needed, but only with theoretical justification. The workshop follows this pipeline throughout.
 
-▸ The counts: 301 children, nine tests, three factors.
+▸ Respecification loops back to step 1, and it needs a theoretical reason, not just a better fit.
 :::
 
 ## cfa() fits the three-factor model in one call {.code-md}
@@ -499,6 +501,42 @@ Workshop wrapper `plot_sem_model()`: staggered labels, clean connect points
 `semPaths()` is a quick way to visualize your fitted model. The argument `whatLabels = "std"` shows standardized estimates, and `semPaths()` draws path diagrams from fitted lavaan objects. For publications you may want to create custom diagrams, but `semPaths()` is excellent for quick inspection during analysis.
 
 ▸ The figure on the right comes from this workshop's wrapper `R/plot_sem_model.R`, which adds staggered labels and clean connect points.
+:::
+
+## Four numbers give a first reading of fit {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="55%"}
+```r
+fitMeasures(fit, c("chisq", "df", "pvalue",
+                   "cfi", "rmsea", "srmr"))
+
+# nested models: 1 factor vs 3 factors
+lavTestLRT(fit_1f, fit_3f)
+```
+:::
+
+::: {.column width="45%"}
+::: {.labels .incremental}
+- $\chi^2$: *p* < .05 rejects exact fit, and $\chi^2$ grows with N
+- CFI ≥ .95, RMSEA ≤ .06, SRMR ≤ .08 as a rough guide
+- Nested models: $\chi^2$ difference test
+:::
+:::
+::::
+
+::: {.punch .fragment}
+A reading guide for today: Day 2 shows where these numbers come from.
+:::
+
+[Rough guide: Hu & Bentler (1999); in full in the model-fit unit]{.src}
+
+::: notes
+Exercises 2 and 3 compare models, and fit is taught in full only on Day 2. This slide gives just enough to read the output today.
+
+▸ The chi-square test asks whether the model reproduces the covariances exactly. A p-value below .05 rejects exact fit; chi-square grows with N, so large samples reject even small misfit. ▸ Hu and Bentler (1999) suggested values close to .95 for CFI, .06 for RMSEA and .08 for SRMR; treat them as a rough guide, not as a verdict. ▸ The one-factor model is the three-factor model with all factor correlations fixed to 1, so the two are nested, and `lavTestLRT()` tests whether the extra parameters improve fit. The higher-order example in the next unit also shows TLI, which reads like CFI, and BIC, where lower is better.
+
+▸ Tomorrow's model-fit unit explains where these numbers come from and why the cut-offs are guidelines, not laws.
 :::
 
 ## Fit your first CFA and read what it says {.exercise-slide .vcenter}

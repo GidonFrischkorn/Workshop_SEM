@@ -34,7 +34,7 @@ source(here::here("slides_quarto/R/_common.R"))
 :::
 
 ::: notes
-Three units in order, each ending in an exercise: confirmatory factor analysis, alternative factor structures, and a first look at the assignment data. ▸ The CFA unit comes first, with Exercise 2. ▸ After a break, the second unit compares correlated, higher-order and bifactor structures, with Exercise 3. ▸ The last unit introduces the assignment data, with Exercise 4. Today focuses on specification and interpretation; tomorrow turns to estimation and fit. The CFA unit also closes the loop with this morning: the model gives you the reliability that attenuated the observed correlation.
+Three units in order, each ending in an exercise: confirmatory factor analysis, alternative factor structures, and a first look at the assignment data. ▸ The CFA unit comes first, with Exercise 2. ▸ After a break, the second unit compares correlated, higher-order and bifactor structures, with Exercise 3. ▸ The last unit introduces the assignment data, with Exercise 4. Today focuses on specification and interpretation; tomorrow turns to estimation and fit. Because Exercises 2 and 3 compare models, the CFA unit ends with a one-slide reading guide to the fit indices; the full treatment follows on Day 2. The CFA unit also closes the loop with this morning: the model gives you the reliability that attenuated the observed correlation.
 
 Presenter: the exercise times add up to the afternoon. Keep the exercises, and cut input if time runs short.
 :::

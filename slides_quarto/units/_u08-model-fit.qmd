@@ -5,11 +5,12 @@
 ::: labels
 - Read global and local fit
 - Explain why cut-offs are not laws
+- Justify a sample size
 - Compare models and check parameters
 :::
 
 ::: notes
-Transition to fit evaluation. We have fitted the model, and now we ask how we know whether it is any good.
+Transition to fit evaluation. We have fitted the model, and now we ask how we know whether it is any good. Once the chi-square test and its dependence on N are clear, the unit turns to the planning question: how many participants does a latent-variable model need?
 :::
 
 ## Some misfit remains even after fitting {.vcenter}
@@ -341,7 +342,107 @@ $E(\chi^2) = df + (N-1) \cdot F_0$ grows with N.
 ::: notes
 Retrieval check. ▸ The expected chi-square is df + (N − 1) × F₀, so the same population misfit adds a part that scales linearly with N. The test detects trivial misspecification given enough data. That is the entire reason approximate fit indices exist.
 
-Presenter: discuss for two minutes, then take open questions before model comparison.
+Presenter: discuss for two minutes, then take open questions. The paradox leads straight into sample size: if N decides whether a misfit is detected, N can be planned.
+:::
+
+## Latent correlations need far larger samples than observed ones {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="58%"}
+| Reliability $\omega$ | $\rho$ = .20 | $\rho$ = .30 | $\rho$ = .50 |
+|:--:|:--:|:--:|:--:|
+| .50 | 970 | 940 | 870 |
+| .70 | **490** | 450 | 370 |
+| .90 | 250 | 220 | 180 |
+| 1.00 | 220 | 190 | 130 |
+
+: N needed for a stable latent correlation (corridor ±.10, 80% confidence) {tbl-colwidths="[28,24,24,24]"}
+:::
+
+::: {.column width="42%"}
+::: {.punch .fragment}
+With $\omega \approx .70$ and a modest correlation, plan for $N \approx 500$.
+:::
+
+::: {.stats .fragment}
+::: stat
+**1280**
+[assignment data: comfortable]{}
+:::
+:::
+:::
+::::
+
+[N for a stable latent correlation (corridor ±.10, 80% confidence): Kretzschmar & Gignac (2019), Table 1; observed correlations stabilise at about N = 250: Schönbrodt & Perugini (2013)]{.src}
+
+::: notes
+Sample size comes right after the chi-square test, because the same quantity, the noncentrality (N − 1) × F₀, drives both. It appears here, not in a footnote, because it is where plans go wrong. Kretzschmar and Gignac (2019, in the background literature) re-ran Schönbrodt and Perugini's corridor-of-stability simulation for latent correlations between two 3-indicator factors. The table gives the N needed for a stable latent correlation (corridor ±.10, 80% confidence). With perfect reliability the latent correlation stabilises at the same N as an observed one, about 220. With omega = .70, the textbook minimum, you need about 490 for rho = .20, and with omega = .50 roughly a thousand. Observed correlations stabilise at about N = 250 (Schönbrodt & Perugini, 2013). Latent ones do not: the model corrects for unreliability, and pays for it with variance. The correction for attenuation is not free: the disattenuated estimate has a larger standard error than the observed correlation it corrects.
+
+▸ Rules of thumb are not a justification. "N > 200" or "5–10 per parameter" came from simulations with good indicators. With omega ≈ .70 (typical) and a modest correlation, plan for about 500. ▸ The assignment data have N = 1280, which is comfortable. The right response to the table is not despair but planning: the next slide does it formally with an a-priori power analysis in `semPower`.
+:::
+
+## Power analysis starts from the world you expect {.code-md}
+
+```r
+# 1. the world you expect: r = .20, loadings .70
+pop <- 'f1 =~ .7*x1 + .7*x2 + .7*x3
+        f2 =~ .7*x4 + .7*x5 + .7*x6
+        f1 ~~ .2*f2'
+Sigma <- fitted(sem(pop))$cov
+# 2. how badly does H0 (r = 0) misfit it?
+h0 <- 'f1 =~ x1 + x2 + x3
+       f2 =~ x4 + x5 + x6
+       f1 ~~ 0*f2'
+F0 <- 2 * fitMeasures(sem(h0, sample.cov = Sigma,
+                          sample.nobs = 1e6), "fmin")
+```
+
+::: caption-line
+The misfit $F_0$ of the null model is the effect size, and it does not depend on N
+:::
+
+[Moshagen & Bader (2024), semPower]{.src}
+
+::: notes
+semPower (Moshagen and Bader, 2024, in the background literature) does a-priori, post-hoc and compromise power analysis for SEM. The steps on this slide and the next are the whole logic of SEM power, so walk through them rather than hiding them behind a wrapper. (semPower's convenience wrapper semPower.powerCFA does the same in one call, but in the current package version it fails with our lavaan, hence the explicit route.)
+
+Step 1: write down the population model you expect (here r = .20 between two factors, loadings of .70) and get its covariance matrix. Step 2: fit the null-hypothesis model (r = 0) to that matrix. The misfit F0 is the effect size, and it does not depend on N.
+:::
+
+## Required N depends strongly on the loadings {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="62%"}
+```r
+# 3. N such that N * F0 gives 80% power
+semPower.aPriori(effect = F0, effect.measure = "F0",
+                 df = 1, alpha = .05, power = .80)
+```
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+| Loadings | Required N |
+|:--:|:--:|
+| .50 | 783 |
+| .70 | 354 |
+| .90 | 226 |
+:::
+:::
+::::
+
+::: {.labels .fragment}
+- Power to detect ≠ precision to estimate: 354 vs 490
+- Same logic for $\rho$ = .60 against 1 (assignment RQ1), a regression path, or RMSEA-based fit
+- Report the analysis in the methods (checklist item 7)
+:::
+
+[Moshagen & Bader (2024), semPower; 783 is the worked example in the semPower paper]{.src}
+
+::: notes
+Step 3: the chi-square noncentrality is (N − 1) × F0, the same quantity as in the chi-square paradox, so semPower solves for the N that gives 80 percent power at 1 df.
+
+▸ The table shows how strongly the answer depends on measurement quality: 783 with loadings of .5, 354 with .7, 226 with .9. ▸ The two tables answer different questions. With loadings of .70, 354 participants give 80 percent power to detect that r = .20 differs from zero; the earlier table asked for about 490 to estimate r = .20 within ±.10. Precision usually needs more than significance, so say which of the two your study needs. This is the Kretzschmar and Gignac message in power-analysis clothing; 783 is also the worked example in the semPower paper. ▸ The same logic answers "is rho = .60 different from 1?" (assignment RQ1), and it works for a regression path or for RMSEA-based model fit. The analysis belongs in the methods section (checklist item 7). For the assignment: the same logic with H0 "r = 1" and r = .60 shows RQ1 is very well powered at N = 1280; the interesting power question is usually a structural path, not a correlation.
 :::
 
 ## Nested models are compared with a likelihood ratio test {.vcenter}
