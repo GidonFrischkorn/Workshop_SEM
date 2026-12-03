@@ -1,0 +1,214 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 1 · Morning: Why SEM, specification, identification, lavaan"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+<!-- session furniture from 01_WhySEM_ModelSpecification.qmd, lines 195-351 -->
+
+## Who am I? {.split .session}
+
+:::: {.columns}
+::: {.column width="35%"}
+![](../../images/portrait_gidon.jpg){width="65%" style="border-radius: 50%;" fig-align="center"}
+:::
+
+::: {.column width="65%"}
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Gidon Frischkorn
+:::
+::: {.hex .pos-nw}
+Psychology, Heidelberg
+:::
+::: {.hex .pos-ne}
+PhD:\
+cognitive differences
+:::
+::: {.hex .pos-s}
+PostDoc + Ambizione, Zürich
+:::
+:::
+:::
+::::
+
+::: {.notes}
+Briefly introduce yourself: studied psychology in Heidelberg, PhD on cognitive individual differences, now PostDoc and SNF Ambizione Fellow at the University of Zurich. Research focus on individual differences in cognitive processes, advanced Bayesian methods, and mathematical modeling of cognition.
+:::
+
+## Who are you? {.editable .split .session}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Who are you?
+:::
+::: {.hex .pos-nw}
+what to learn?
+:::
+::: {.hex .pos-ne}
+R comfort level?
+:::
+::: {.hex .pos-s}
+anticipated challenges?
+:::
+:::
+:::
+
+::: {.column width="45%"}
+::: {.editable}
+*Notes...*
+:::
+:::
+::::
+
+::: {.notes}
+Go around the room. Ask each student: name, department, research topic, what they hope to learn, and their R comfort level. Note key points in the editable area to tailor examples later in the workshop.
+:::
+
+## Workshop overview {.center-v .session}
+
+:::: {.columns}
+::: {.column width="33%"}
+**Monday**
+
+::: {.hexes-stagger}
+::: {.hex .anchor}
+Why SEM + Specification
+:::
+::: {.hex .anchor}
+CFA + factor structures
+:::
+:::
+
+::: {.small}
+*Ex 1: Specify & Simulate · Ex 2–4: CFA*
+:::
+:::
+
+::: {.column width="33%"}
+**Tuesday**
+
+::: {.hexes-stagger}
+::: {.hex .orange}
+Fitting + evaluating fit
+:::
+::: {.hex .berry}
+Mediation + invariance
+:::
+:::
+
+::: {.small}
+*Ex 5: Fit & Compare · Ex 6–7: Applied*
+:::
+:::
+
+::: {.column width="33%"}
+**Wednesday**
+
+::: {.hexes-stagger}
+::: {.hex .cyan}
+Optional modules
+:::
+::: {.hex .apple}
+Assignment work
+:::
+:::
+
+::: {.small}
+*Causal thinking / Ordinal / Bayesian · Ex 9–10*
+:::
+:::
+::::
+
+::: {.notes}
+Three-day structure, 9:00-12:00 and 13:00-16:00 each day. Monday and Tuesday cover the necessary basics that everyone needs. Wednesday morning is flexible: two 75-minute slots, you choose two of three self-contained modules (B: causal thinking -- bad controls, measurement error, DAGs; C: ordinal indicators; D: Bayesian SEM). Wednesday afternoon opens with troubleshooting and reporting, then is dedicated assignment work time. The assignment data is introduced already on Day 1 afternoon.
+
+DREHBUCH Mon AM (waves, receptive blocks <= 20 min, each ends in a check):
+- Einstieg (10'): hook + bad controls + measurement error -- problem first, no formalism.
+- Wave 1 Why SEM (20' input -> 5' neighbor-check on phi vs r).
+- Wave 2 Specification I (15': diagrams, variables, paths, parameters).
+- Wave 3 Specification II (15': equations, implied covariance -> matrix-check + editable exercise).
+- Wave 4 Identification & scaling (15' -> 60-second check).
+- Takeaway cluster, then lavaan syntax (15') and Ex 1 (45', Ausatmen).
+:::
+
+## This morning's objectives {.center-v .session}
+
+::: {.hex-cluster .c4}
+::: {.hex .anchor .pos-c}
+By noon you can
+:::
+::: {.hex .pos-nw .fragment}
+explain\
+attenuation
+:::
+::: {.hex .pos-ne .fragment}
+diagram ⇄\
+equations ⇄\
+lavaan
+:::
+::: {.hex .pos-sw .fragment}
+trace a\
+covariance
+:::
+::: {.hex .pos-se .fragment}
+decide if\
+identified
+:::
+:::
+
+::: {.notes}
+Four things, said out loud so students can check themselves at the takeaway slides: explain why an observed correlation understates a latent one; translate between a path diagram, its equations and lavaan syntax; derive a model-implied covariance from the diagram with the tracing rules; and decide whether a model is identified. Everything else this morning serves one of these four.
+:::
+
+
+{{< include ../../units/_u01-why-sem.qmd >}}
+
+{{< include ../../units/_u02-specification.qmd >}}
+
+{{< include ../../units/_u03-identification.qmd >}}
+
+{{< include ../../units/_u04-lavaan.qmd >}}
+
+<!-- session furniture from 01_WhySEM_ModelSpecification.qmd, lines 1783-1813 -->
+
+## Day 1 Morning — Takeaway {.center-v .session}
+
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Day 1 AM
+:::
+::: {.hex .pos-nw .fragment}
+SEM corrects unreliability
+:::
+::: {.hex .pos-ne .fragment}
+models: claims about Σ
+:::
+::: {.hex .pos-s .fragment}
+lavaan: =\~ · \~\~ · \~
+:::
+:::
+
+::: {.notes}
+Closing consolidation for the morning: measurement error attenuates observed effects and SEM models it away; a specified model is a falsifiable claim about the covariance matrix; and three lavaan operators express all of it. If students keep only these three ideas, the afternoon CFA session has its foundation.
+:::
+
+---
+
+## {.question-slide .session}
+
+### Questions?
+
+::: {.notes}
+Final question break before sending students off to work on the exercise independently. Make sure they know where to find the exercise file and how to ask for help.
+:::

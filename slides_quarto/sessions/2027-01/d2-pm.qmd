@@ -1,0 +1,55 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 2 · Afternoon: Mediation and measurement invariance"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+<!-- session furniture from 04_Mediation_Invariance_Troubleshooting.qmd, lines 35-57 -->
+
+## Afternoon Overview {.center-v .tbl-lg .session}
+
+| Time | Topic |
+|------|-------|
+| 13:00 -- 14:15 | Mediation Analysis + Exercise 6 |
+| 14:15 -- 14:30 | Break |
+| 14:30 -- 16:00 | Measurement Invariance + Exercise 7 |
+
+::: {.small}
+**By 16:00 you can:** estimate and defend an indirect effect · run the invariance ladder and say which comparison each level licenses · compare latent means between groups
+:::
+
+::: {.notes}
+Two topics this afternoon, each with input plus exercise. Troubleshooting and reporting moved to the start of the Wednesday afternoon, right before students need them for the assignment.
+
+DREHBUCH Tue PM (protect the exercises):
+- Wave 1 Mediation (20' input: triangle, three effects, :=, inference and assumptions, PoliticalDemocracy) -> Ex 6 (45') -> takeaway cluster + attenuation check (10').
+- Wave 2 Invariance (30' input: ladder one level per slide, lavaan, failure flowchart) -> Ex 7 (45') -> takeaway cluster + what-is-allowed check (15').
+Never cut the exercises or the checks.
+:::
+
+---
+
+
+{{< include ../../units/_u09-mediation.qmd >}}
+
+{{< include ../../units/_u10-invariance.qmd >}}
+
+<!-- session furniture from 04_Mediation_Invariance_Troubleshooting.qmd, lines 1032-1041 -->
+
+## {.question-slide .session}
+
+### Questions? Preview of Day 3
+
+Tomorrow: Optional Modules (your choice) + Assignment
+
+::: {.notes}
+Final questions for Day 2. Preview Day 3: Wednesday morning has two 75-minute module slots -- choose two of three: causal thinking (bad controls, measurement error, DAGs), ordinal indicators, Bayesian SEM. The afternoon opens with a troubleshooting demo and the reporting guidelines, then is reserved for assignment work.
+:::

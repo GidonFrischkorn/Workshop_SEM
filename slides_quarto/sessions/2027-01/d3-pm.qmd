@@ -1,0 +1,196 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 3 · Afternoon: Troubleshooting, reporting, assignment"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+<!-- session furniture from 06_Assignment.qmd, lines 35-56 -->
+
+## Afternoon Overview {.center-v .tbl-lg .session}
+
+| Time | Activity |
+|------|----------|
+| 13:00 -- 13:20 | Troubleshooting SEM (demo) |
+| 13:20 -- 13:35 | Reporting SEM results |
+| 13:35 -- 13:50 | Assignment briefing |
+| 13:50 -- 14:50 | Exercise 9: Kickstart (scaffolded) |
+| 14:50 -- 15:05 | Break |
+| 15:05 -- 15:45 | Exercise 10: Independent work |
+| 15:45 -- 16:00 | Presentations & wrap-up |
+
+::: {.small}
+**By 16:00 you can:** diagnose the four common failures · report an SEM so that a reader can reproduce it · run the assignment pipeline from data to structural model
+:::
+
+::: {.notes}
+The afternoon opens with the two things students need before touching their own analysis: the troubleshooting demo and the reporting guidelines. Then briefing, guided walk-through, and independent work with instructor support. The goal is that you leave today with a solid start on your assignment.
+
+DREHBUCH Wed PM: troubleshooting demo (20') -> reporting (15') -> briefing (15': RQs, data, deliverables, grading) -> Ex 9 scaffolded (60', follow the 7-step pipeline) -> break -> Ex 10 independent (40') -> presentations (15': three or four volunteers state model, challenge, result) -> wrap-up. The presentations are the final Ausatmen: articulating their own analysis is the deepest consolidation of the workshop.
+:::
+
+
+{{< include ../../units/_u14-troubleshooting.qmd >}}
+
+{{< include ../../units/_u15-reporting.qmd >}}
+
+{{< include ../../units/_u16b-assignment-briefing.qmd >}}
+
+<!-- session furniture from 06_Assignment.qmd, lines 671-820 -->
+
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: {.notes}
+15-minute break. Use this time to check in with students who seemed stuck and prepare for the independent work session.
+:::
+
+---
+
+## Exercise 10: Independent Work {.exercise-slide .session}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_10_IndependentWork.R` and continue your analysis independently.
+
+**Time:** 40 minutes
+:::
+
+**Optional extensions:**
+
+- Measurement invariance across universities
+- Alternative structures (bifactor, hierarchical)
+- Bayesian estimation of preferred model
+- Using your own dataset
+
+::: {.takeaway}
+Takeaway → every modeling choice is an argument — write down why, not just what.
+:::
+
+::: {.notes}
+Independent work time. Circulate and help with individual problems. Some students may work ahead; others may need help with basics. Encourage them to try at least one extension beyond the core analysis. Students who finish early can try the bonus extensions or start drafting their report.
+:::
+
+---
+
+## Student Presentations {.question-slide .session}
+
+**Share your preliminary findings**
+
+::: {.incremental}
+- 2 minutes each, three or four volunteers
+- What model did you test?
+- What challenges arose?
+- What results are you getting?
+:::
+
+::: {.notes}
+Have three or four volunteers present briefly (15 minutes in total). Focus on: what model did you specify, did it converge, what fit did you get, any surprises? This is not graded -- it is a chance to learn from each other and get feedback. Encourage questions from the group after each presentation.
+:::
+
+---
+
+## Where next: models for change {.small .split .dg-fill .session}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph riclpm {
+  node [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  x1 [label="X₁", pos="0,2!", shape=box, style="", color="black", penwidth=1.0];
+  x2 [label="X₂", pos="2,2!", shape=box, style="", color="black", penwidth=1.0];
+  x3 [label="X₃", pos="4,2!", shape=box, style="", color="black", penwidth=1.0];
+  y1 [label="Y₁", pos="0,0!", shape=box, style="", color="black", penwidth=1.0];
+  y2 [label="Y₂", pos="2,0!", shape=box, style="", color="black", penwidth=1.0];
+  y3 [label="Y₃", pos="4,0!", shape=box, style="", color="black", penwidth=1.0];
+  x1 -> x2 -> x3; y1 -> y2 -> y3;
+  x1 -> y2; x2 -> y3; y1 -> x2; y2 -> x3;
+  x1 -> y1 [dir=both, style=bold];
+  RIx [label="RI_X", pos="2,3.3!", shape=ellipse, width=0.8, height=0.55, style="", color="black", penwidth=1.5];
+  RIy [label="RI_Y", pos="2,-1.3!", shape=ellipse, width=0.8, height=0.55, style="", color="black", penwidth=1.5];
+  RIx -> x1; RIx -> x2; RIx -> x3;
+  RIy -> y1; RIy -> y2; RIy -> y3;
+  lab [label="cross-lagged panel with random intercepts", pos="2,-2.1!", shape=plaintext, fontsize=11, fontcolor="#333333"];
+}
+```
+:::
+
+::: {.column width="45%"}
+::: {.incremental}
+- **Latent growth curve**: intercept and slope as latent variables over repeated measures
+- **Cross-lagged panel**: does X at *t* predict Y at *t* + 1 beyond Y at *t*?
+- **Random-intercept CLPM**: separates stable between-person differences from within-person change (Hamaker et al., 2015)
+- **Latent change score**: the change itself becomes a latent variable --- bonus in Exercise 10 (`LatChange_data.txt`)
+:::
+
+::: {.fragment}
+Same three operators, same fit logic, one new ingredient: **time**.
+:::
+:::
+
+::::
+
+::: {.notes}
+Fifteen minutes of outlook, because most PhD projects in the room have repeated measures. Everything here is built from what the workshop covered: measurement models, regressions between latent variables, equality constraints, mean structures. Latent growth curves treat the intercept and the slope of each person's trajectory as latent variables with means and variances (McArdle and Epstein, 1987). The classic cross-lagged panel model asks whether X predicts later Y controlling for earlier Y -- and Hamaker, Kuiper and Grasman (2015) showed that it confounds stable between-person differences with within-person dynamics; the random-intercept version on the slide fixes that by giving each variable a person-level intercept factor. Latent change score models make the change between two occasions an explicit latent variable; the repository ships a small example for Exercise 10. Point students to the references on the reading list, and to the lavaan growth() function; the conceptual tools they need are all in the last three days.
+:::
+
+---
+
+## Wrap-Up & Resources {.split .session}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.fragment}
+**Key Takeaways**
+
+1. SEM models covariance structures
+2. Always compare competing models
+3. Measurement first, then structure
+4. Report transparently and reproducibly
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+**Further Resources**
+
+- Bollen (2026), *Elements of SEM*: the conceptual spine of this course
+- lavaan tutorial (in `background_literature/`); the notation card
+- `semPower` for power analysis; `semTools` for reliability, invariance, missing data
+- Reading list by session in the course plan; email me with questions
+:::
+:::
+
+::::
+
+::: {.notes}
+Final content slide. Remind students of the submission deadline. Summarize the four key takeaways. Point them to the resources for after the workshop.
+:::
+
+---
+
+## Thank You! {.section-divider .session}
+
+Thank you for participating!
+
+Questions? Email me anytime.
+
+::: {.notes}
+Close the workshop. Thank students for their engagement and wish them well with their assignments.
+:::

@@ -1,0 +1,634 @@
+<!-- Unit 10: Measurement invariance. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
+     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+
+## Measurement invariance {.section-divider data-unit="10"}
+
+::: {.notes}
+Before you can meaningfully compare groups on a latent construct, you need to verify that the measurement works the same way in each group. This section introduces the invariance hierarchy and how to test it in lavaan. We will build up the hierarchy one level at a time across four slides.
+:::
+
+<!-- from 04_Mediation_Invariance_Troubleshooting.qmd, lines 400-453 -->
+
+## Same questionnaire, same construct? {.center-v .dg-fill}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph invariance_q {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  gA [label="Group A", pos="1.5,3.0!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.0!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  // Group A
+  subgraph cluster_A {
+    label="Group A"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FA [label="F", pos="1.5,2!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    a1 [label="x1", pos="0.5,0.5!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a2 [label="x2", pos="1.5,0.5!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a3 [label="x3", pos="2.5,0.5!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FA -> a1; FA -> a2; FA -> a3;
+  }
+
+  // Question mark
+  Q [label="=?", pos="4,1.5!", shape=plaintext, fontsize=28,
+     fontcolor="black", fontname="Source Sans Pro"];
+
+  // Group B
+  subgraph cluster_B {
+    label="Group B"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FB [label="F", pos="6.5,2!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    b1 [label="x1", pos="5.5,0.5!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b2 [label="x2", pos="6.5,0.5!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b3 [label="x3", pos="7.5,0.5!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FB -> b1; FB -> b2; FB -> b3;
+  }
+}
+```
+
+::: {.notes}
+This is the motivating question for measurement invariance. Imagine you give the same anxiety questionnaire to two cultural groups. Can you actually compare their scores? Only if the questionnaire measures the same construct in the same way in both groups. The diagram shows the same CFA applied to two groups with a question mark between them -- are these really the same measurement? This section introduces the invariance hierarchy that answers this question systematically.
+:::
+
+---
+
+<!-- from 04_Mediation_Invariance_Troubleshooting.qmd, lines 464-1031 -->
+
+## Why Test Invariance? {.statement}
+
+::: {.fragment}
+Different loadings → the construct **means something different** in each group.
+:::
+
+::: {.fragment}
+Different intercepts → group **means cannot be compared**.
+:::
+
+::: {.notes}
+Measurement invariance is a prerequisite for meaningful group comparisons. If factor loadings differ across groups, the construct effectively means different things in each group -- an item that is central to anxiety in one culture may be peripheral in another. If intercepts differ, even identical latent means would produce different observed scores, so you cannot compare latent means. These are the two key reasons why invariance testing is necessary before any cross-group comparison.
+:::
+
+---
+
+## Means enter the model {.split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.formula-box}
+$$X_1 = \tau_1 + \lambda_1 \cdot \eta + \varepsilon_1$$
+:::
+
+::: {.fragment}
+- $\tau_1$: **intercept** --- the expected item score when $\eta = 0$
+- Until now every model was fitted to covariances only; means were ignored
+- Group comparisons need them: two groups can share loadings and still differ in intercepts
+:::
+:::
+
+::: {.column width="50%"}
+```r
+# lavaan: intercepts with ~ 1
+model <- '
+  anx =~ a1 + a2 + a3
+  a1 ~ 1      # intercept of a1
+  anx ~ 1     # latent mean (fixed to 0
+              #   in the first group)
+'
+
+# or simply:
+cfa(model, data, group = "country",
+    meanstructure = TRUE)
+```
+
+::: {.fragment}
+Scaling again: each group needs a reference --- lavaan fixes the latent mean to 0 in group 1 (`std.lv` fixes the variance).
+:::
+:::
+
+::::
+
+::: {.notes}
+One new symbol before the ladder: the intercept tau. So far every model was a claim about the covariance matrix and the means were thrown away. For group comparisons the means matter, so the measurement equation gets an intercept: a person's expected score on the item when their latent value is zero. lavaan adds the mean structure automatically when you use group =, or on request with meanstructure = TRUE; the operator is ~ 1. Same scaling problem as on Day 1, now for location: the latent mean has no origin, so lavaan fixes it to 0 in the first group and estimates it in the others -- as a difference relative to group 1. That difference is the payoff we are heading for.
+:::
+
+---
+
+## Configural Invariance {.center-v .dg-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph configural {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  // Group A
+  subgraph cluster_A {
+    label="Group A"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FA -> a1; FA -> a2; FA -> a3;
+    cla1 [label="λ₁ₐ", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    cla2 [label="λ₂ₐ", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    cla3 [label="λ₃ₐ", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+  }
+
+  // Group B
+  subgraph cluster_B {
+    label="Group B"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FB -> b1; FB -> b2; FB -> b3;
+    clb1 [label="λ₁ᵦ", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    clb2 [label="λ₂ᵦ", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+    clb3 [label="λ₃ᵦ", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=10, fontcolor="#333333"];
+  }
+
+  // Label
+  lbl [label="Same structure, all parameters free", pos="4,0!", shape=plaintext,
+       fontsize=11, fontcolor="#4a5568"];
+}
+```
+
+::: {.fragment}
+Same factors, free parameters
+:::
+
+::: {.notes}
+Configural invariance is the baseline: the same factor structure exists in both groups, but all parameters -- loadings, intercepts, residual variances -- are freely estimated in each group. This tests whether the same construct exists at all. If configural invariance fails, the factor structure itself differs across groups and further comparison is meaningless. Notice that loadings have different subscripts in each group (lambda-1-a vs lambda-1-b) because they are freely estimated.
+:::
+
+---
+
+## Metric Invariance {.center-v .dg-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph metric {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  // Group A
+  subgraph cluster_A {
+    label="Group A"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FA -> a1 [color="black", penwidth=2.0];
+    FA -> a2 [color="black", penwidth=2.0];
+    FA -> a3 [color="black", penwidth=2.0];
+    mla1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mla2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mla3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+  }
+
+  // Group B
+  subgraph cluster_B {
+    label="Group B"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FB -> b1 [color="black", penwidth=2.0];
+    FB -> b2 [color="black", penwidth=2.0];
+    FB -> b3 [color="black", penwidth=2.0];
+    mlb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mlb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    mlb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+  }
+
+  // Equality sign
+  eq [label="λ =", pos="4,1.8!", shape=plaintext, fontsize=16,
+      fontcolor="#333333", fontname="Source Sans Pro"];
+
+  // Label
+  lbl [label="Loadings constrained equal", pos="4,0!", shape=plaintext,
+       fontsize=11, fontcolor="#4a5568"];
+}
+```
+
+::: {.fragment}
+\+ Equal factor loadings
+:::
+
+::: {.notes}
+Metric invariance adds the constraint that factor loadings must be equal across groups. Notice the loadings now share the same label (lambda-1 in both groups, not lambda-1-a and lambda-1-b). This means a one-unit change in the latent factor produces the same change in the observed indicator in both groups. Metric invariance is required before you can compare regression coefficients or covariances across groups. Test by comparing fit to the configural model: if delta-CFI is less than .01, metric invariance holds.
+:::
+
+---
+
+## Scalar Invariance {.center-v .dg-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph scalar {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  // Group A
+  subgraph cluster_A {
+    label="Group A"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FA -> a1 [color="black", penwidth=2.0];
+    FA -> a2 [color="black", penwidth=2.0];
+    FA -> a3 [color="black", penwidth=2.0];
+    scla1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    scla2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    scla3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+
+    // Intercepts
+    ia1 [label="τ₁", pos="-0.3,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    ia2 [label="τ₂", pos="0.9,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    ia3 [label="τ₃", pos="2.1,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+  }
+
+  // Group B
+  subgraph cluster_B {
+    label="Group B"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FB -> b1 [color="black", penwidth=2.0];
+    FB -> b2 [color="black", penwidth=2.0];
+    FB -> b3 [color="black", penwidth=2.0];
+    sclb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    sclb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    sclb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+
+    // Intercepts
+    ib1 [label="τ₁", pos="4.7,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    ib2 [label="τ₂", pos="5.9,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    ib3 [label="τ₃", pos="7.1,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+  }
+
+  // Labels
+  eq [label="λ = , τ =", pos="4,1.8!", shape=plaintext, fontsize=14,
+      fontcolor="black", fontname="Source Sans Pro"];
+  lbl [label="Loadings + intercepts constrained", pos="4,0!",
+       shape=plaintext, fontsize=11, fontcolor="#4a5568"];
+}
+```
+
+::: {.fragment}
+\+ Equal intercepts
+:::
+
+::: {.notes}
+Scalar invariance adds equal intercepts (tau) on top of equal loadings. This is the critical level for mean comparisons: if intercepts differ, a person with the same latent score would give different observed responses in the two groups, making mean comparisons meaningless. Most research aims for at least scalar invariance before comparing group means. This is the level that matters most in practice.
+:::
+
+---
+
+## Strict Invariance {.center-v .dg-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph strict_inv {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext, fontsize=14, fontname="Source Sans Pro"];
+  // Group A
+  subgraph cluster_A {
+    label="Group A"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FA -> a1 [color="black", penwidth=2.0];
+    FA -> a2 [color="black", penwidth=2.0];
+    FA -> a3 [color="black", penwidth=2.0];
+    stla1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stla2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stla3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+
+    // Residuals
+    ea1 [label="θ₁", pos="-0.3,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    ea2 [label="θ₂", pos="0.9,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    ea3 [label="θ₃", pos="2.1,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+  }
+
+  // Group B
+  subgraph cluster_B {
+    label="Group B"; fontname="Source Sans Pro"; fontsize=12;
+    style=rounded; color="black";
+    FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6,
+        style="", color="black", penwidth=1.5];
+    b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.5, height=0.35,
+        style="", color="black", penwidth=1.0];
+    FB -> b1 [color="black", penwidth=2.0];
+    FB -> b2 [color="black", penwidth=2.0];
+    FB -> b3 [color="black", penwidth=2.0];
+    stlb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stlb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+    stlb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.28, height=0.22, fontsize=10, fontcolor="#333333"];
+
+    // Residuals
+    eb1 [label="θ₁", pos="4.7,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    eb2 [label="θ₂", pos="5.9,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+    eb3 [label="θ₃", pos="7.1,0.3!", shape=plaintext, fontsize=8,
+         fontcolor="black"];
+  }
+
+  // Labels
+  eq [label="λ = , τ = , θ =", pos="4,1.8!", shape=plaintext, fontsize=14,
+      fontcolor="black", fontname="Source Sans Pro"];
+  lbl [label="All measurement parameters constrained equal", pos="4,0!",
+       shape=plaintext, fontsize=11, fontcolor="#4a5568"];
+}
+```
+
+::: {.fragment}
+\+ Equal residual variances
+:::
+
+::: {.notes}
+Strict invariance adds equal residual variances (theta) on top of loadings and intercepts. This means measurement precision is the same across groups. Strict invariance is the strongest level and is rarely achieved in practice, but it is required before you can directly compare observed (composite) scores across groups. In most applied research, scalar invariance is the target. Strict invariance is a bonus. Each of these four slides has added exactly one constraint to the previous level, forming a visual staircase.
+:::
+
+---
+
+## Testing Invariance in lavaan {.smaller .center-v}
+
+::: {.columns}
+::: {.column width="50%"}
+
+```r
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+
+# Configural (same structure)
+fit_config <- cfa(model, data = HS,
+                  group = "school")
+
+# Metric (+ equal loadings)
+fit_metric <- cfa(model, data = HS,
+                  group = "school",
+                  group.equal = "loadings")
+```
+
+:::
+::: {.column width="50%"}
+
+```r
+# Scalar (+ equal intercepts)
+fit_scalar <- cfa(model, data = HS,
+                  group = "school",
+                  group.equal = c("loadings",
+                                  "intercepts"))
+
+# Strict (+ equal residual variances)
+fit_strict <- cfa(model, data = HS,
+                  group = "school",
+                  group.equal = c("loadings",
+                                  "intercepts",
+                                  "residuals"))
+
+# Compare all steps
+lavTestLRT(fit_config, fit_metric,
+           fit_scalar, fit_strict)
+```
+
+:::
+:::
+
+::: {.notes}
+The lavaan interface is elegant: just add group.equal arguments to progressively constrain parameters. The group argument specifies the grouping variable. Each successive model adds one more element to the group.equal vector. The lavTestLRT function then compares adjacent models using a likelihood ratio test. But the LRT is sensitive to sample size. The practical criterion is delta-CFI: if CFI drops by less than .01 between steps, the constraints are acceptable (Cheung and Rensvold, 2002). You can also check delta-RMSEA.
+:::
+
+---
+
+## The payoff: comparing latent means {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```r
+# scalar model: loadings + intercepts equal,
+# latent means free in group 2 (0 in group 1)
+fit_scalar <- cfa(model, data = dat,
+                  group = "gender",
+                  group.equal = c("loadings",
+                                  "intercepts"))
+
+parameterEstimates(fit_scalar) |>
+  subset(op == "~1" & lhs %in% c("N", "E"))
+```
+
+::: {.fragment}
+Output for group 2 reads: latent mean difference, its SE, and a test against 0 --- **on the latent scale, free of measurement error**.
+:::
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+- Configural → *does the same structure exist?*
+- Metric → *loadings / correlations / regressions comparable*
+- Scalar → **latent means comparable**
+- Strict → observed sum scores comparable
+:::
+
+::: {.fragment}
+::: {.callout-important}
+Without scalar (or partial scalar) invariance a latent-mean difference is uninterpretable: it could be a real difference, or two items that simply work differently in one group.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+This is why the ladder exists. Once loadings and intercepts are equal, the latent mean of group 2 (group 1 is fixed to 0) is the mean difference on the construct, corrected for measurement error, with a standard error and a p-value. Standardize it by the pooled latent SD if you want a d-like effect size. Each rung licenses one kind of comparison -- read the list with the students. And the warning: if scalar invariance fails and you compare means anyway, you cannot tell a true difference from an item that is simply easier in one group. Partial scalar invariance with at least two invariant intercepts per factor rescues the comparison; that is Exercise 7 Part C.
+:::
+
+---
+
+## When Invariance Fails {.center-v .dg-fill}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph flowchart {
+  node [fontname="Source Sans Pro", fontsize=13, style=filled, shape=box, fillcolor="white", color="black", penwidth=1.2];
+  edge [fontname="Source Sans Pro", fontsize=12, arrowsize=0.7];
+  rankdir=LR;
+
+  metric [label="Add metric\nconstraints"];
+  mtest [label="ΔCFI\n< .01?", shape=diamond];
+  scalar [label="Add scalar\nconstraints"];
+  stest [label="ΔCFI\n< .01?", shape=diamond];
+  holds [label="Scalar holds:\ncompare latent means", penwidth=1.5];
+  partial [label="Free worst item\n(partial invariance)"];
+
+  metric -> mtest;
+  mtest -> scalar [label="Yes"];
+  mtest -> partial [label="No"];
+  scalar -> stest;
+  stest -> holds [label="Yes"];
+  stest -> partial [label="No"];
+}
+```
+
+::: {.small style="text-align: center;"}
+starting point: the configural model already fits
+:::
+
+::: {.notes}
+Full invariance rarely holds in practice. This flowchart shows the decision process. Start with configural, then add metric constraints and check delta-CFI. If it holds, proceed to scalar. If any step fails, use modification indices to identify the most problematic parameter, free it in one group, and retest. This is called partial invariance. Report which parameters were freed and why. Byrne, Shavelson, and Muthen (1989) introduced the concept: as long as most indicators are invariant, meaningful group comparisons are still possible. Free one constraint at a time and always justify theoretically.
+:::
+
+---
+
+## Exercise 7 -- Measurement Invariance {.exercise-slide}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_07_MeasurementInvariance.R`
+:::
+
+- **A:** Big Five items (`psych::bfi`, N = 2800): Neuroticism, Extraversion, Agreeableness across **gender** --- configural to strict
+- **B:** Which level fails? LRT vs. ΔCFI at N = 2800
+- **C:** Partial invariance with `lavTestScore()` + `group.partial`
+- **D:** The payoff: latent mean differences between women and men
+
+**Time:** ~45 minutes
+
+::: {.takeaway}
+Takeaway → each invariance level licenses a specific comparison — know which one you need.
+:::
+
+::: {.notes}
+Real questionnaire data, not the school example: three Big Five factors with four 6-point items each, men versus women. Expected results (MLR, FIML): the configural model fits only moderately (CFI about .89, RMSEA about .09 -- personality items; Module C shows the ordinal treatment), metric invariance holds (LRT p about .45, delta-CFI 0), scalar fails clearly (delta-CFI -.008, LRT p < .001), strict then holds relative to scalar. lavTestScore points at the N3 and E1 intercepts; freeing those two gives a partial-scalar model. Part D: with std.lv = TRUE the latent mean of the female group is a standardized difference -- women higher on Neuroticism (about +.2) and Agreeableness (about +.4). Two things to watch: E1 and E2 are reverse-keyed, so the sign of the E difference has to be read against the loadings; and at N = 2800 the LRT flags everything, so the delta-CFI discussion in Q7 is the important one. Walk around and help with lavTestScore output; the .pXX. labels confuse people the first time.
+:::
+
+---
+
+## Invariance — Takeaway {.center-v}
+
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Invariance
+:::
+::: {.hex .pos-nw .fragment}
+one\
+constraint\
+per level
+:::
+::: {.hex .pos-ne .fragment}
+scalar allows mean comparison
+:::
+::: {.hex .pos-s .fragment}
+partial\
+invariance\
+= fallback
+:::
+:::
+
+::: {.notes}
+Consolidation: the ladder adds one constraint per level; each level licenses a specific kind of group comparison (metric: covariances and regressions, scalar: latent means, strict: observed scores); and when a level fails, freeing the worst item — with justification — preserves comparability.
+:::
+
+---
+
+## {.question-slide}
+
+### Check: what is still allowed?
+
+Loadings are equal across groups, but two intercepts differ. Which comparisons are still valid — and which are not?
+
+::: {.small}
+1 minute — then open questions, then break
+:::
+
+::: {.notes}
+Retrieval check: with metric invariance, comparisons of covariances and regression coefficients across groups remain valid; latent MEAN comparisons are not (unless partial scalar invariance holds with the two offending intercepts freed and at least two invariant indicators per factor). Then 15-minute break.
+:::
+
+---

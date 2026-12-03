@@ -1,0 +1,229 @@
+<script>
+// SEM workshop design system: runtime helpers (theme/js/section-kicker.html)
+//  1. Graphviz SVGs: rewrite width/height to the viewBox aspect, so diagrams
+//     scale true (Quarto stamps mismatching attrs). The .dg-* classes then set
+//     the target height.
+//     Arrowheads are moved back so their tips end on the node border.
+//  2. Section kicker: every content slide gets <p class="track"> top left:
+//     UNIT TITLE · SECTION, the current part in blue. A unit opens with
+//     `## Title {.section-divider data-unit="07"}`; a section inside the unit
+//     is `## Title {.section-divider}`. Slides with .session (wrapper slides:
+//     timetable, breaks, close) reset the unit and get no kicker; .backup and
+//     .no-track slides get none either. Never write a .track by hand.
+//  3. Body classes: the editable toolbar shows only where a slide uses it;
+//     headless captures (navigator.webdriver) hide interactive chrome.
+(function () {
+  function fixSvgs() {
+    document.querySelectorAll(".reveal .slides div.cell svg").forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal;
+      if (!vb || !vb.width || !vb.height) { return; }
+      var w = parseFloat(svg.getAttribute("width")) || vb.width;
+      var h = w * vb.height / vb.width;
+      svg.setAttribute("width", Math.round(w));
+      svg.setAttribute("height", Math.round(h));
+      svg.style.maxWidth = "100%";
+      svg.style.maxHeight = "";
+      svg.style.height = "auto";
+    });
+  }
+
+  // Graphviz arrowheads: Graphviz puts the tip on the node outline's centre
+  // line and strokes the head with the edge width, so the mitred tip pokes
+  // through the node border into the box. Round the head's corners, keep its
+  // outline solid on dashed edges, and move it back along the edge by half the
+  // node border plus the round-join overshoot: the tip then sits exactly on
+  // the outer edge of the border. (tools/check_slides.mjs tests this: ARROW.)
+  function nodeShape(svg, name) {
+    var nodes = svg.querySelectorAll("g.node");
+    for (var i = 0; i < nodes.length; i++) {
+      var t = nodes[i].querySelector("title");
+      if (t && t.textContent.trim() === name) {
+        return nodes[i].querySelector("polygon, ellipse, path");
+      }
+    }
+    return null;
+  }
+
+  function nodeStroke(shp) {
+    if (!shp || shp.getAttribute("stroke") === "transparent" ||
+        shp.getAttribute("stroke") === "none") { return 0; }
+    return parseFloat(shp.getAttribute("stroke-width") || "1");
+  }
+
+  // unit normal of the node outline nearest to (x, y); null if unknown
+  function outlineNormal(shp, x, y) {
+    if (!shp) { return null; }
+    var nx, ny;
+    var tag = shp.tagName.toLowerCase();
+    if (tag === "ellipse") {
+      var cx = shp.cx.baseVal.value, cy = shp.cy.baseVal.value;
+      var rx = shp.rx.baseVal.value, ry = shp.ry.baseVal.value;
+      nx = (x - cx) / (rx * rx); ny = (y - cy) / (ry * ry);
+    } else {
+      var pts = [];
+      if (tag === "polygon") {
+        pts = Array.prototype.slice.call(shp.points);
+        pts.push(pts[0]);
+      } else {
+        var L = shp.getTotalLength();
+        for (var k = 0; k <= 160; k++) { pts.push(shp.getPointAtLength(L * k / 160)); }
+      }
+      var best = Infinity;
+      for (var j = 0; j + 1 < pts.length; j++) {
+        var a = pts[j], b = pts[j + 1];
+        var dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+        if (!l2) { continue; }
+        var tt = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+        var d = Math.hypot(a.x + tt * dx - x, a.y + tt * dy - y);
+        if (d < best) { best = d; nx = -dy; ny = dx; }
+      }
+    }
+    var n = Math.hypot(nx, ny);
+    return n ? { x: nx / n, y: ny / n } : null;
+  }
+
+  function fixArrowheads() {
+    document.querySelectorAll(".reveal .slides div.cell svg").forEach(function (svg) {
+      svg.querySelectorAll("g.edge").forEach(function (edge) {
+        var path = edge.querySelector("path");
+        var heads = edge.querySelectorAll("polygon");
+        var title = edge.querySelector("title");
+        if (!path || !heads.length || !title) { return; }
+        var ends = title.textContent.split(/->|--/);
+        if (ends.length !== 2) { return; }
+        var tailName = ends[0].split(":")[0].trim();
+        var headName = ends[1].split(":")[0].trim();
+        var edgeW = parseFloat(path.getAttribute("stroke-width") || "1");
+        var len = path.getTotalLength();
+        var p0 = path.getPointAtLength(0), p1 = path.getPointAtLength(len);
+        heads.forEach(function (poly) {
+          var pts = Array.prototype.slice.call(poly.points);
+          if (pts.length < 3) { return; }
+          poly.setAttribute("stroke-linejoin", "round");
+          poly.removeAttribute("stroke-dasharray");
+          poly.style.strokeDasharray = "none";
+          // the base sits on the nearer path end; the tip is the vertex
+          // farthest from it
+          var cx = 0, cy = 0;
+          pts.forEach(function (q) { cx += q.x; cy += q.y; });
+          cx /= pts.length; cy /= pts.length;
+          var dEnd = Math.hypot(cx - p1.x, cy - p1.y);
+          var dStart = Math.hypot(cx - p0.x, cy - p0.y);
+          var base = dEnd <= dStart ? p1 : p0;
+          var name = dEnd <= dStart ? headName : tailName;
+          var tip = pts[0], far = -1;
+          pts.forEach(function (q) {
+            var d = Math.hypot(q.x - base.x, q.y - base.y);
+            if (d > far) { far = d; tip = q; }
+          });
+          if (far <= 0) { return; }
+          var ux = (tip.x - base.x) / far, uy = (tip.y - base.y) / far;
+          // the round tip must clear the border by half the node border plus
+          // half the edge width, measured along the outline normal; an edge
+          // that meets the outline at a slant needs a longer shift
+          var shp = nodeShape(svg, name);
+          var nrm = outlineNormal(shp, tip.x, tip.y);
+          var cos = nrm ? Math.abs(ux * nrm.x + uy * nrm.y) : 1;
+          var shift = (nodeStroke(shp) / 2 + edgeW / 2) / Math.max(cos, 0.4);
+          poly.setAttribute("transform",
+            "translate(" + (-ux * shift).toFixed(2) + " " + (-uy * shift).toFixed(2) + ")");
+        });
+      });
+    });
+  }
+
+  function titleOf(s) {
+    var hs = s.querySelectorAll("h2, h3");
+    for (var i = 0; i < hs.length; i++) {
+      var t = hs[i].textContent.trim();
+      if (t) { return t; }
+    }
+    return "";
+  }
+
+  function kicker(parts) {
+    // parts: [[text, on], ...]
+    var p = document.createElement("p");
+    p.className = "track";
+    p.setAttribute("aria-hidden", "true");
+    parts.forEach(function (pt) {
+      var sp = document.createElement("span");
+      sp.textContent = pt[0];
+      if (pt[1]) { sp.className = "on"; }
+      p.appendChild(sp);
+    });
+    return p;
+  }
+
+  function attr(s, name) {
+    if (s.hasAttribute("data-" + name)) { return s.getAttribute("data-" + name); }
+    var h = s.querySelector("h2[data-" + name + "]");
+    return h ? h.getAttribute("data-" + name) : null;
+  }
+
+  function addKickers() {
+    var flat = [];
+    document.querySelectorAll(".reveal .slides > section").forEach(function (s) {
+      var nested = s.querySelectorAll(":scope > section");
+      if (nested.length) { nested.forEach(function (n) { flat.push(n); }); }
+      else { flat.push(s); }
+    });
+
+    var unit = null, section = null;
+    flat.forEach(function (s) {
+      var cl = s.classList;
+      if (s.id === "title-slide" || cl.contains("session")) {
+        unit = null; section = null;
+        return;
+      }
+      var u = attr(s, "unit");
+      if (u !== null) {
+        unit = titleOf(s); section = null;
+        s.insertBefore(kicker([["Unit " + u, true]]), s.firstChild);
+        return;
+      }
+      if (cl.contains("section-divider")) {
+        section = titleOf(s);
+        if (unit) { s.insertBefore(kicker([[unit, false]]), s.firstChild); }
+        return;
+      }
+      if (cl.contains("backup") || cl.contains("no-track") || !unit) { return; }
+      var parts = section ? [[unit, false], [section, true]] : [[unit, true]];
+      s.insertBefore(kicker(parts), s.firstChild);
+    });
+  }
+
+  function run() {
+    try {
+      fixSvgs();
+      fixArrowheads();
+      addKickers();
+      if (navigator.webdriver) { document.body.classList.add("automated-capture"); }
+      function syncChrome() {
+        var cs = Reveal.getCurrentSlide();
+        if (!cs) { return; }
+        var hasEditable = !!cs.querySelector(".editable-container, .editable");
+        document.body.classList.toggle("editable-active-slide", hasEditable);
+      }
+      Reveal.on("slidechanged", syncChrome);
+      syncChrome();
+      document.body.classList.add("kicker-ready");
+    } catch (e) {
+      console.warn("design-system init failed:", e);
+    }
+  }
+
+  function init() {
+    if (typeof Reveal === "undefined") {
+      window.addEventListener("load", function () {
+        if (typeof Reveal !== "undefined") {
+          if (Reveal.isReady && Reveal.isReady()) { run(); } else { Reveal.on("ready", run); }
+        }
+      });
+      return;
+    }
+    if (Reveal.isReady && Reveal.isReady()) { run(); } else { Reveal.on("ready", run); }
+  }
+  init();
+})();
+</script>

@@ -1,0 +1,54 @@
+# Shared options for every deck under sessions/ (workshop sessions and the
+# reference deck). A deck's own YAML carries only title, subtitle, date, venue.
+# Every deck sits exactly two levels down (sessions/<program>/<deck>.qmd): the
+# relative paths below and in theme/partials/title-slide.html rely on it.
+# Do NOT add a second format key here: every deck would render twice.
+
+engine: knitr
+
+# Native browser MathML: no MathJax CDN, the decks work without network.
+html-math-method: mathml
+
+author: "Gidon T. Frischkorn"
+institute: "Psychologisches Institut, Universität Zürich"
+date-format: "MMMM YYYY"
+
+format:
+  revealjs:
+    theme: [default, ../../theme/custom.scss]
+    css: ../../theme/fonts.css
+    template-partials:
+      - ../../theme/partials/title-slide.html
+    include-after-body: ../../theme/js/section-kicker.html
+    # One self-contained HTML file per session (fonts, figures, reveal.js
+    # inlined), so a deck runs from a USB stick on the teaching laptop.
+    embed-resources: true
+    slide-number: c/t
+    transition: fade
+    code-fold: false
+    code-line-numbers: false
+    highlight-style: github
+    callout-appearance: simple
+    fig-align: center
+    fig-dpi: 150
+    width: 1280
+    height: 720
+    navigation-mode: linear
+    controls: true
+    progress: true
+    chalkboard: false
+    title-slide-attributes:
+      data-background-color: "#0028a5"
+
+filters:
+  - ../../theme/filters/slide-backgrounds.lua
+  - editable
+
+revealjs-plugins:
+  - editable
+
+execute:
+  echo: true
+  eval: false
+  warning: false
+  message: false

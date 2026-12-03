@@ -1,0 +1,218 @@
+<!-- Unit 03: Identification and scaling. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
+     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+
+## Identification and scaling {.section-divider data-unit="03"}
+
+<!-- from 01_WhySEM_ModelSpecification.qmd, lines 1222-1433 -->
+
+## Model identification {.split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.fragment}
+::: {.formula-box}
+$$df = N_{\text{observed}} - N_{\text{parameters}}$$
+:::
+
+| Condition | Status |
+|---|---|
+| $df > 0$ | Over-identified (testable) |
+| $df = 0$ | Just-identified |
+| $df < 0$ | Under-identified |
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+### Counting observed statistics
+
+$$N_{\text{observed}} = \frac{p(p+1)}{2}$$
+
+where $p$ = number of observed variables
+
+### Counting parameters
+
+- Loadings / regression weights
+- Variances of exogenous variables
+- Covariances among exogenous variables
+:::
+:::
+
+::::
+
+::: {.notes}
+Model identification asks: can we uniquely estimate all parameters? Count the number of observed statistics (unique elements in the covariance matrix) and subtract the number of free parameters. If df is greater than 0, the model is over-identified and testable. If df equals 0, the model is just-identified and parameters can be estimated but the model cannot be tested. If df is less than 0, the model is under-identified and cannot be estimated. Next slide: why counting is necessary but not sufficient.
+:::
+
+## Counting is necessary, not sufficient {.small .center-v}
+
+| Rule | Says | Status |
+|---|---|---|
+| **df ≥ 0** (the counting rule) | enough moments for the parameters | necessary |
+| **Three-indicator rule** | one factor with ≥ 3 indicators and uncorrelated errors is identified | sufficient |
+| **Two-indicator rule** | two indicators suffice if the factor covaries with another factor | sufficient |
+| **Empirical identification** | a model can be identified on paper and still fail in the data (weak loadings, near-zero factor covariance) | check the output |
+
+::: {.fragment}
+::: {.callout-note}
+Bollen (2026, Ch. 5) states the rules; the Heywood case you will meet on Monday afternoon is what "identified on paper, not by the data" looks like.
+:::
+:::
+
+::: {.notes}
+The df count tells you whether identification is possible, not whether it holds: a model with positive df can still contain an unidentified parameter. For measurement models the two rules on the slide settle it in practice. Three indicators per factor with uncorrelated errors: always identified. Two indicators: identified only if the factor is correlated with at least one other factor in the model, because that covariance supplies the missing information -- a two-indicator factor on its own is not identified. And even when the rules hold, the data may not carry enough information: if a factor covariance is close to zero, the two-indicator rule is satisfied algebraically but the estimates blow up; if loadings are weak, a bifactor specific factor collapses. That is empirical underidentification, and its symptoms -- absurd standard errors, negative variances, non-convergence -- are in Monday afternoon's deck. Bollen (2026, Chapter 5, pp. 307-316) gives the rules and their proofs.
+:::
+
+## The scaling problem {.center-v .dg-md}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph scaling {
+  node [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
+  layout=neato; splines=line;
+
+  e1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="ε₂", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="ε₃", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.5,3!", shape=box, width=0.55, height=0.45, style="", color="black", penwidth=1.0];
+  X2 [pos="1.5,2!", shape=box, width=0.55, height=0.45, style="", color="black", penwidth=1.0];
+  X3 [pos="1.5,1!", shape=box, width=0.55, height=0.45, style="", color="black", penwidth=1.0];
+  Psi [label="ξ\nVar = ?", pos="3.5,2!", shape=ellipse, width=1.2, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  q1 [label="?", pos="2.6,2.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  q2 [label="?", pos="2.5,2.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  q3 [label="?", pos="2.6,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+}
+```
+
+::: {.fragment}
+- Latent variables: no scale
+- Infinite equivalent solutions
+:::
+
+::: {.notes}
+Latent variables have no inherent metric or scale. If all loadings and the factor variance are free, there are infinitely many equivalent solutions. You can multiply all loadings by a constant and divide the factor variance by the square of that constant, and the implied covariance matrix stays the same. We need to fix the scale somehow to get a unique solution.
+:::
+
+## Two scaling solutions {.split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.fragment}
+### Fix one loading = 1
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph norm {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  e1 [label="ε₁", pos="0,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="ε₂", pos="0,1.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="ε₃", pos="0,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,2.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,0.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  n1 [label="1", pos="2.2,2.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  n2 [label="λ₂", pos="2.1,1.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  n3 [label="λ₃", pos="2.2,0.82!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+}
+```
+
+Normalization (lavaan default)
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+### Fix variance = 1
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph stand {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  e1 [label="ε₁", pos="0,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="ε₂", pos="0,1.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="ε₃", pos="0,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1.2,2.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [pos="1.2,1.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [pos="1.2,0.5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="ξ\nVar=1", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  st1 [label="λ₁", pos="2.2,2.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  st2 [label="λ₂", pos="2.1,1.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  st3 [label="λ₃", pos="2.2,0.82!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+}
+```
+
+Standardization
+:::
+:::
+
+::::
+
+::: {.notes}
+Two common solutions to the scaling problem. Normalization: fix one loading to 1, so the latent variable is on the scale of that indicator. The factor variance is then freely estimated. This is the lavaan default. Standardization: fix the factor variance to 1, so the latent variable is on a standardized scale. All loadings are then freely estimated. Both approaches give equivalent models with the same fit, but different parameterizations.
+:::
+
+## {.question-slide}
+
+### Check: 60 seconds
+
+Why does fixing one loading to 1 (or the factor variance to 1) suddenly make the model estimable?
+
+::: {.small}
+then open questions
+:::
+
+::: {.notes}
+Retrieval check on the scaling problem: latent variables have no inherent metric, so infinitely many loading/variance combinations imply the same covariance matrix; fixing one value pins the scale and makes the remaining parameters unique. Then open questions before lavaan syntax.
+:::
+
+---
+
+## Specification — Takeaway {.center-v}
+
+::: {.hex-cluster .c4}
+::: {.hex .anchor .pos-c}
+Specifying SEM
+:::
+::: {.hex .pos-nw .fragment}
+diagram ⇄ equations
+:::
+::: {.hex .pos-ne .fragment}
+implies Σ(θ)
+:::
+::: {.hex .pos-sw .fragment}
+df =\
+moments −\
+parameters
+:::
+::: {.hex .pos-se .fragment}
+latents need a scale
+:::
+:::
+
+::: {.notes}
+Consolidation before switching to syntax: four ideas carry the whole morning. A path diagram and its definition equations are the same model in two notations; every model implies a covariance matrix; identification is counting moments against parameters; and latent variables only become estimable once given a scale. Everything in lavaan is just notation for these four ideas.
+:::
+
+---

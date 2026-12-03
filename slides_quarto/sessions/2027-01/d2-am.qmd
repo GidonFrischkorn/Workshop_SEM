@@ -1,0 +1,100 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 2 · Morning: Estimation and model fit"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+<!-- session furniture from 03_ModelFitting_Evaluation.qmd, lines 73-117 -->
+
+## Day 2 Morning: Overview {.split .session}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Yesterday we learned:
+
+<div style="opacity: 0.5;">
+
+- Path diagrams & equations
+- CFA tests factor structures
+- Assignment: 3 constructs, 4 each
+
+</div>
+:::
+
+::: {.column width="50%"}
+### Today:
+
+| Time | Topic |
+|------|-------|
+| 9:00--9:40 | How models are fitted (ML estimation) |
+| 9:40--10:20 | How to evaluate fit ($\chi^2$, RMSEA, CFI) |
+| 10:35--11:00 | Comparing models, checking parameters |
+| 11:00--11:45 | Exercise 5: Fit, Evaluate, Compare |
+| 11:45--12:00 | Summary and questions |
+
+::: {.small}
+**By noon you can:** say what ML minimises without a formula · read global *and* local fit · explain why cutoffs are not laws · justify a sample size
+:::
+:::
+
+::::
+
+::: {.notes}
+Quick recap of Day 1 (grayed out). Then orient to today's content. The morning covers fitting mechanics, evaluation, and an exercise bringing it all together.
+
+DREHBUCH Tue AM (waves):
+- Einstieg (5'): Heywood hook -- "good model?" with CFI .999 hiding a negative variance.
+- Wave 1 Fitting mechanics (20': implied covariances, discrepancy, ML, lavaan args) -> minimize-what check.
+- Wave 2 Fit evaluation (20': F_min > 0, chi-square, N-sensitivity + interactive demo, RMSEA/CFI) -> N-paradox check.
+- Wave 3 Comparison & diagnostics (15': LRT, AIC/BIC, parameters, Heywood callback).
+- Ex 5 (45', Ausatmen) -> summary cluster -> questions before lunch.
+:::
+
+
+{{< include ../../units/_u07-estimation.qmd >}}
+
+{{< include ../../units/_u08-model-fit.qmd >}}
+
+<!-- session furniture from 03_ModelFitting_Evaluation.qmd, lines 1060-1092 -->
+
+## End-of-Morning Summary {.center-v .session}
+
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Day 2 AM
+:::
+::: {.hex .pos-nw .fragment}
+ML\
+minimizes\
+discrepancy
+:::
+::: {.hex .pos-ne .fragment}
+χ² scales with N
+:::
+::: {.hex .pos-s .fragment}
+compare: LRT · AIC · BIC
+:::
+:::
+
+::: {.fragment}
+::: {.callout-note}
+Fit indices tell you how well the model fits globally. Always also check **individual parameter estimates** for significance and plausibility.
+:::
+:::
+
+## {.question-slide .session}
+
+### Questions before lunch?
+
+::: {.notes}
+Final questions before lunch. Summarize the three key takeaways: (1) ML estimation finds parameters that minimize the discrepancy between implied and observed covariance, (2) chi-square is sensitive to N so use approximate fit indices, (3) for model comparison use LRT or AIC/BIC not CFI/RMSEA. And always check individual parameters --- remember the CFI = 0.99 Heywood case.
+:::

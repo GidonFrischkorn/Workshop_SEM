@@ -1,0 +1,551 @@
+<!-- Unit 02: Model specification. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
+     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+
+## Model specification {.section-divider data-unit="02"}
+
+::: {.notes}
+Transition slide. We now move from why SEM to how to specify them. Two tools: path diagrams (visual) and definition equations (mathematical).
+:::
+
+<!-- from 01_WhySEM_ModelSpecification.qmd, lines 681-1221 -->
+
+## Two specification tools {.split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### Path diagrams (visual)
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph eye {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.6];
+  layout=neato; splines=line;
+  e1 [label="ε₁", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [pos="1,1!", shape=box, width=0.5, height=0.35, style="", color="black", penwidth=1.0];
+  F [label="F", pos="2.2,1!", shape=ellipse, width=0.7, height=0.5, style="", color="black", fontcolor="black", penwidth=1.5];
+  e1 -> X1; F -> X1;
+}
+```
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+### Definition equations (math)
+
+::: {.formula-box}
+$$X_1 = \lambda_1 \cdot F + \varepsilon_1$$
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+SEM can be specified in two complementary ways. Path diagrams are the visual representation showing variables as shapes and relationships as arrows. Definition equations are the mathematical specification that formally defines how each observed variable is composed. Both specify the same thing: measurement of latent constructs, relationships between constructs, and the implied covariance structure.
+:::
+
+## Path diagram: MW CFA {.center-v .dg-xl}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph CFA {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", arrowsize=0.7];
+  layout=neato; splines=line;
+
+  // Triangle layout: UI on top (indicators above), I and MA below
+  UI [label="UI-MW", pos="5,4.3!", shape=ellipse, width=1.2, height=0.7, color="black", penwidth=1.5];
+  I  [label="I-MW",  pos="2.5,2.2!", shape=ellipse, width=1.1, height=0.7, color="black", penwidth=1.5];
+  MA [label="MA-MW", pos="7.5,2.2!", shape=ellipse, width=1.3, height=0.7, color="black", penwidth=1.5];
+
+  UI1 [pos="3.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI1 [label="ε", pos="3.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI2 [pos="4.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI2 [label="ε", pos="4.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI3 [pos="5.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI3 [label="ε", pos="5.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  UI4 [pos="6.5,5.7!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eUI4 [label="ε", pos="6.5,6.6!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I1 [pos="1,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI1 [label="ε", pos="1,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I2 [pos="2,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI2 [label="ε", pos="2,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I3 [pos="3,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI3 [label="ε", pos="3,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  I4 [pos="4,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eI4 [label="ε", pos="4,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA1 [pos="6,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA1 [label="ε", pos="6,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA2 [pos="7,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA2 [label="ε", pos="7,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA3 [pos="8,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA3 [label="ε", pos="8,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+  MA4 [pos="9,0.9!", shape=box, width=0.5, height=0.4, color="black", penwidth=1.0];
+  eMA4 [label="ε", pos="9,0!", shape=plaintext, fontcolor="#333333", fontsize=11];
+
+  UI -> UI1; UI -> UI2; UI -> UI3; UI -> UI4;
+  I -> I1; I -> I2; I -> I3; I -> I4;
+  MA -> MA1; MA -> MA2; MA -> MA3; MA -> MA4;
+  eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
+  eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
+  eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
+  UI -> I  [dir=both, style=dashed, color="black"];
+  UI -> MA [dir=both, style=dashed, color="black"];
+  I  -> MA [dir=both, style=dashed, color="black"];
+
+  la1 [label="λ₁", pos="3.95,5.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la2 [label="λ₂", pos="4.55,5.2!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la3 [label="λ₃", pos="5.45,5.2!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la4 [label="λ₄", pos="6.05,5.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la5 [label="λ₅", pos="1.45,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la6 [label="λ₆", pos="2.05,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la7 [label="λ₇", pos="2.95,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la8 [label="λ₈", pos="3.55,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la9 [label="λ₉", pos="6.45,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la10 [label="λ₁₀", pos="7.05,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la11 [label="λ₁₁", pos="7.95,1.62!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  la12 [label="λ₁₂", pos="8.55,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.32, height=0.22, fontsize=11, fontcolor="#333333"];
+  ps12 [label="φ₁₂", pos="3.5,3.45!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  ps13 [label="φ₁₃", pos="6.5,3.45!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+  ps23 [label="φ₂₃", pos="5,2.45!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
+}
+```
+
+::: {.notes}
+The labeled version of the Mind Wandering CFA. Each arrow from a latent variable to an indicator carries a factor loading lambda. The double-headed arrows between latent variables carry covariance parameters phi. The small circles are residual error terms. This diagram fully specifies the model: every parameter that needs to be estimated is labeled.
+:::
+
+## Variables in path diagrams {.center-v .dg-fill .tbl-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph legend_vars {
+  node [fontname="Source Sans Pro", fontsize=12];
+  layout=neato; splines=false;
+
+  obs [label="Observed", pos="1,1!", shape=box, width=1.4, height=0.6, style="", color="black", penwidth=1.0];
+  lat [label="Latent", pos="4,1!", shape=ellipse, width=1.4, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  res [label="ε", pos="7,1!", shape=plaintext, fontcolor="#333333", fontsize=12];
+  res_label [label="Residual", pos="8.2,1!", shape=none, fontsize=12];
+}
+```
+
+| Shape | Variable type |
+|---|---|
+| Square | Observed / manifest |
+| Ellipse | Latent / unobserved |
+| Bare ε | Residual / error |
+
+::: {.notes}
+Three types of variables in path diagrams. Squares (or rectangles) represent observed or manifest variables -- things we actually measure. Ellipses represent latent or unobserved variables -- the constructs we want to measure. Bare ε symbols (no enclosing shape, following Bollen) represent residual or error variables -- the measurement error and unique variance for each indicator.
+:::
+
+## Paths in path diagrams {.center-v .dg-fill .tbl-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph legend_paths {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
+  layout=neato; splines=line;
+
+  A [label="A", pos="0,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+  B [label="B", pos="2.5,1!", shape=box, width=0.7, height=0.5, style="", color="black", penwidth=1.0];
+  A -> B;
+  regl [label="regression", pos="1.25,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.9, height=0.22, fontsize=12, fontcolor="#333333"];
+
+  C [label="C", pos="5,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+  D [label="D", pos="7.5,1!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5];
+  C -> D [dir=both, style=bold, color="black"];
+  corl [label="correlation", pos="6.25,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.9, height=0.22, fontsize=12, fontcolor="#333333"];
+}
+```
+
+| Arrow | Path type |
+|---|---|
+| Single arrow ($\rightarrow$) | Directed / regression |
+| Double arrow ($\leftrightarrow$) | Undirected / correlation |
+
+::: {.notes}
+Two types of paths in path diagrams. Single-headed arrows represent directed paths, meaning regression or causal relationships. The arrow goes from predictor to outcome. Double-headed arrows represent undirected paths, meaning correlations or covariances between variables. These are used for correlations between latent variables and for variance terms.
+:::
+
+## Parameters: free, fixed, constrained {.center-v}
+
+| Type | Meaning | Notation |
+|---|---|---|
+| **Free** | Estimated from data | Letter label (e.g., λ₁) |
+| **Fixed** | Set to specific value | Number (e.g., 1) |
+| **Constrained** | Equality across paths | Same label (e.g., λ) |
+
+::: {.fragment}
+**Conventions:**
+
+- No value shown = fixed to 1
+- No arrow = fixed to zero
+:::
+
+::: {.notes}
+Three types of parameters. Free parameters are estimated from the data and labeled with letters or symbols. Fixed parameters are set to a specific numeric value, such as fixing a loading to 1. Constrained parameters are forced to be equal to each other by giving them the same label. Two conventions: if no value is shown on an arrow, it is typically fixed to 1. If no arrow exists between two variables, the relationship is fixed to zero.
+:::
+
+## Endogenous vs exogenous {.center-v .dg-fill}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph endoexo {
+  node [fontname="Source Sans Pro", fontsize=12];
+  edge [fontname="Source Sans Pro", fontsize=10, arrowsize=0.8];
+  layout=neato; splines=line;
+
+  exo [label="Exogenous\n(ξ)", pos="1,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
+  endo [label="Endogenous\n(η)", pos="5,1!", shape=ellipse, width=1.5, height=0.9, style="", color="black", fontcolor="black", penwidth=1.5];
+  res [label="ζ", pos="5,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+
+  exo -> endo;
+  dirl [label="directed path", pos="3,1.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=1.0, height=0.22, fontsize=12, fontcolor="#333333"];
+  res -> endo;
+}
+```
+
+::: {.fragment}
+- Exogenous: no incoming paths
+- Endogenous: has incoming paths
+:::
+
+::: {.notes}
+An important distinction in SEM. Exogenous variables have no incoming directed paths from other variables in the model (except error terms). They are the independent variables, the sources. Endogenous variables have at least one incoming directed path. They are the dependent variables, the outcomes. In a CFA, all latent factors are exogenous and all indicators are endogenous. In structural models, some latent variables can be endogenous too.
+:::
+
+## Definition equations: single factor {.split .dg-md}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+::: {.formula-box .fragment}
+$$X_1 = \lambda_1 \cdot \xi + \varepsilon_1$$
+$$X_2 = \lambda_2 \cdot \xi + \varepsilon_2$$
+$$X_3 = \lambda_3 \cdot \xi + \varepsilon_3$$
+$$X_4 = \lambda_4 \cdot \xi + \varepsilon_4$$
+:::
+
+::: {.fragment}
+$$\text{Cov}(\varepsilon_i, \varepsilon_j) = \text{Cov}(\xi, \varepsilon_i) = 0$$
+:::
+:::
+
+::: {.column width="55%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph singlefactor {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  e1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e2 [label="ε₂", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e3 [label="ε₃", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  e4 [label="ε₄", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  X1 [label="X1", pos="1.2,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [label="X2", pos="1.2,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [label="X3", pos="1.2,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [label="X4", pos="1.2,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=14];
+
+  e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
+  Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
+  sb1 [label="λ₁", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  sb2 [label="λ₂", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  sb3 [label="λ₃", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  sb4 [label="λ₄", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+}
+```
+:::
+
+::::
+
+::: {.notes}
+Each observed variable is defined as a weighted combination of the latent factor plus an error term. X1 equals lambda-1 times xi plus epsilon-1, and so on. The errors are assumed uncorrelated with each other and with the latent variable. This is the mathematical equivalent of the path diagram: the loadings lambda-1 through lambda-4 are the single-headed arrows, and the zero covariances are the absence of double-headed arrows between errors.
+:::
+
+## Two models compared {.center-v .dg-lg}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph two_models {
+  node [fontname="Source Sans Pro", fontsize=10];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  // --- Single Factor Model (left half) ---
+  se1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  se2 [label="ε₂", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  se3 [label="ε₃", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  se4 [label="ε₄", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  sX1 [label="X1", pos="1.2,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  sX2 [label="X2", pos="1.2,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  sX3 [label="X3", pos="1.2,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  sX4 [label="X4", pos="1.2,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
+
+  se1 -> sX1; se2 -> sX2; se3 -> sX3; se4 -> sX4;
+  Psi -> sX1; Psi -> sX2; Psi -> sX3; Psi -> sX4;
+  lb1 [label="λ₁", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  lb2 [label="λ₂", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  lb3 [label="λ₃", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  lb4 [label="λ₄", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+
+  // Label
+  lab1 [label="Single Factor", pos="1.5,-1!", shape=none, fontsize=12, fontname="Source Sans Pro"];
+
+  // --- Two Factor Model (right half) ---
+  te1 [label="ε₁", pos="5.5,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  te2 [label="ε₂", pos="5.5,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  te3 [label="ε₃", pos="5.5,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  te4 [label="ε₄", pos="5.5,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  tX1 [label="X1", pos="6.7,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  tX2 [label="X2", pos="6.7,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  tX3 [label="X3", pos="6.7,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  tX4 [label="X4", pos="6.7,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  LV1 [label="ξ₁", pos="8.5,2.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+  LV2 [label="ξ₂", pos="8.5,0.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+
+  te1 -> tX1; te2 -> tX2; te3 -> tX3; te4 -> tX4;
+  LV1 -> tX1; LV1 -> tX2; LV2 -> tX3; LV2 -> tX4;
+  rb1 [label="λ₁", pos="7.55,2.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  rb2 [label="λ₂", pos="7.5,2.03!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  rb3 [label="λ₃", pos="7.5,0.97!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  rb4 [label="λ₄", pos="7.55,0.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  LV1 -> LV2 [dir=both, style=bold, color="black"];
+
+  // Label
+  lab2 [label="Two Factors", pos="7,-1!", shape=none, fontsize=12, fontname="Source Sans Pro"];
+}
+```
+
+::: {.fragment}
+Same data, different structure
+:::
+
+::: {.notes}
+Two alternative models for the same four observed variables. On the left, a single-factor model where all indicators load on one latent variable. On the right, a two-factor model where X1 and X2 load on xi-1, and X3 and X4 load on xi-2, with a correlation between the factors. These models imply different covariance structures. The single-factor model constrains all covariances to follow the same pattern. The two-factor model allows within-factor covariances to differ from between-factor covariances.
+:::
+
+## Implied covariance matrix {.split}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+::: {.formula-box .fragment}
+$$\text{Var}(X_1) = \lambda_1^2 \cdot \text{Var}(\xi) + \text{Var}(\varepsilon_1)$$
+$$\text{Cov}(X_1, X_2) = \lambda_1 \cdot \lambda_2 \cdot \text{Var}(\xi)$$
+:::
+:::
+
+::: {.column width="55%"}
+::: {.fragment}
+|  | X1 | X2 | X3 | X4 |
+|---|---|---|---|---|
+| **X1** | $\lambda_1^2 \phi + \theta_1$ | | | |
+| **X2** | $\lambda_1 \lambda_2 \phi$ | $\lambda_2^2 \phi + \theta_2$ | | |
+| **X3** | $\lambda_1 \lambda_3 \phi$ | $\lambda_2 \lambda_3 \phi$ | $\lambda_3^2 \phi + \theta_3$ | |
+| **X4** | $\lambda_1 \lambda_4 \phi$ | $\lambda_2 \lambda_4 \phi$ | $\lambda_3 \lambda_4 \phi$ | $\lambda_4^2 \phi + \theta_4$ |
+:::
+:::
+
+::::
+
+::: {.notes}
+From the definition equations, we can derive the implied covariance matrix. The variance of each observed variable has two parts: the variance explained by the factor (loading squared times factor variance) plus the error variance. The covariance between two observed variables is the product of their loadings times the factor variance. This is the key insight: the model implies a specific covariance structure, and SEM tests whether the observed data match this structure.
+:::
+
+## Path tracing: reading Σ off the diagram {.small .split .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+**Wright's rules.** Cov(A, B) = sum over all *legal traces* from A to B of the product of the coefficients on the trace. A trace
+
+::: {.incremental}
+1. goes **backward** along arrows, then **forward** --- never forward then backward
+2. visits each variable **at most once**
+3. contains **at most one** double-headed arrow (a variance counts as one)
+:::
+
+::: {.fragment}
+Cov(X₁, X₂) = λ₁ · φ₁₁ · λ₂
+
+Cov(X₁, X₃) = λ₁ · φ₁₂ · λ₃
+:::
+:::
+
+::: {.column width="55%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph tracing {
+  node [fontname="Source Sans Pro", fontsize=11];
+  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
+  layout=neato; splines=line;
+
+  X1 [label="X1", pos="0,3!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X2 [label="X2", pos="0,2!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X3 [label="X3", pos="0,1!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  X4 [label="X4", pos="0,0!", shape=box, width=0.55, height=0.4, style="", color="black", penwidth=1.0];
+  L1 [label="ξ₁", pos="2.4,2.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", penwidth=1.5, fontsize=13];
+  L2 [label="ξ₂", pos="2.4,0.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", penwidth=1.5, fontsize=13];
+  L1 -> X1; L1 -> X2; L2 -> X3; L2 -> X4;
+  L1 -> L2 [dir=both, style=bold];
+  a1 [label="λ₁", pos="1.3,2.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  a2 [label="λ₂", pos="1.25,2.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  a3 [label="λ₃", pos="1.25,0.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  a4 [label="λ₄", pos="1.3,0.05!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  ph [label="φ₁₂", pos="2.9,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.22, fontsize=12, fontcolor="#333333"];
+  v1 [label="φ₁₁", pos="3.4,2.5!", shape=plaintext, fontsize=11, fontcolor="#333333"];
+  v2 [label="φ₂₂", pos="3.4,0.5!", shape=plaintext, fontsize=11, fontcolor="#333333"];
+}
+```
+:::
+
+::::
+
+::: {.notes}
+This is the one tool that replaces matrix algebra for the whole course. Sewall Wright's tracing rules: to get the model-implied covariance between two variables, list every legal trace between them and multiply the coefficients along each; the implied covariance is the sum. Legal means: you may travel backward against an arrow and then forward with arrows, but once you go forward you cannot turn back; no variable twice; and at most one double-headed arrow per trace -- and passing "through" a latent variable's own variance counts as that one double-headed arrow. Do Cov(X1, X2) aloud: back from X1 to xi-1 (lambda-1), through the variance of xi-1 (phi-11), forward to X2 (lambda-2). Then Cov(X1, X3): back to xi-1, across the covariance to xi-2 (phi-12), forward to X3. That is why a factor correlation only ever shows up in between-factor covariances, and why every loading appears in every covariance of its indicator. With standardized latents phi-11 = 1 and the products are what students wrote on the previous slide.
+:::
+
+## Pencil exercise: trace the two-factor model {.exercise-slide}
+
+::: {.callout-exercise}
+**Task (10 min, on paper):** Using the diagram on the previous slide, write all six covariances and the four variances of X₁--X₄ as products of λ, φ and θ (residual variances). Then answer: which covariances contain φ₁₂? Which contain λ₁?
+:::
+
+::: {.takeaway}
+Takeaway → the diagram *is* the covariance matrix; tracing rules turn one into the other without any algebra.
+:::
+
+::: {.notes}
+Let them work in pairs. Solution: within-factor covariances lambda-i * phi-11 * lambda-j (or phi-22), between-factor covariances lambda-i * phi-12 * lambda-j, variances lambda-i squared * phi + theta-i. phi-12 appears in exactly the four between-factor covariances; lambda-1 appears in the three covariances of X1 and in its variance. Collect the answers on the editable slide that follows, then ask the check question.
+:::
+
+## Exercise: structural equations {.exercise-slide}
+
+::: {.callout-exercise}
+**Task:** Write the implied covariance matrix for the two-factor model.
+:::
+
+::: {.editable}
+**Two-Factor Structural Equations:**
+
+- $\text{Var}(X_1) = \lambda_1^2 \cdot \text{Var}(\xi_1) + \text{Var}(\varepsilon_1)$
+- $\text{Cov}(X_1, X_2) = \lambda_1 \cdot \lambda_2 \cdot \text{Var}(\xi_1)$
+- $\text{Cov}(X_1, X_3) = \lambda_1 \cdot \lambda_3 \cdot \text{Cov}(\xi_1, \xi_2)$
+- $\text{Cov}(X_3, X_4) = \lambda_3 \cdot \lambda_4 \cdot \text{Var}(\xi_2)$
+:::
+
+::: {.takeaway}
+Takeaway → every path you draw shows up somewhere in the implied covariance matrix.
+:::
+
+::: {.notes}
+Give students time to work through the two-factor implied covariance matrix. The key difference from the single-factor model: covariances between indicators of different factors involve the covariance between the two latent variables, not just the variance of a single factor. Within-factor covariances use the variance of that factor. Between-factor covariances use the covariance between the two factors.
+:::
+
+## Equivalent models: same Σ, different story {.small .center-v .dg-fill}
+
+:::: {.columns}
+
+::: {.column width="33%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph eq1 {
+  node [fontname="Source Sans Pro", fontsize=16];
+  edge [fontname="Source Sans Pro", arrowsize=0.8];
+  layout=neato; splines=line; bgcolor="transparent";
+  a1 [label="ξ", pos="0,0!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5];
+  a2 [label="η", pos="2.4,0!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5];
+  a1 -> a2;
+}
+```
+
+::: {style="text-align:center;"}
+X causes Y
+:::
+:::
+
+::: {.column width="33%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph eq2 {
+  node [fontname="Source Sans Pro", fontsize=16];
+  edge [fontname="Source Sans Pro", arrowsize=0.8];
+  layout=neato; splines=line; bgcolor="transparent";
+  b1 [label="ξ", pos="0,0!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5];
+  b2 [label="η", pos="2.4,0!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5];
+  b2 -> b1;
+}
+```
+
+::: {style="text-align:center;"}
+Y causes X
+:::
+:::
+
+::: {.column width="33%"}
+```{dot}
+//| eval: true
+//| echo: false
+digraph eq3 {
+  node [fontname="Source Sans Pro", fontsize=16];
+  edge [fontname="Source Sans Pro", arrowsize=0.8];
+  layout=neato; splines=line; bgcolor="transparent";
+  c1 [label="ξ₁", pos="0,0!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5];
+  c2 [label="ξ₂", pos="2.4,0!", shape=ellipse, width=0.9, height=0.65, style="", color="black", penwidth=1.5];
+  c1 -> c2 [dir=both, style=bold];
+}
+```
+
+::: {style="text-align:center;"}
+they covary
+:::
+:::
+
+::::
+
+::: {.fragment}
+All three imply **the same covariance matrix** --- identical fit, identical $\chi^2$, for any data set.
+:::
+
+::: {.fragment}
+The data cannot choose between them. Theory, design, and time order can. (Exercise 1, Part C: Models 3 and 4 are another such pair.)
+:::
+
+::: {.notes}
+The most important consequence of "a model is a claim about the covariance matrix": different diagrams can make the same claim. A regression of eta on xi, the reverse regression, and a plain covariance are three stories with one Sigma -- with two latent variables and their indicators, each is just-identified in the structural part and reproduces the latent covariance exactly. So a beautiful fit of "X causes Y" is equally a beautiful fit of "Y causes X". Bollen (2026, p. 21) lists equivalent models among the vulnerabilities of SEM, and it is the honest version of Myth 1: the arrows are assumptions you put in, and the fit does not return them to you as findings. What does distinguish the models: theory, temporal order in the design, experimental manipulation of X -- and Module B, where DAGs make this explicit. Exercise 1 Part C has students discover a second pair themselves (hierarchical Model 3 versus regression Model 4).
+:::
+
+## {.question-slide}
+
+### Check: find it in the matrix
+
+Where do the factor loadings appear in the implied covariance matrix — and where would a factor *correlation* appear?
+
+::: {.small}
+Think 1 minute, discuss 2 — then open questions
+:::
+
+::: {.notes}
+Retrieval check: loadings appear in every variance (squared) and every within-factor covariance (as products); a factor correlation appears only in between-factor covariances. Students who can answer this have understood the central conceptual bridge of the day: a model IS a claim about the covariance matrix. Then open questions on path diagrams, definition equations, implied covariances.
+:::
+
+---

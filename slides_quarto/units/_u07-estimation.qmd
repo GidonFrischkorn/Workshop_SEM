@@ -1,0 +1,400 @@
+<!-- Unit 07: Estimation. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
+     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+
+## Estimation {.section-divider data-unit="07"}
+
+<!-- from 03_ModelFitting_Evaluation.qmd, lines 35-72 -->
+
+## Good model? {.smaller .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+<div style="background: #1a1a2e; color: #e0e0e0; padding: 1em 1.2em; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.7em; line-height: 1.6;">
+<span style="color: #888;">lavaan 0.6-19 ended normally after 34 iterations</span><br><br>
+<span style="color: #aaa;">Model Test User Model:</span><br>
+&nbsp;&nbsp;Test statistic&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;12.340<br>
+&nbsp;&nbsp;Degrees of freedom&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;24<br>
+&nbsp;&nbsp;P-value (Chi-square)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.412<br><br>
+<span style="color: #aaa;">RMSEA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.020</span><br>
+<span style="color: #aaa;">CFI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7ca023; font-weight: bold;">0.999</span></span>
+</div>
+
+:::
+
+::: {.column width="50%"}
+
+::: {.fragment}
+<div style="background: #fbe6ec; border: 2px solid #bf0d3e; padding: 1em 1.2em; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.7em; line-height: 1.6;">
+<span style="color: #bf0d3e; font-weight: bold;">Variances:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Estimate&nbsp;&nbsp;Std.Err&nbsp;&nbsp;z-value<br>
+&nbsp;&nbsp;.item_3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #bf0d3e; font-weight: bold;">-0.340</span>&nbsp;&nbsp;&nbsp;0.128&nbsp;&nbsp;&nbsp;-2.656<br>
+<br>
+<span style="color: #bf0d3e; font-weight: bold;">WARNING: negative variance estimate!</span>
+</div>
+:::
+
+:::
+
+::::
+
+::: {.notes}
+Show the fit indices first and ask: "Good model?" Let students say "great fit!" Then click to reveal the Heywood case --- a negative variance. Lesson: fit indices alone are not enough. We return to this example at the end of the lecture (Heywood-cases slide).
+:::
+
+<!-- from 03_ModelFitting_Evaluation.qmd, lines 118-471 -->
+
+## How models imply covariances {.center-v}
+
+Your model parameters (loadings, variances) **predict** a specific covariance pattern:
+
+::: {.incremental}
+- Factor loading $\lambda_1 = 0.7$ and $\lambda_2 = 0.8$ with factor variance $\phi = 1.0$
+- **Predicted covariance:** $\text{Cov}(X_1, X_2) = \lambda_1 \cdot \lambda_2 \cdot \phi = 0.7 \times 0.8 \times 1.0 = 0.56$
+- The full set of predictions = the **implied covariance matrix** $\Sigma(\theta)$
+- Estimation finds $\theta$ that makes $\Sigma(\theta)$ match the observed data $S$
+:::
+
+::: {.notes}
+This is the conceptual bridge from model specification to model fitting. Every model implies a specific pattern of covariances. Each element of the implied covariance matrix is a function of model parameters. For example, the covariance between two indicators of the same factor equals the product of their loadings times the factor variance. The full implied covariance matrix collects all these predictions. Model fitting is the process of finding parameter values that make these predictions match the observed data as closely as possible. This is the core insight from Bollen (2026, Chapters 3-5).
+:::
+
+## The Fitting Problem {.smaller .center-v .dg-fill}
+
+::: {.fragment fragment-index=1}
+::: {.formula-box}
+Find parameters $\theta$ such that: $\Sigma(\theta) \approx S$
+:::
+:::
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph fitting {
+  rankdir=LR;
+  node [fontname="Source Sans Pro", fontsize=14];
+  edge [fontname="Source Sans Pro", fontsize=11];
+
+  implied [label="Σ(θ)\nModel-Implied\nCovariance Matrix\n\n  ?   ?   ?  \n  ?   ?   ?  \n  ?   ?   ?  ",
+           shape=box, style="", color="black", penwidth=1.5,
+           fontsize=12, width=2.2, height=1.6];
+
+  minimize [label="Minimize\nDiscrepancy",
+            shape=box, style="rounded", color="black", penwidth=1.2,
+            fontsize=12, width=1.5, height=0.8];
+
+  observed [label="S\nObserved\nCovariance Matrix\n\n .82  .45  .31\n .45  .71  .28\n .31  .28  .65",
+            shape=box, style="", color="black", penwidth=1.5,
+            fontsize=12, width=2.2, height=1.6];
+
+  implied -> minimize [label="depends on θ"];
+  minimize -> observed [label="compare to data"];
+}
+```
+
+::: {.fragment fragment-index=2}
+**The optimization problem:** Find loadings, variances, and covariances ($\theta$) that make the implied matrix as close as possible to the observed matrix.
+:::
+
+::: {.notes}
+The core idea of model fitting: we have an observed covariance matrix from the data and a model that predicts what that matrix should look like. The parameters theta (loadings, variances, covariances) are chosen to minimize the discrepancy between implied and observed. This is an optimization problem.
+:::
+
+## Discrepancy Functions --- Overview {.small .center-v}
+
+<div style="font-size: 0.9em; margin-top: 1em;">
+
+| Method | Abbreviation | Description |
+|--------|:------------:|-------------|
+| Unweighted Least Squares | ULS | Simplest approach |
+| Generalized Least Squares | GLS | Scale independent |
+| **Maximum Likelihood** | **ML** | **lavaan default** |
+
+</div>
+
+::: {.fragment}
+::: {.callout-important}
+**ML** is the standard in SEM. For non-normal data: **MLR** (robust SEs + scaled chi-square). For ordinal/binary data (fewer than 5 categories): **WLSMV** via `ordered = TRUE` in lavaan (see Bollen, 2026, Ch. 7).
+:::
+:::
+
+::: {.notes}
+Present the three methods briefly. Emphasize ML as the default. ULS is simplest but cannot produce a chi-square test and is not scale-independent. GLS and ML are both scale-independent and testable. For non-normal data, use MLR (robust ML with scaled chi-square). For categorical data with few levels, use WLSMV.
+:::
+
+## What ML minimises: the gap between S and Σ(θ) {.small .split}
+
+:::: {.columns}
+
+::: {.column width="58%"}
+```{r}
+#| eval: true
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.2
+#| fig-dpi: 150
+suppressMessages({library(lavaan); library(ggplot2)})
+hs_fit <- cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+              data = HolzingerSwineford1939, std.lv = TRUE)
+S  <- cov2cor(lavInspect(hs_fit, "sampstat")$cov)
+Sg <- cov2cor(fitted(hs_fit)$cov)
+mk <- function(m, lab) {
+  d <- as.data.frame(as.table(m)); names(d) <- c("row", "col", "value"); d$panel <- lab; d
+}
+dd <- rbind(mk(S, "Observed  S"), mk(Sg, "Model-implied  Σ(θ)"))
+dd$panel <- factor(dd$panel, levels = c("Observed  S", "Model-implied  Σ(θ)"))
+dd$row <- factor(dd$row, levels = rev(paste0("x", 1:9)))
+ggplot(dd, aes(col, row, fill = value)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", value)), size = 2.6) +
+  scale_fill_gradient2(low = "#fc4c02", mid = "white", high = "#0028a5", midpoint = 0, limits = c(-0.2, 1)) +
+  facet_wrap(~panel) +
+  coord_equal() +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none", panel.grid = element_blank(), strip.text = element_text(face = "bold"))
+```
+:::
+
+::: {.column width="42%"}
+::: {.incremental}
+- The model turns its parameters into a full covariance matrix Σ(θ)
+- Estimation moves θ until Σ(θ) is as close to S as the model allows
+- ML measures "close" in a way that weights each element by how precisely it is known --- the formula lives in the notes
+- What remains is the **residual** S − Σ(θ): misfit you can *see*
+:::
+:::
+
+::::
+
+::: {.notes}
+No formula on the slide, on purpose. Left: the observed correlation matrix of the nine Holzinger-Swineford tests; right: what the fitted three-factor model implies. Estimation is the search for parameter values that make the right panel look as much like the left panel as the model's structure allows -- and the structure is restrictive: within a block the implied correlations are products of two loadings, across blocks products of two loadings and a factor correlation (Day 1, path tracing). ML defines "as much like" through the likelihood: it finds the theta under which the observed data are most probable, which for multivariate normal data is equivalent to minimising F_ML = log|Sigma(theta)| + tr(S Sigma(theta)^-1) - log|S| - p. Students never need that expression; they need the picture: two matrices, one gap. The gap is what the next section quantifies (globally, chi-square and the fit indices) and what the local-fit slide shows element by element.
+:::
+
+## Prerequisites for ML Estimation {.smaller .center-v}
+
+::: {.incremental}
+1. **Multivariate normality** assumed
+2. **Interval / ratio scale** required
+3. Violated? Use **MLR**
+:::
+
+::: {.fragment}
+::: {.callout-important}
+**If normality is violated:**
+
+- Use `estimator = "MLR"` (robust ML with scaled $\chi^2$ and robust SEs)
+- Or use **bootstrapping** (no distributional assumptions for SEs)
+- Ordinal data with $\geq$ 5 levels $\approx$ ok for ML
+:::
+:::
+
+::: {.notes}
+ML assumes multivariate normality. In practice, psychological data is often somewhat non-normal. With 5+ point Likert scales, ML works reasonably well. For severely non-normal data, use MLR which provides robust standard errors and a scaled chi-square test. For categorical data (binary or ordinal with few levels), use WLSMV instead.
+:::
+
+## Which estimator? One table {.small .center-v}
+
+| Your indicators | Estimator | lavaan | Report |
+|---|---|---|---|
+| continuous, roughly normal | ML | default | $\chi^2$, CFI, RMSEA, SRMR |
+| continuous, skewed or heavy-tailed | MLR (robust SE, scaled $\chi^2$) | `estimator = "MLR"` | `.scaled` / `.robust` versions |
+| ordinal, ≥ 5 categories, mild skew | MLR is acceptable | `estimator = "MLR"` | as above |
+| ordinal, ≤ 4 categories, binary, or ceiling/floor | WLSMV on polychorics | `ordered = TRUE` | `.scaled` versions; thresholds |
+| small N, boundary estimates, prior knowledge | Bayesian (blavaan) | `bcfa()` / `bsem()` | PPp, LOO/WAIC, credible intervals |
+
+::: {.fragment}
+::: {.callout-note}
+Missing data: `missing = "fiml"` with ML / MLR (next slide); WLSMV needs pairwise deletion or imputation.
+:::
+:::
+
+::: {.notes}
+Everything about estimators on one slide so students have one place to look. The decision follows the data type, not the fit you would like. ML is the default and fine for continuous, roughly normal indicators. MLR keeps the ML estimates and repairs the standard errors and the chi-square when normality fails -- for most questionnaire data with five or more categories this is the workhorse, and there is no cost to using it by default. Fewer categories, binary items, or strong ceilings: the threshold model with WLSMV (Module C). Bayesian estimation is the topic of Module D and earns its keep in three situations: small samples, boundary estimates such as negative variances, and genuine prior information. The report column matters: whatever you choose, report the fit statistics that belong to that estimator.
+:::
+
+---
+
+## How many participants? {.small .split}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+**N needed for a stable latent correlation** (corridor ±.10, 80% confidence; Kretzschmar & Gignac, 2019, Table 1)
+
+| Reliability $\omega$ | $\rho$ = .20 | $\rho$ = .30 | $\rho$ = .50 |
+|:--:|:--:|:--:|:--:|
+| .50 | 970 | 940 | 870 |
+| .70 | **490** | 450 | 370 |
+| .90 | 250 | 220 | 180 |
+| 1.00 | 220 | 190 | 130 |
+
+::: {.small}
+Observed correlations stabilize at about N = 250 (Schönbrodt & Perugini, 2013). Latent ones do not: the model *corrects* for unreliability, and pays for it with variance.
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+**Rules of thumb are not a justification.**
+
+- "N > 200" or "5–10 per parameter" came from simulations with good indicators
+- With $\omega \approx .70$ (typical) and a modest correlation, plan for **≈ 500**
+- Assignment data: N = 1280 --- comfortable
+:::
+
+::: {.fragment}
+::: {.callout-note}
+Next slide: a formal a-priori power analysis with `semPower`.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+Sample size appears here, not in a footnote, because it is where students' plans go wrong. Kretzschmar and Gignac (2019, in the background literature) re-ran Schoenbrodt and Perugini's corridor-of-stability simulation for latent correlations between two 3-indicator factors: with perfect reliability the latent correlation stabilizes at the same N as an observed one, about 220. With omega = .70 -- the textbook minimum -- you need about 490 for rho = .20, and with omega = .50 roughly a thousand. The correction for attenuation is not free: the disattenuated estimate has a larger standard error than the observed correlation it corrects. The right response is not despair but planning: the next slide does it formally.
+:::
+
+---
+
+## Power analysis for SEM: `semPower` {.small .split}
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```r
+# 1. the world you expect: r = .20, loadings .70
+pop <- 'f1 =~ .7*x1 + .7*x2 + .7*x3
+        f2 =~ .7*x4 + .7*x5 + .7*x6
+        f1 ~~ .2*f2'
+Sigma <- fitted(sem(pop))$cov
+# 2. how badly does H0 (r = 0) misfit it?
+h0 <- 'f1 =~ x1 + x2 + x3
+       f2 =~ x4 + x5 + x6
+       f1 ~~ 0*f2'
+F0 <- 2 * fitMeasures(sem(h0, sample.cov = Sigma,
+                          sample.nobs = 1e6), "fmin")
+# 3. N such that N * F0 gives 80% power
+semPower.aPriori(effect = F0, effect.measure = "F0",
+                 df = 1, alpha = .05, power = .80)
+```
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+| Loadings | Required N |
+|:--:|:--:|
+| .50 | 783 |
+| .70 | 354 |
+| .90 | 226 |
+:::
+
+::: {.fragment}
+- Same logic for "is $\rho$ = .60 different from 1?" (assignment RQ1), for a regression path, or for RMSEA-based model fit
+- Report the analysis in the methods (checklist item 7)
+:::
+:::
+
+::::
+
+::: {.notes}
+semPower (Moshagen and Bader, 2024, in the background literature) does a-priori, post-hoc and compromise power analysis for SEM. The three steps on the slide are the whole logic of SEM power, so walk through them rather than hiding them behind a wrapper: (1) write down the population model you expect and get its covariance matrix; (2) fit the null-hypothesis model to that matrix -- the misfit F0 is the effect size, it does not depend on N; (3) the chi-square noncentrality is N times F0, so semPower solves for the N that gives 80 percent power at 1 df. (semPower's convenience wrapper semPower.powerCFA does the same in one call, but in the current package version it fails with our lavaan, hence the explicit route.) The table shows how strongly the answer depends on measurement quality -- 783 with loadings of .5, 226 with .9 -- which is the Kretzschmar and Gignac message in power-analysis clothing; 783 is also the worked example in the semPower paper. For the assignment: the same logic with H0 "r = 1" and r = .60 shows RQ1 is very well powered at N = 1280; the interesting power question is usually a structural path, not a correlation.
+:::
+
+---
+
+## Fitting SEM in lavaan {.smaller .split}
+
+:::: {.columns}
+
+::: {.column width="45%"}
+### Functions & Data Input
+
+::: {.fragment}
+- `cfa()` or `sem()`
+- `missing = "fiml"` recommended
+- Input: raw data or cov matrix + N
+:::
+:::
+
+::: {.column width="55%"}
+### Key Arguments
+
+```r
+fit <- sem(model, data,
+  std.lv    = TRUE,     # standardize LVs
+  estimator = "ML",     # or "MLR", "GLS"
+  missing   = "fiml"    # handle missing data
+)
+```
+
+::: {.fragment}
+::: {.callout-important}
+Use `missing = "fiml"` for **Full Information Maximum Likelihood** --- handles missing data without listwise deletion.
+:::
+:::
+:::
+
+::::
+
+::: {.notes}
+Show the key arguments. std.lv=TRUE standardizes latent variables. The estimator argument selects the discrepancy function. missing='fiml' is important --- it uses all available data rather than deleting cases with any missing values. Sample size rules of thumb: at least 5 observations per parameter (Bentler & Chou, 1987), better N > 200 (Hoyle, 1995), best is simulation-based power analysis with semPower2.
+:::
+
+## Missing data: what FIML does and does not fix {.small .split}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```r
+fit <- cfa(model, data = dat,
+           missing = "fiml")
+
+# who is missing what?
+colSums(is.na(dat[, items]))
+lavInspect(fit, "coverage")   # pairwise N
+
+# make MAR more plausible:
+# add variables that predict missingness
+library(semTools)
+fit_aux <- cfa.auxiliary(model, data = dat,
+                         aux = c("age", "site"))
+```
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+- **Listwise deletion** (the default without `missing =`) throws away every case with one gap --- biased unless missing completely at random
+- **FIML** uses every observed value; each case contributes what it has
+- Assumes **missing at random**: the gaps may depend on the *observed* variables, not on the missing value itself
+- **Auxiliary variables** that predict who is missing make that assumption more credible
+:::
+
+::: {.fragment}
+Assignment data: 145 of 1280 participants miss at least one task --- say what you assumed.
+:::
+:::
+
+::::
+
+::: {.notes}
+A switch on the previous slide deserves a slide of its own. Without missing = "fiml", lavaan drops every participant with a single missing score -- in the assignment data that is 145 people, and it is unbiased only if the gaps are missing completely at random. FIML keeps everybody: the likelihood is built case by case from whatever each case has, which is unbiased under the weaker assumption that missingness depends on observed variables only (MAR). Two practical moves: check the coverage matrix so you know where the gaps are, and include auxiliary variables -- things that predict who is missing, like age or site -- which semTools does with cfa.auxiliary() without putting them in the model. What FIML cannot fix: gaps that depend on the missing value itself (a participant who skips the hardest task because they would score low). Bollen (2026, Chapter 2.5) covers the taxonomy; for the assignment the requirement is simply that students name their assumption.
+:::
+
+## {.question-slide}
+
+### Check: one sentence
+
+What quantity does ML estimation minimize — and between which two matrices?
+
+::: {.small}
+1 minute — then open questions
+:::
+
+::: {.notes}
+Retrieval check closing Wave 1: ML minimizes the discrepancy F between the model-implied covariance matrix Sigma(theta) and the observed covariance matrix S. Students who can state this own the conceptual core of estimation; everything else (estimators, fit indices) builds on it. Then open questions before fit evaluation.
+:::
+
+---

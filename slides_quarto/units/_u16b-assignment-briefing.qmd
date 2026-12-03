@@ -1,0 +1,190 @@
+<!-- Unit 16: The assignment: what to submit. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
+     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+
+## The assignment: what to submit {.section-divider data-unit="16"}
+
+<!-- from 06_Assignment.qmd, lines 487-670 -->
+
+## Research Questions {.center-v}
+
+::: {.incremental}
+
+1. Do complex span and updating tasks measure **different constructs**?
+
+2. Do WMC and updating contribute **equally** to reasoning? Test it.
+
+3. *(Optional)* Is measurement **invariant across universities**?
+
+:::
+
+::: {.notes}
+Walk through each question. Question 1 is about measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC+UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. Question 2 is about structural relationships AND about testing a claim: add regression paths from WMC and UPD to REA, then fit a second model in which both paths carry the same label (REA ~ b*WMC + b*UPD) and compare the two with a likelihood-ratio test. "Equally" is a hypothesis about the model, so it is answered by a constraint, not by eyeballing two coefficients. Question 3 is optional: use the uni grouping variable to test measurement invariance.
+:::
+
+---
+
+## Assignment Data Structure {.editable .center-v .dg-xl}
+
+```{dot}
+//| eval: true
+//| echo: false
+digraph assignment_model {
+  layout=neato; splines=line;
+  bgcolor="transparent";
+  node [fontname="Source Sans Pro", fontsize=14];
+  edge [fontname="Source Sans Pro", fontsize=11, arrowsize=0.8];
+
+  // Latent variables: WMC and UPD left (stacked), REA right
+  WMC [label="WMC", pos="0,4.2!", shape=ellipse, width=1.2, height=0.8,
+       style="", color="black", fontcolor="black", penwidth=2];
+  UPD [label="UPD", pos="0,0.8!", shape=ellipse, width=1.2, height=0.8,
+       style="", color="black", fontcolor="black", penwidth=2];
+  REA [label="REA", pos="6,2.5!", shape=ellipse, width=1.2, height=0.8,
+      style="", color="black", fontcolor="black", penwidth=2];
+
+  // WMC indicators (row above WMC)
+  ss  [shape=box, label="SymSpan_Z",  pos="-2.5,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  rs  [shape=box, label="RotSpan_Z",  pos="-0.85,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  rds [shape=box, label="ReadSpan_Z", pos="0.85,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  lns [shape=box, label="LNS_Z",      pos="2.5,5.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+
+  // UPD indicators (row below UPD)
+  snb [shape=box, label="SpatNback_Z", pos="-2.5,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  lnb [shape=box, label="LetNback_Z",  pos="-0.85,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  kt  [shape=box, label="KeepTrack_Z", pos="0.85,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  tm  [shape=box, label="ToneMon_Z",   pos="2.5,-0.9!", width=1.35, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+
+  // REA indicators (column right of REA)
+  rav [shape=box, label="Ravens_Z",     pos="8.6,4.3!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  cat [shape=box, label="Cattels_Z",    pos="8.6,3.1!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  ls  [shape=box, label="LetterSets_Z", pos="8.6,1.9!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+  ns  [shape=box, label="NumSeries_Z",  pos="8.6,0.7!", width=1.4, height=0.45, style=filled, fillcolor="white", color="black", penwidth=1.2];
+
+  // Measurement model
+  WMC -> ss; WMC -> rs; WMC -> rds; WMC -> lns;
+  UPD -> snb; UPD -> lnb; UPD -> kt; UPD -> tm;
+  REA -> rav; REA -> cat; REA -> ls; REA -> ns;
+
+  // Structural paths (bold)
+  WMC -> REA [color="black", penwidth=2.5];
+  UPD -> REA [color="black", penwidth=2.5];
+
+  // Latent covariance
+  WMC -> UPD [dir=both, style=dashed, color="black", penwidth=1.5];
+}
+```
+
+::: {.notes}
+This is the full hypothesized model. WMC has four complex span indicators, UPD has four updating indicators, and REA has four reasoning indicators. The bold arrows are the structural paths from WMC and UPD to REA -- these answer Research Question 2. The dashed line between WMC and UPD is their covariance. Ask students: which relationships do you expect to be strongest?
+:::
+
+---
+
+## What to Submit -- Deliverables {.center-v}
+
+::: {.hexes}
+::: {.hex .anchor .fragment}
+PDF report ≤ 10 pages
+:::
+::: {.hex .fragment}
+reproducible R script
+:::
+::: {.hex .fragment}
+data file or link
+:::
+::: {.hex .fragment}
+one zip archive
+:::
+:::
+
+::: {style="text-align: center;"}
+Deadline: **TBD**
+:::
+
+::: {.notes}
+Be explicit about deliverables. The R script is as important as the report -- it should be clean, commented, and reproducible. Recommend they organize their script following the step-by-step approach from the troubleshooting session.
+:::
+
+---
+
+## What to Submit -- Reproducibility {.center-v}
+
+::: {.callout-important}
+**Your R script must be fully reproducible.** Someone should be able to run it and get the same results.
+:::
+
+::: {.fragment}
+- Use `here()` for file paths
+- Set seed for simulations
+- Comment each analysis step
+:::
+
+::: {.notes}
+Reproducibility is a core requirement. The script should be clean enough that another student could run it and understand what is happening. Recommend organizing the script following the step-by-step approach from the troubleshooting session. Use here() for file paths so the script works on any machine.
+:::
+
+---
+
+## Grading Criteria {.center-v .tbl-lg}
+
+| Criterion | What earns the points |
+|-----------|------------|
+| Specification | Diagram **and** syntax; every choice justified (indicators, scaling, residual covariances) |
+| Estimation | Estimator and missing-data handling named and justified |
+| Fit | $\chi^2$(df), CFI, RMSEA + CI, SRMR **and** a look at the residuals; verdict honest |
+| Comparison | RQ1 by nested comparison; RQ2 by the equality constraint; at least one alternative structure considered |
+| Measurement quality | Standardized loadings and ω per factor |
+| Interpretation | Effects with uncertainty; what the data can and cannot say (causal caveats) |
+| Reproducibility | Script runs top to bottom on a clean session; `here()`, seed, comments |
+
+::: {.notes}
+Each row maps onto one of the workshop objectives, so students can grade themselves against the takeaway clusters. Emphasize: it is not just about getting a model to converge. A well-reported borderline fit (the real 3-factor CFA has CFI .92 and RMSEA .077) beats a paragraph that calls it "good". Residuals and omega are new this year: both come straight out of lavaan and semTools and both were in Exercises 2 and 5. The R script should be clean enough that another student could run it and understand what is happening.
+:::
+
+---
+
+## Exercise 9: Assignment Kickstart {.exercise-slide}
+
+::: {.callout-exercise}
+**Task:** Open `Exercise_09_AssignmentKickstart.R`
+
+**Time:** 60 minutes
+:::
+
+::: {.takeaway}
+Takeaway → measurement first, structure second — you must trust the factors before you regress them.
+:::
+
+::: {.hexes-stagger}
+::: {.hex .anchor}
+1 · load + describe
+:::
+::: {.hex}
+2 · separate CFAs
+:::
+::: {.hex}
+3 · combined CFA
+:::
+::: {.hex}
+4 · 2 vs 3 factors
+:::
+::: {.hex}
+5 · structural paths
+:::
+::: {.hex .cyan}
+6 · invariance
+:::
+::: {.hex}
+7 · report
+:::
+:::
+
+::: {.small style="text-align: center;"}
+step 4 answers RQ1 · step 5 answers RQ2 · step 6 is the optional RQ3
+:::
+
+::: {.notes}
+Students follow the scaffolded exercise. Walk around and help. Common issues: missing data (use missing='fiml'), low loadings, fit problems. After 50 minutes, discuss preliminary findings together. The pipeline shows the seven steps: load data, fit separate CFAs, combined CFA, model comparison (RQ1), structural model (RQ2), optional invariance (RQ3), and reporting.
+:::
+
+---

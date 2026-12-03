@@ -1,0 +1,83 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 1 · Afternoon: CFA and factor structures"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+<!-- session furniture from 02_CFA_FactorStructures.qmd, lines 61-88 -->
+
+## Afternoon Overview {.center-v .tbl-lg .session}
+
+| Time | Topic |
+|---|---|
+| 13:00--13:25 | Input: What is CFA? |
+| 13:25--14:10 | Exercise 2: Your First CFA |
+| 14:25--14:45 | Input: Hierarchical & Bifactor Models |
+| 14:45--15:25 | Exercise 3: Competing Factor Structures |
+| 15:25--15:40 | Input: Assignment Data Preview |
+| 15:40--16:00 | Exercise 4: Explore the Assignment Data |
+
+::: {.small}
+**By 16:00 you can:** fit and read a CFA · compute and interpret ω · compare correlated, higher-order and bifactor structures and say what each claims · recognise a model that is identified on paper but not by the data
+:::
+
+::: {.notes}
+Orient students to the afternoon structure. Three input-exercise cycles, each approximately 75 minutes. CFA basics first, then alternative factor structures, then the assignment data preview.
+
+DREHBUCH Mon PM (three full waves, each input <= 30' -> exercise):
+- Einstieg (5'): correlation heatmap -- let them SEE the clusters before any formalism.
+- Wave 1: What is CFA + lavaan + reading output (25') -> Ex 2 (45') -> confirmatory-check.
+- Wave 2: Hierarchical vs bifactor (25', ends with spot-the-difference on the two diagrams) -> Ex 3 (45') -> sketch-check.
+- Wave 3: Assignment data briefing (20') -> Ex 4 (30').
+- Ausstieg: Day-1 summary cluster + questions.
+:::
+
+---
+
+
+{{< include ../../units/_u05-cfa.qmd >}}
+
+{{< include ../../units/_u06-factor-structures.qmd >}}
+
+{{< include ../../units/_u16a-assignment-data.qmd >}}
+
+<!-- session furniture from 02_CFA_FactorStructures.qmd, lines 1262-1292 -->
+
+## Day 1 Summary {.center-v .session}
+
+::: {.hex-cluster .c3}
+::: {.hex .anchor .pos-c}
+Day 1
+:::
+::: {.hex .pos-nw .fragment}
+CFA tests factor structure
+:::
+::: {.hex .pos-ne .fragment}
+compare competing models
+:::
+::: {.hex .pos-s .fragment}
+tomorrow: fit evaluation
+:::
+:::
+
+::: {.notes}
+Wrap up Day 1. Remind students: tomorrow we learn how to properly evaluate model fit (chi-square, CFI, RMSEA) and compare models formally. Today they got a preview of fit indices but tomorrow we'll understand what they mean and when to trust them.
+:::
+
+---
+
+## {.question-slide .session}
+
+### Questions?
+
+::: {.notes}
+Final questions before ending Day 1. Remind students of any readings for tomorrow.
+:::
