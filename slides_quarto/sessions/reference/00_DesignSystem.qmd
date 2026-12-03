@@ -378,13 +378,13 @@ Model Test User Model:
 [RMSEA]{.threshold-label}
 
 ::: threshold
-[≤ .05]{.good} [.05–.08]{.ok} [.08–.10]{.meh} [> .10]{.poor}
+[< .05 close]{.good w=5} [.05–.08 fair]{.ok w=3} [.08–.10 mediocre]{.meh w=2} [> .10 poor]{.poor w=2}
 :::
 
 [CFI]{.threshold-label}
 
 ::: threshold
-[< .90]{.poor} [.90–.95]{.meh} [≥ .95]{.good}
+[< .90 poor]{.poor w=4} [.90–.95]{.ok w=4} [≥ .95 good]{.good w=4}
 :::
 
 ::: {.labels .fragment}
@@ -396,7 +396,7 @@ Model Test User Model:
 [Hu & Bentler (1999); MacCallum et al. (1996)]{.src}
 
 ::: notes
-`.threshold` bars and the `.fit-good/-acceptable/-poor` verdicts. Numbers on this slide are illustrative for the reference deck only.
+`.threshold` bars and the `.fit-good/-acceptable/-poor` verdicts. `w=` gives each band its share of the axis, so the widths follow the value ranges; every band names its range and its label, so the scale never relies on colour alone. The palette runs blue (good) to red (poor) without a red-green pair. Numbers on this slide are illustrative for the reference deck only.
 :::
 
 ## A booktabs table carries the comparison {.tbl-lg}

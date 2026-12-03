@@ -17,15 +17,15 @@ This unit covers how a specified model is fitted to data: what estimation minimi
 :::: {.columns .vcenter}
 ::: {.column width="50%"}
 ```{.console}
-lavaan 0.6-19 ended normally after 34 iterations
+lavaan 0.7-3 ended normally after 34 iterations
 
 Model Test User Model:
-  Test statistic                            12.340
-  Degrees of freedom                            24
-  P-value (Chi-square)                       0.412
+  Test statistic              21.053
+  Degrees of freedom              24
+  P-value (Chi-square)         0.636
 
-RMSEA                                        0.020
-CFI                                          0.999
+CFI                            1.000
+RMSEA                          0.000
 ```
 :::
 
@@ -33,17 +33,18 @@ CFI                                          0.999
 ::: {.fragment}
 ```{.console}
 Variances:
-                Estimate  Std.Err  z-value
-  .item_3         -0.340    0.128   -2.656
+             Estimate Std.Err z-value
+  .item_3      -0.192   0.113  -1.707
 
-WARNING: negative variance estimate!
+Warning: some estimated ov variances
+         are negative
 ```
 :::
 :::
 ::::
 
 ::: notes
-▸ The fit indices come first. Ask the room: "Good model?" Let participants say "great fit". ▸ Then the second output appears: a Heywood case, a negative variance estimate. Fit indices alone are not enough to call a model good. The same example returns in unit 08 (Heywood cases).
+▸ The fit indices come first. Ask the room: "Good model?" Let participants say "great fit". ▸ Then the second output appears: a Heywood case, a negative variance estimate. Fit indices alone are not enough to call a model good. The same example returns in unit 08 (Heywood cases). The output is real: a simulated 3 × 3 CFA, N = 150 (script `R/demo_heywood.R`).
 
 Presenter: let the room answer before you click.
 :::

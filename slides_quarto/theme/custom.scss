@@ -33,7 +33,6 @@ $uzh-orange-bg: #fff4ea;
 $uzh-orange-dark: #b55400;
 $uzh-accent-red: #c53030;
 $uzh-red-bg: #fff0f0;
-$uzh-accent-green: #536b18;   // UZH apple-5: fit verdicts only
 $ink: #1a2340;
 
 // Full UZH CD palette: for figures (dot, ggplot) only, never for slide chrome.
@@ -133,9 +132,9 @@ $dg-xl: 600px;
   height: auto;
   background: none;
   top: -0.35em;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: $uzh-gray-dark;
 }
@@ -148,11 +147,11 @@ $dg-xl: 600px;
   top: -6px;
   left: 66px;
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: $uzh-gray;
+  color: $uzh-gray-dark;
   line-height: 1;
   white-space: nowrap;
   max-width: calc(100% - 66px);
@@ -160,17 +159,19 @@ $dg-xl: 600px;
   text-overflow: ellipsis;
 
   span.on { color: $uzh-blue; }
-  span + span::before { content: " · "; color: $uzh-gray; font-weight: 400; }
+  span + span::before { content: " · "; color: $uzh-gray-dark; font-weight: 400; }
 }
 
 // On a blue slide the kicker turns white
 .reveal .slides section.anchor .track,
 .reveal .slides section.section-divider .track,
 .reveal .slides section.question-slide .track {
-  color: rgba(255, 255, 255, 0.55);
+  left: 0;
+  max-width: 100%;
+  color: rgba(255, 255, 255, 0.75);
 
   span.on { color: $uzh-white; }
-  span + span::before { color: rgba(255, 255, 255, 0.55); }
+  span + span::before { color: rgba(255, 255, 255, 0.75); }
 }
 
 // Per-slide source footer: citations and the essentials of a figure caption.
@@ -180,7 +181,7 @@ $dg-xl: 600px;
   bottom: 4px;
   max-width: 78%;
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.35;
   color: $uzh-gray-dark;
 
@@ -199,9 +200,9 @@ $dg-xl: 600px;
 // Status pill for unpublished work ("preprint", "in press")
 .reveal .status {
   display: inline-block;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.3;
-  color: $uzh-accent-orange;
+  color: $uzh-orange-dark;
   background: $uzh-orange-bg;
   border-radius: 999px;
   padding: 0.1em 0.75em;
@@ -211,8 +212,8 @@ $dg-xl: 600px;
 
 .reveal .slide-number {
   background: transparent;
-  color: $uzh-gray;
-  font-size: 13px;
+  color: $uzh-gray-dark;
+  font-size: 16px;
 }
 
 .reveal .progress { color: $uzh-blue; }
@@ -415,13 +416,19 @@ $dg-xl: 600px;
 
 // .vcenter on a slide: title top left, the body centred in the space below
 // the title band (replaces the Sept 2026 .center-v and .split).
+// The free space is split 1:2 above and below the body, and the gap above is
+// capped, so the body always starts 90-190px from the top: short bodies do not
+// float to mid-slide and the start line barely moves from slide to slide.
 .reveal .slides section.vcenter:not([aria-hidden="true"]) {
   display: flex !important;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   height: 100%;
   box-sizing: border-box;
   padding-top: 90px; // title band
+
+  &::before { content: ""; flex: 1 1 0; max-height: 100px; }
+  &::after { content: ""; flex: 2 1 0; }
 
   > h2 {
     position: absolute;
@@ -670,9 +677,9 @@ $box-radius: 12px;
   // kicker above a card head
   .verb {
     display: block;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: $uzh-blue;
     margin-bottom: 0.3em;
@@ -766,9 +773,9 @@ $parts-gap: 28px;  // horizontal space between parts
 
   .verb {
     display: block;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 0.3em;
   }
@@ -1018,9 +1025,9 @@ $pipe-shaft: 3px;
 
   .verb {
     display: block;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: $uzh-blue;
     margin-bottom: 0.3em;
@@ -1183,12 +1190,15 @@ $pipe-shaft: 3px;
 }
 
 // Fit verdicts (model-fit unit)
-.reveal .fit-good { color: $uzh-accent-green; font-weight: 700; }
-.reveal .fit-acceptable { color: $uzh-accent-orange; font-weight: 700; }
+.reveal .fit-good { color: $uzh-blue; font-weight: 700; }
+.reveal .fit-acceptable { color: $uzh-orange-dark; font-weight: 700; }
 .reveal .fit-poor { color: $uzh-accent-red; font-weight: 700; }
 
 // Threshold bar for a fit index: ::: {.threshold}
-//   [≤ .05]{.good} [.05–.08]{.ok} [.08–.10]{.meh} [> .10]{.poor}
+//   [< .05 close]{.good w=5} [.05–.08 fair]{.ok w=3} [.08–.10]{.meh w=2} [> .10 poor]{.poor w=2}
+// w = the band's share of the axis (1-12), so widths follow the value ranges.
+// Blue (good) to red (poor) through light blue and light orange: no red-green
+// pair, and every band carries its range as text.
 .reveal .threshold {
   display: flex;
   margin: 0.4em 0 0.2em 0;
@@ -1204,11 +1214,16 @@ $pipe-shaft: 3px;
     flex: 1;
     padding: 0.35em 0.3em;
     color: $uzh-white;
+    white-space: nowrap;
   }
 
-  .good { background: $uzh-accent-green; }
-  .ok { background: #7ca023; }
-  .meh { background: $uzh-accent-orange; }
+  @for $i from 1 through 12 {
+    span[data-w="#{$i}"] { flex: $i; }
+  }
+
+  .good { background: $uzh-blue; }
+  .ok { background: $uzh-blue-lighter; color: $ink; }
+  .meh { background: mix($uzh-accent-orange, $uzh-white, 45%); color: $ink; }
   .poor { background: $uzh-accent-red; }
 }
 
@@ -1289,7 +1304,7 @@ $pipe-shaft: 3px;
   background: $uzh-white;
   border: 1.5px solid $uzh-rule;
   border-left: 4px solid $uzh-gray;
-  font-size: 0.58em;
+  font-size: 0.64em;
 
   code {
     background: transparent;

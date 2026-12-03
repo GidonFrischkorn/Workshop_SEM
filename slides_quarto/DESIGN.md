@@ -65,7 +65,7 @@ Decks are rendered with `embed-resources: true`, so each session becomes one sel
 |---|---|
 | `## Title {.section-divider data-unit="07"}` | Unit opener (blue). The title becomes the kicker of the unit. Body: `.labels` listing 2–3 things participants can do afterwards |
 | `## Title {.section-divider}` | Section inside a unit (blue). Becomes the second part of the kicker |
-| `## Title` | Content slide (white). Add `.vcenter` to centre the body below the title band |
+| `## Title` | Content slide (white). Add `.vcenter` to balance a short body below the title band: a third of the free space goes above it, at most 100 px, so the body starts 90–190 px from the top on every slide |
 | `## {.question-slide}` + `### Check: …` | Retrieval check (blue, centred). Put the answer behind a `.fragment` |
 | `## Title {.exercise-slide}` | Exercise (blue tint, orange bar). The task goes in `::: {.exercise data-label="Exercise 5 · 20 min"}` |
 | `## Claim {.anchor .claim-slide}` | One large claim (blue). Use once per unit at most |
@@ -95,7 +95,7 @@ All of these appear in the reference deck. The class names are the CSS; the mark
 | Console | ```` ```{.console} ```` | Printed R output (lavaan summaries). Show only the lines that matter |
 | Code sizing | slide `.code-lg` (≤ 8 lines), `.code-md` (9–12), chunk `#| class-source: code-small` | Longer code: split the slide |
 | Argument highlight | `<span class="arg-hl fragment custom">model</span>` in a raw-HTML code block | Lights up on its click |
-| Threshold bar | `::: threshold` + `[≤ .05]{.good} [.05–.08]{.ok} [.08–.10]{.meh} [> .10]{.poor}`, with `[RMSEA]{.threshold-label}` above | Fit-index cut-offs |
+| Threshold bar | `::: threshold` + `[< .05 close]{.good w=5} [.05–.08 fair]{.ok w=3} [.08–.10]{.meh w=2} [> .10 poor]{.poor w=2}`, with `[RMSEA]{.threshold-label}` above | Fit-index cut-offs. `w` (1–12) = the band's share of the axis, proportional to its value range. Every band carries its range as text. Name the source of the bands in `.src` |
 | Fit verdicts | `[good]{.fit-good}`, `.fit-acceptable`, `.fit-poor` | |
 | Tables | pipe tables | Booktabs style. Slide `.tbl-lg` for a short table on a slide of its own. `tr.hl` / `td.hl` mark the row to look at |
 | Caption line | `::: caption-line` | One centred grey line under a figure or code block |

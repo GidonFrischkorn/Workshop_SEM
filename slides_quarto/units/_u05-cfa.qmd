@@ -323,15 +323,15 @@ Walk through the code line by line. The model syntax is just three lines, one pe
 :::: {.columns .vcenter}
 ::: {.column width="55%"}
 ```{.console}
-                   Estimate  Std.Err  z-value  Std.all
+             Estimate Std.Err z-value Std.all
   visual =~
-    x1                0.900    0.081   11.127    0.772
-    x2                0.498    0.077    6.429    0.424
-    x3                0.656    0.074    8.817    0.581
+    x1          0.900   0.081  11.127   0.772
+    x2          0.498   0.077   6.429   0.424
+    x3          0.656   0.074   8.817   0.581
   textual =~
-    x4                0.990    0.057   17.474    0.852
-    x5                1.102    0.063   17.576    0.855
-    x6                0.917    0.054   17.082    0.838
+    x4          0.990   0.057  17.474   0.852
+    x5          1.102   0.063  17.576   0.855
+    x6          0.917   0.054  17.082   0.838
 ```
 :::
 
@@ -358,7 +358,7 @@ The key column is `Std.all`, the fully standardized loading. This tells you how 
 ::: {.column width="50%"}
 ```{dot}
 //| label: fig-u05-factorcorr
-//| fig-cap: "Factor correlations: Visual-Textual 0.41, Visual-Speed 0.26, Textual-Speed 0.17"
+//| fig-cap: "Standardized factor correlations: Visual-Textual 0.46, Visual-Speed 0.47, Textual-Speed 0.28"
 //| eval: true
 //| echo: false
 digraph FactorCorr {
@@ -373,9 +373,9 @@ digraph FactorCorr {
   visual -> textual [dir=both, style=dashed];
   visual -> speed   [dir=both, style=dashed];
   textual -> speed  [dir=both, style=dashed];
-  cvt [label="0.41", pos="1.5,2.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
-  cvs [label="0.26", pos="0.42,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
-  cts [label="0.17", pos="2.58,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
+  cvt [label="0.46", pos="1.5,2.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
+  cvs [label="0.47", pos="0.42,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
+  cts [label="0.28", pos="2.58,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
 }
 ```
 :::
@@ -394,7 +394,7 @@ digraph FactorCorr {
 [Holzinger & Swineford (1939) data]{.src}
 
 ::: notes
-Factor correlations tell you about discriminant validity. If two factors correlate very highly (above 0.85), they may not be distinct constructs, and you should consider a model with fewer factors. Here, the moderate correlations (0.17 to 0.41) support three separate factors. Visual and textual are moderately correlated, and speed is relatively independent.
+Factor correlations tell you about discriminant validity. If two factors correlate very highly (above 0.85), they may not be distinct constructs, and you should consider a model with fewer factors. Here, the moderate correlations (0.28 to 0.47) support three separate factors. Speed correlates as strongly with visual (0.47) as visual does with textual (0.46); the weakest link is textual–speed (0.28). These are standardized values. With `std.lv = TRUE`, as in this unit's code, the `Estimate` column already shows them; with lavaan's default marker-variable scaling it shows factor covariances, which depend on the marker indicators, and the correlations are in the `Std.all` column or in `standardizedSolution()`.
 
 ▸ A high correlation between factors raises the question of whether the factors are inseparable. ▸ Then pose the question to the room: what would it mean if visual–textual were 0.95?
 
