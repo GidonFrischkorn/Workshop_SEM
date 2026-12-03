@@ -1,0 +1,575 @@
+<!-- Unit 05: Confirmatory factor analysis. -->
+
+## Confirmatory factor analysis {.section-divider data-unit="05"}
+
+::: labels
+- Specify a CFA in lavaan
+- Read loadings and factor correlations
+- Compute and interpret ω and AVE
+:::
+
+::: notes
+This unit introduces confirmatory factor analysis, the most common application of SEM. By the end you can specify a CFA in lavaan, read its loadings and factor correlations, and compute and interpret omega and AVE.
+:::
+
+## Nine tests were built to measure three abilities in 301 children {.tbl-lg}
+
+| Visual | Textual | Speed |
+|:-------|:--------|:------|
+| x1 Visual perception | x4 Paragraph comprehension | x7 Speeded addition |
+| x2 Cubes | x5 Sentence completion | x8 Speeded counting |
+| x3 Lozenges | x6 Word meaning | x9 Speeded discrimination |
+
+::: {.stats .fragment}
+::: stat
+**301**
+[children]{}
+:::
+::: stat
+**9**
+[tests]{}
+:::
+::: stat
+**3**
+[factors]{}
+:::
+:::
+
+[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
+
+::: notes
+This dataset is built into lavaan, so no file loading is needed. It is the workhorse example for CFA tutorials: N = 301 children from two schools, nine cognitive ability tests loading on three factors. The table lists the tests by factor, with the variable names x1 to x9. The workshop uses it for Exercises 2, 3, 7 and 8.
+
+▸ The counts: 301 children, nine tests, three factors.
+
+The grouping in the table is the design, and so the hypothesis: three tests per ability. The next slide shows whether the correlations agree with it.
+:::
+
+## Nine tests fall into three correlation blocks {.vcenter}
+
+```{r}
+#| label: fig-u05-heatmap
+#| fig-cap: "Correlation matrix of the nine Holzinger-Swineford tests, with three visible blocks along the diagonal"
+#| eval: true
+#| echo: false
+#| fig-width: 8
+#| fig-height: 5.6
+#| fig-align: center
+library(lavaan)
+library(corrplot)
+data("HolzingerSwineford1939")
+cor_mat <- cor(HolzingerSwineford1939[, paste0("x", 1:9)], use = "complete.obs")
+corrplot(cor_mat, method = "color", type = "full", diag = FALSE,
+         tl.col = wk_colors[["blue"]], tl.cex = 1.2,
+         col = colorRampPalette(c(wk_colors[["orange"]], "white",
+                                  wk_colors[["blue"]]))(200),
+         addCoef.col = wk_colors[["ink"]], number.cex = 0.9,
+         cl.cex = 0.8, mar = c(0, 0, 1, 0))
+```
+
+[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
+
+::: notes
+The table stated the design; now the data. Let the participants find the three blocks along the diagonal themselves: x1 to x3, x4 to x6 and x7 to x9 correlate more with each other than with the rest, as the design predicts. Then name what CFA does: it tests whether this block structure holds, that is, whether three latent factors behind the tests reproduce these correlations. The point of the slide is to let the pattern be seen before any formalism.
+
+Presenter: ask "Do the correlations show the three groups from the table?" before you say anything about the blocks.
+:::
+
+## Reflective items are effects, formative items are causes {.dg-sm}
+
+:::: {.columns}
+::: {.column width="50%"}
+[reflective: anxiety]{.chip-label}
+
+```{dot}
+//| label: fig-u05-reflective
+//| fig-cap: "Reflective indicators: the construct causes the items worry, tense and restless"
+//| eval: true
+//| echo: false
+digraph refl {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  F [label="η", pos="1.6,2.2!", shape=ellipse, width=0.9, height=0.65, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=18];
+  pad [pos="2.7,2.8!", shape=point, style=invis];
+  a [label="worry", pos="0,0.8!", shape=box, penwidth=1.2];
+  b [label="tense", pos="1.6,0.8!", shape=box, penwidth=1.2];
+  c [label="restless", pos="3.2,0.8!", shape=box, penwidth=1.2];
+  e1 [label="ε", pos="0,0!", shape=plaintext];
+  e2 [label="ε", pos="1.6,0!", shape=plaintext];
+  e3 [label="ε", pos="3.2,0!", shape=plaintext];
+  F -> a; F -> b; F -> c;
+  e1 -> a; e2 -> b; e3 -> c;
+}
+```
+
+::: {.labels .fragment}
+- Items correlate
+- Dropping one changes little
+:::
+:::
+
+::: {.column width="50%"}
+[formative: socio-economic status]{.chip-label}
+
+```{dot}
+//| label: fig-u05-formative
+//| fig-cap: "Formative indicators: income, education and occupation make up the construct"
+//| eval: true
+//| echo: false
+digraph form {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  F [label="η", pos="1.6,2.2!", shape=ellipse, width=0.9, height=0.65, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=18];
+  a [label="income", pos="0,0.8!", shape=box, penwidth=1.2];
+  b [label="education", pos="1.6,0.8!", shape=box, penwidth=1.2];
+  c [label="occupation", pos="3.2,0.8!", shape=box, penwidth=1.2];
+  z [label="ζ", pos="2.7,2.8!", shape=plaintext];
+  a -> F; b -> F; c -> F;
+  z -> F;
+}
+```
+
+::: {.labels .fragment}
+- Items need not correlate
+- Dropping one changes the meaning
+:::
+:::
+::::
+
+::: {.callout-important .fragment}
+`=~` always means *reflective*.
+:::
+
+[Bollen & Bauldry (2011)]{.src}
+
+::: notes
+This slide asks the one conceptual question that decides whether a CFA is the right tool at all.
+
+▸ Reflective indicators are effects of the construct. Anxiety makes you worry, feel tense and feel restless, so the items correlate, they are interchangeable, and the measurement-error logic from the earlier unit applies.
+
+▸ Formative (causal) indicators are the ingredients of the construct. Income, education and occupation add up to socio-economic status; they need not correlate and they are not interchangeable. Drop education and you have defined a different SES.
+
+▸ `=~` always means reflective. A formative construct needs a different model, with extra indicators to be identified (Bollen & Bauldry, 2011). Applied researchers write `=~` for both, and lavaan will happily fit a "factor" of SES with low loadings and a poor fit that means nothing. Bollen and Bauldry (2011, "Three Cs") give the vocabulary: causal indicators, composite indicators, covariates. The practical rule: ask for each indicator, "if the construct went up, would this item go up?" If yes, it is reflective; if the arrow points the other way, stop and think before you type `=~`.
+:::
+
+## CFA tests a theorized structure of items and factors {.dg-lg}
+
+```{dot}
+//| label: fig-u05-cfa3
+//| fig-cap: "Three correlated factors (Visual, Textual, Speed) with three indicators each and residuals"
+//| eval: true
+//| echo: false
+digraph CFA3 {
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  visual  [label="Visual",  pos="-1,4!", shape=ellipse, width=1.3, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  textual [label="Textual", pos="2.5,4!", shape=ellipse, width=1.3, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  speed   [label="Speed",   pos="6,4!", shape=ellipse, width=1.3, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+
+  x1 [pos="-2,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x2 [pos="-1,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x3 [pos="0,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x4 [pos="1.5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x5 [pos="2.5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x6 [pos="3.5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x7 [pos="5,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x8 [pos="6,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x9 [pos="7,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+
+  e1 [label="ε₁", pos="-2,0.8!", shape=plaintext];
+  e2 [label="ε₂", pos="-1,0.8!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0.8!", shape=plaintext];
+  e4 [label="ε₄", pos="1.5,0.8!", shape=plaintext];
+  e5 [label="ε₅", pos="2.5,0.8!", shape=plaintext];
+  e6 [label="ε₆", pos="3.5,0.8!", shape=plaintext];
+  e7 [label="ε₇", pos="5,0.8!", shape=plaintext];
+  e8 [label="ε₈", pos="6,0.8!", shape=plaintext];
+  e9 [label="ε₉", pos="7,0.8!", shape=plaintext];
+
+  visual -> x1; visual -> x2; visual -> x3;
+  textual -> x4; textual -> x5; textual -> x6;
+  speed -> x7; speed -> x8; speed -> x9;
+
+  e1 -> x1; e2 -> x2; e3 -> x3;
+  e4 -> x4; e5 -> x5; e6 -> x6;
+  e7 -> x7; e8 -> x8; e9 -> x9;
+
+  visual -> textual [dir=both, style=dashed];
+  textual -> speed  [dir=both, style=dashed];
+  wpVS [pos="2.5,5.4!", shape=point, width=0.01, style=invis];
+  visual -> wpVS [dir=back, style=dashed];
+  wpVS -> speed [style=dashed];
+}
+```
+
+::: chips
+[tests the theorized structure]{.fragment} [maps items to factors]{.fragment} [estimates loadings and correlations]{.fragment}
+:::
+
+::: notes
+CFA is the most common application of SEM. Unlike exploratory factor analysis (EFA), CFA requires you to specify the structure in advance, that is, which items load on which factors. It is confirmatory because you test a specific hypothesis about the measurement structure. The diagram shows the classic Holzinger-Swineford example: nine mental ability tests measuring three factors (Visual, Textual, Speed).
+
+▸ CFA tests the theorized structure. ▸ It maps items to factors. ▸ It estimates the loadings and the correlations between the factors.
+:::
+
+## CFA answers three questions about a model {.vcenter}
+
+::: concept
+::: whole
+[CFA]{.verb}
+**What CFA tells us**
+[three types of information]{}
+:::
+
+::: parts
+::: {.fragment}
+[model]{.verb}
+**Model fit**
+[adequate?]{}
+:::
+
+::: {.fragment}
+[indicators]{.verb}
+**Indicator quality**
+[sufficient?]{}
+:::
+
+::: {.fragment}
+[constructs]{.verb}
+**Construct relations**
+[meaningful?]{}
+:::
+:::
+:::
+
+::: notes
+CFA gives us three types of information.
+
+▸ First, does the model fit: is a three-factor structure consistent with the data? ▸ Second, the loadings tell us about indicator quality: high loadings mean the indicator is a good measure. ▸ Third, the factor correlations tell us about the relations between constructs: highly correlated factors might not be separable.
+:::
+
+## CFA follows six steps from specification to respecification {.vcenter}
+
+::: pipeline
+::: {}
+**Specify**
+[items to factors]{}
+:::
+::: {}
+**Implied moments**
+[predicted covariances]{}
+:::
+::: {}
+**Identify**
+[unique estimates?]{}
+:::
+::: {}
+**Estimate**
+[reproduce the data]{}
+:::
+::: {}
+**Fit + interpret**
+[fit, parameters]{}
+:::
+::: {.muted}
+**Respecify**
+[if needed]{}
+:::
+:::
+
+::: {.pipeline-result .fragment}
+Respecification loops back to step 1, **only with theoretical justification**.
+:::
+
+[Bollen (2026), ch. 5]{.src}
+
+::: notes
+Bollen (2026, Chapter 5) follows a systematic progression for CFA. (1) Specify the model: which indicators load on which factors. (2) Derive the implied moments: which covariance structure does this model predict? (3) Check identification: can all parameters be estimated uniquely? (4) Estimate: find the parameter values that best reproduce the observed covariances. (5) Evaluate fit and interpret: does the model fit, and are the parameters sensible? (6) Respecify if needed, but only with theoretical justification. The workshop follows this pipeline throughout.
+
+▸ Respecification loops back to step 1, and it needs a theoretical reason, not just a better fit.
+:::
+
+## cfa() fits the three-factor model in one call {.code-md}
+
+```{r}
+#| eval: false
+library(lavaan)
+data <- HolzingerSwineford1939
+
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+
+fit <- cfa(model, data = data, std.lv = TRUE)
+summary(fit, fit.measures = TRUE, standardized = TRUE)
+```
+
+::: {.caption-line .fragment}
+`std.lv = TRUE`: latent variance fixed to 1, all loadings free
+:::
+
+::: notes
+Walk through the code line by line. The model syntax is just three lines, one per factor. `cfa()` wraps `sem()` with CFA defaults, and it correlates all latent variables automatically.
+
+▸ Highlight `std.lv = TRUE`. It standardizes the latent variables (fixes their variance to 1), so all loadings are freely estimated, rather than fixing one loading per factor to 1.
+:::
+
+## Standardized loadings show how strongly an item reflects its factor
+
+:::: {.columns .vcenter}
+::: {.column width="55%"}
+```{.console}
+             Estimate Std.Err z-value Std.all
+  visual =~
+    x1          0.900   0.081  11.127   0.772
+    x2          0.498   0.077   6.429   0.424
+    x3          0.656   0.074   8.817   0.581
+  textual =~
+    x4          0.990   0.057  17.474   0.852
+    x5          1.102   0.063  17.576   0.855
+    x6          0.917   0.054  17.082   0.838
+```
+:::
+
+::: {.column width="45%"}
+::: {.labels .incremental}
+- Std.all = standardized loading
+- Std.all² = variance explained
+- Good above .70, acceptable above .40
+:::
+:::
+::::
+
+[Holzinger & Swineford (1939) data · cut-offs: [source needed]{.needed}]{.src}
+
+::: notes
+The key column is `Std.all`, the fully standardized loading. This tells you how strongly the indicator reflects the latent construct. The slide shows an excerpt of the Latent Variables block of the lavaan output.
+
+▸ `Std.all` is the standardized loading. ▸ Squaring it gives R², the proportion of indicator variance explained by the factor. A loading of 0.7 means 49% of the variance is explained, and the rest is measurement error. Example: x4 has a loading of 0.852, so R² = 0.73. ▸ As rules of thumb, loadings above 0.7 are good and loadings above 0.4 are acceptable.
+:::
+
+## Moderate factor correlations support three separate factors {.dg-md}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+```{dot}
+//| label: fig-u05-factorcorr
+//| fig-cap: "Standardized factor correlations: Visual-Textual 0.46, Visual-Speed 0.47, Textual-Speed 0.28"
+//| eval: true
+//| echo: false
+digraph FactorCorr {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  visual  [label="Visual",  pos="0,2!", shape=ellipse, width=1.4, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  textual [label="Textual", pos="3,2!", shape=ellipse, width=1.4, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  speed   [label="Speed",   pos="1.5,0!", shape=ellipse, width=1.4, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+
+  visual -> textual [dir=both, style=dashed];
+  visual -> speed   [dir=both, style=dashed];
+  textual -> speed  [dir=both, style=dashed];
+  cvt [label="0.46", pos="1.5,2.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
+  cvs [label="0.47", pos="0.42,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
+  cts [label="0.28", pos="2.58,1.0!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.5, height=0.3];
+}
+```
+:::
+
+::: {.column width="50%"}
+::: {.labels .fragment}
+- High *r*: factors inseparable?
+:::
+
+::: {.recap .fragment}
+- **What would it mean if visual–textual = 0.95?**
+:::
+:::
+::::
+
+[Holzinger & Swineford (1939) data]{.src}
+
+::: notes
+Factor correlations tell you about discriminant validity. If two factors correlate very highly (above 0.85), they may not be distinct constructs, and you should consider a model with fewer factors. Here, the moderate correlations (0.28 to 0.47) support three separate factors. Speed correlates as strongly with visual (0.47) as visual does with textual (0.46); the weakest link is textual–speed (0.28). These are standardized values. With `std.lv = TRUE`, as in this unit's code, the `Estimate` column already shows them; with lavaan's default marker-variable scaling it shows factor covariances, which depend on the marker indicators, and the correlations are in the `Std.all` column or in `standardizedSolution()`.
+
+▸ A high correlation between factors raises the question of whether the factors are inseparable. ▸ Then pose the question to the room: what would it mean if visual–textual were 0.95?
+
+Presenter: let the participants answer before you give the 0.85 rule of thumb.
+:::
+
+## Omega is built from the loadings the CFA already estimated {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+::: {.formula-box data-tag="reliability"}
+$$\omega = \frac{(\sum \lambda_i)^2}{(\sum \lambda_i)^2 + \sum \theta_i}$$
+:::
+
+*ω*: share of the **sum score's** variance that is construct
+
+::: {.fragment}
+```{r}
+#| eval: false
+library(semTools)
+compRelSEM(fit)   # omega
+AVE(fit)          # AVE
+```
+:::
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: tbl-u05-reliability
+#| tbl-cap: "Omega, AVE and alpha per factor of the three-factor model"
+#| eval: true
+#| echo: false
+suppressMessages({library(lavaan); library(semTools)})
+hs_fit <- cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+              data = HolzingerSwineford1939, std.lv = TRUE)
+rel <- data.frame(
+  Factor = c("visual", "textual", "speed"),
+  omega = round(unlist(compRelSEM(hs_fit)), 2),
+  AVE = round(unlist(AVE(hs_fit)), 2),
+  alpha = round(c(psych::alpha(HolzingerSwineford1939[, paste0("x", 1:3)])$total$raw_alpha,
+                  psych::alpha(HolzingerSwineford1939[, paste0("x", 4:6)])$total$raw_alpha,
+                  psych::alpha(HolzingerSwineford1939[, paste0("x", 7:9)])$total$raw_alpha), 2)
+)
+knitr::kable(rel, align = "lccc", row.names = FALSE)
+```
+:::
+::::
+
+[Holzinger & Swineford (1939) data, computed with semTools]{.src}
+
+::: notes
+Participants compute alpha and then run a CFA as if the two were unrelated. They are the same information: omega is built from the loadings and residual variances the CFA just estimated. The squared sum of loadings is the construct variance of the sum score, and the sum of residual variances is the error variance. Unlike alpha, omega does not assume equal loadings. Alpha is omega under the extra assumption that all loadings are equal (tau-equivalence): `compRelSEM(fit, tau.eq = TRUE)` returns exactly the alphas in the table (.63, .88, .69). In a model that reproduces the item covariances, omega is therefore at least as large as alpha. In the table, visual shows alpha (.63) just above omega (.61), and that is a computation detail, not a different truth. By default `compRelSEM()` divides the true-score variance by the observed variance of the sum score (`obs.var = TRUE`), which the three-factor model does not reproduce exactly for the visual items; with the model-implied variance (`obs.var = FALSE`) omega is .625, level with alpha. Textual (.89 against .88) and speed (.69 against .69) show the usual small gap. AVE (the average of the squared standardized loadings) answers a different question: how much of the average item is construct. Below .50 the items are more noise than signal. Here textual is fine (AVE .72), but visual (.37) and speed (.42) fall below .50: their omegas are acceptable to moderate, yet on average less than half of an item's variance is construct.
+
+▸ The semTools calls: `compRelSEM(fit)` gives omega per factor and `AVE(fit)` the average variance extracted. This closes the loop with the attenuated correlation: the model gives you the reliability that attenuated r.
+
+Two things to say out loud. First, omega is the reliability of the SUM score. If you use factor scores or latent variables in later analyses you do not need it for those, but reviewers still ask for it. Second, the sum-score debate (Rhemtulla et al. 2020; Sijtsma et al. 2024, both on the reading list): a sum score is fine when the measurement model is close to tau-equivalent and the indicators are good, and misleading when it is not. The CFA is how you find out which case you are in.
+:::
+
+## One call draws the path diagram of a fitted model {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="34%"}
+```{r}
+#| eval: false
+# workshop wrapper around
+# semPlot::semPaths()
+plot_sem_model(fit,
+  what_labels = "std")
+```
+:::
+
+::: {.column width="66%"}
+```{r}
+#| label: fig-u05-sempaths
+#| fig-cap: "Standardized three-factor CFA drawn with the workshop wrapper plot_sem_model()"
+#| eval: true
+#| echo: false
+#| fig-width: 8.5
+#| fig-height: 4.8
+#| fig-dpi: 150
+suppressMessages(library(lavaan))
+hs_model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+hs_fit <- cfa(hs_model, data = HolzingerSwineford1939, std.lv = TRUE)
+plot_sem_model(hs_fit, what_labels = "std")
+```
+:::
+::::
+
+::: {.caption-line .fragment}
+`plot_sem_model()` calls `semPaths()` and staggers labels, with clean connect points
+:::
+
+[Holzinger & Swineford (1939) data]{.src}
+
+::: notes
+`semPaths()` from the semPlot package draws path diagrams from fitted lavaan objects, and it is a quick way to inspect a fitted model. The code on the slide is the call that produced the figure: `plot_sem_model()` is this workshop's wrapper in `R/plot_sem_model.R`. It passes the fitted model to `semPaths()` with fixed styling, and `what_labels = "std"` shows standardized estimates. In the exercise scripts you call `semPaths()` directly, which gives the same kind of diagram without the styling. For publications you may want custom diagrams.
+
+▸ The wrapper adds staggered edge labels and clean connect points, so neighboring loadings do not collide.
+:::
+
+## Four numbers give a first reading of fit {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="55%"}
+```r
+fitMeasures(fit, c("chisq", "df", "pvalue",
+                   "cfi", "rmsea", "srmr"))
+
+# nested models: 1 factor vs 3 factors
+lavTestLRT(fit_1f, fit_3f)
+```
+:::
+
+::: {.column width="45%"}
+::: {.labels .incremental}
+- $\chi^2$: *p* < .05 rejects exact fit, and $\chi^2$ grows with N
+- CFI ≥ .95, RMSEA ≤ .06, SRMR ≤ .08 as a rough guide
+- Nested models: $\chi^2$ difference test
+:::
+:::
+::::
+
+::: {.punch .fragment}
+A reading guide for today: Day 2 shows where these numbers come from.
+:::
+
+[Rough guide: Hu & Bentler (1999); in full in the model-fit unit]{.src}
+
+::: notes
+Exercises 2 and 3 compare models, and fit is taught in full only on Day 2. This slide gives just enough to read the output today.
+
+▸ The chi-square test asks whether the model reproduces the covariances exactly. A p-value below .05 rejects exact fit; chi-square grows with N, so large samples reject even small misfit. ▸ Hu and Bentler (1999) suggested values close to .95 for CFI, .06 for RMSEA and .08 for SRMR; treat them as a rough guide, not as a verdict. ▸ The one-factor model is the three-factor model with all factor correlations fixed to 1, so the two are nested, and `lavTestLRT()` tests whether the extra parameters improve fit. The higher-order example in the next unit also shows TLI, which reads like CFI, and BIC, where lower is better.
+
+▸ Tomorrow's model-fit unit explains where these numbers come from and why the cut-offs are guidelines, not laws.
+:::
+
+## Fit your first CFA and read what it says {.exercise-slide .vcenter}
+
+::: {.exercise data-label="Exercise 2 · 45 min"}
+- Open `Exercise_02_YourFirstCFA.R`
+- Fit the 3-factor CFA
+- Interpret loadings, ω and AVE
+- Compare it to the 1-factor model
+:::
+
+::: {.punch .fragment}
+A loading quantifies how much of a test is construct; the rest is error.
+:::
+
+::: notes
+Participants work through Exercise 2: fit the three-factor CFA, interpret loadings, ω and AVE, and compare it to the one-factor model. Common issues are mixing up the two scaling options (`std.lv = TRUE` fixes the factor variances to 1, the default fixes the first loading of each factor to 1; both are valid, but the unstandardized loadings differ) and confusion about standardized versus unstandardized output. Key questions to discuss afterwards: Which indicator loads highest? Which loads lowest? What do the factor correlations tell you? Does the three-factor model fit better than the one-factor model?
+
+▸ Takeaway: a loading quantifies how much of a test is construct, and the rest is error.
+
+Presenter: walk around and help. Plan about 35 minutes of work and 10 minutes of discussion: after 35 minutes, bring the group back together.
+:::
+
+## {.question-slide}
+
+### Check: what makes a factor analysis *confirmatory*, and what did your weakest loading tell you?
+
+::: {.fragment}
+Structure specified in advance and tested. A weak loading: mostly error.
+:::
+
+::: notes
+Retrieval check. Confirmatory means the structure is specified in advance and tested, not discovered. A weak loading (for example x2 at .42) means the factor explains little of that indicator's variance; most of it is error or something else.
+
+▸ Answer: the structure is specified in advance and tested, and a weak loading means mostly error.
+
+Presenter: one minute with the neighbour, then open questions.
+:::

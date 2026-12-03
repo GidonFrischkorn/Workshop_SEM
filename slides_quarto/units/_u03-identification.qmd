@@ -1,0 +1,219 @@
+<!-- Unit 03: Identification and scaling. -->
+
+## Identification and scaling {.section-divider data-unit="03"}
+
+::: labels
+- Count degrees of freedom for a model
+- Say why counting is not enough
+- Fix the scale of a latent variable
+:::
+
+::: notes
+This unit answers one question: can all parameters of a specified model be estimated uniquely? Afterwards you can count the degrees of freedom of a model, explain why a positive count does not guarantee identification, and fix the scale of a latent variable in two ways.
+:::
+
+## A model is testable when df is positive {.vcenter}
+
+::: {.formula-box data-tag="df"}
+$$df = N_{\text{observed}} - N_{\text{parameters}}$$
+:::
+
+::: {.fragment}
+
+| Condition | Status |
+|---|---|
+| $df > 0$ | Over-identified (testable) |
+| $df = 0$ | Just-identified |
+| $df < 0$ | Under-identified |
+
+:::
+
+::: notes
+Model identification asks whether we can uniquely estimate all parameters. ▸ Count the observed statistics, which are the unique elements of the covariance matrix, and subtract the number of free parameters. If df is greater than 0, the model is over-identified and testable. If df equals 0, the model is just-identified: the parameters can be estimated, but the model cannot be tested. If df is less than 0, the model is under-identified and cannot be estimated. The next slide shows what goes into each count, and a later one why counting is necessary but not sufficient.
+:::
+
+## Observed statistics are the unique cells of the covariance matrix {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+[counting observed statistics]{.chip-label}
+
+::: {.formula-box data-tag="moments"}
+$$N_{\text{observed}} = \frac{p(p+1)}{2}$$
+:::
+
+::: caption-line
+$p$ = number of observed variables
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+[counting parameters]{.chip-label}
+
+::: labels
+- Loadings / regression weights
+- Variances of exogenous variables
+- Covariances among exogenous variables
+:::
+:::
+:::
+::::
+
+::: notes
+The left side of the df equation is fixed by the data. With p observed variables the covariance matrix has p(p+1)/2 unique elements, and this is the number of observed statistics. ▸ On the right-hand side we count the free parameters: the loadings and regression weights, the variances of the exogenous variables, and the covariances among the exogenous variables.
+:::
+
+## Counting is necessary, not sufficient {.tbl-lg}
+
+| Rule | Says | Status |
+|:---|:---|:---|
+| **df ≥ 0** | enough moments for the parameters | necessary |
+| **Three-indicator rule** | one factor, ≥ 3 indicators, uncorrelated errors | sufficient |
+| **Two-indicator rule** | factor covaries with another factor | sufficient |
+| **Empirical identification** | identified on paper, fails in the data | check the output |
+
+[Bollen (2026), ch. 5, pp. 307-316]{.src}
+
+::: notes
+The df count tells you whether identification is possible, not whether it holds: a model with positive df can still contain an unidentified parameter. For measurement models the two rules on the slide settle it in practice. Three indicators per factor with uncorrelated errors: always identified. Two indicators: identified only if the factor is correlated with at least one other factor in the model, because that covariance supplies the missing information. A two-indicator factor on its own is not identified. Even when the rules hold, the data may not carry enough information. If a factor covariance is close to zero, the two-indicator rule is satisfied algebraically but the estimates blow up; if loadings are weak, a bifactor specific factor collapses. That is empirical underidentification. Its symptoms are absurd standard errors, negative variances and non-convergence. The Heywood case you will meet in the CFA unit is what "identified on paper, not by the data" looks like. Bollen (2026, Chapter 5, pp. 307-316) gives the rules and their proofs.
+:::
+
+## Latent variables have no scale {.vcenter .dg-md}
+
+```{dot}
+//| label: fig-u03-scaling
+//| fig-cap: "One latent variable with three indicators; loadings and factor variance are unknown"
+//| eval: true
+//| echo: false
+digraph scaling {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,3!", shape=plaintext];
+  e2 [label="ε₂", pos="0,2!", shape=plaintext];
+  e3 [label="ε₃", pos="0,1!", shape=plaintext];
+  X1 [pos="1.5,3!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.5,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.5,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Psi [label="ξ\nVar = ?", pos="3.5,2!", shape=ellipse, width=1.4, height=1.0, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  q1 [label="?", pos="2.6,2.65!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  q2 [label="?", pos="2.5,2.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  q3 [label="?", pos="2.6,1.35!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+}
+```
+
+::: {.labels .fragment}
+- Latent variables: no scale
+- Infinite equivalent solutions
+:::
+
+::: notes
+Latent variables have no inherent metric or scale. ▸ If all loadings and the factor variance are free, there are infinitely many equivalent solutions. You can multiply all loadings by a constant and divide the factor variance by the square of that constant, and the implied covariance matrix stays the same. We need to fix the scale somehow to get a unique solution.
+:::
+
+## Fix one loading or the factor variance {.vcenter .dg-fill}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+::: {.fragment}
+[fix one loading = 1]{.chip-label}
+
+```{dot}
+//| label: fig-u03-normalization
+//| fig-cap: "One loading fixed to 1"
+//| eval: true
+//| echo: false
+digraph norm {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,2.5!", shape=plaintext];
+  e2 [label="ε₂", pos="0,1.5!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0.5!", shape=plaintext];
+  X1 [pos="1.2,2.5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.2,1.5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.2,0.5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  n1 [label="1", pos="2.1,2.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  n2 [label="λ₂", pos="2.0,1.68!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  n3 [label="λ₃", pos="2.1,0.82!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+}
+```
+
+::: caption-line
+Normalization (lavaan default)
+:::
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+[fix variance = 1]{.chip-label}
+
+```{dot}
+//| label: fig-u03-standardization
+//| fig-cap: "Factor variance fixed to 1"
+//| eval: true
+//| echo: false
+digraph stand {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,2.5!", shape=plaintext];
+  e2 [label="ε₂", pos="0,1.5!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0.5!", shape=plaintext];
+  X1 [pos="1.2,2.5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.2,1.5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.2,0.5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Psi [label="ξ\nVar = 1", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  n1 [label="λ₁", pos="2.1,2.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  n2 [label="λ₂", pos="2.0,1.68!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  n3 [label="λ₃", pos="2.1,0.82!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+}
+```
+
+::: caption-line
+Standardization
+:::
+:::
+:::
+::::
+
+::: notes
+Two common solutions to the scaling problem. ▸ Normalization: fix one loading to 1, so the latent variable is on the scale of that indicator. The factor variance is then freely estimated. This is the lavaan default. ▸ Standardization: fix the factor variance to 1, so the latent variable is on a standardized scale. All loadings are then freely estimated. Both approaches give equivalent models with the same fit, but different parameterizations.
+:::
+
+## {.question-slide}
+
+### Check: 60 seconds
+
+Why does fixing one loading to 1 (or the factor variance to 1) suddenly make the model estimable?
+
+::: {.fragment}
+It pins the scale, so the remaining parameters become unique
+:::
+
+::: notes
+Retrieval check on the scaling problem. Latent variables have no inherent metric, so infinitely many loading and variance combinations imply the same covariance matrix. ▸ Fixing one value pins the scale and makes the remaining parameters unique.
+
+Presenter: after the answer, take open questions before moving on to lavaan syntax.
+:::
+
+## Keep these from specifying a model {.anchor .takehome-slide}
+
+::: takehome
+1. A diagram and its equations are one model, and it implies Σ(θ)
+2. df = moments − parameters
+3. Latent variables need a scale
+:::
+
+::: notes
+Consolidation before switching to syntax: four ideas carry the whole block. A path diagram and its definition equations are the same model in two notations; every model implies a covariance matrix; identification is counting moments against parameters; and latent variables only become estimable once given a scale. Everything in lavaan is just notation for these four ideas.
+:::

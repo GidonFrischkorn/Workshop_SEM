@@ -1,0 +1,535 @@
+<!-- Unit 01: Why SEM? -->
+
+## Why SEM? {.section-divider data-unit="01"}
+
+::: labels
+- Explain why measurement error distorts correlations
+- Name what SEM add to regression
+- Read a first measurement model
+:::
+
+::: notes
+Everything in this unit answers one question: why are structural equation models worth the effort? The unit starts with a puzzle, shows two problems of everyday analyses (impromptu specification and measurement error), and ends with a first measurement model.
+:::
+
+## The observed correlation is .42, the latent one is .60 {.vcenter .dg-xl}
+
+```{dot}
+//| label: fig-why-hook
+//| fig-cap: "Observed correlation of two scores (r = .42) next to the latent correlation of two constructs measured by three indicators each (φ = .60)"
+//| eval: true
+//| echo: false
+digraph hook {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  subgraph cluster_obs {
+    label="Observed"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=16; fontcolor="#7f7f7f";
+    style=dashed; color="#7f7f7f";
+
+    obslab [label="Observed", pos="2.5,3.1!", shape=plaintext, fontcolor="#7f7f7f"];
+    Xbar [label="X̄", pos="1,2!", shape=box, width=0.9, height=0.6, penwidth=1.2];
+    Ybar [label="Ȳ", pos="4,2!", shape=box, width=0.9, height=0.6, penwidth=1.2];
+    Xbar -> Ybar [dir=both, penwidth=2, color="#7f7f7f"];
+    rlab [label="r = .42", pos="2.5,2.4!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=1.0, height=0.3];
+  }
+
+  subgraph cluster_lat {
+    label="Latent"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=16; fontcolor="#0028a5";
+    style=dashed; color="#0028a5";
+
+    latlab [label="Latent", pos="8.5,4.2!", shape=plaintext, fontcolor="#0028a5"];
+    xi  [label="ξ", pos="7,3!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=20];
+    eta [label="η", pos="10,3!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=20];
+    xi -> eta [dir=both, penwidth=2, color="#0028a5"];
+    plab [label="φ = .60", pos="8.5,3.4!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=1.0, height=0.3, fontcolor="#0028a5"];
+
+    x1 [label="X₁", pos="6,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+    x2 [label="X₂", pos="7,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+    x3 [label="X₃", pos="8,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+    y1 [label="Y₁", pos="9,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+    y2 [label="Y₂", pos="10,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+    y3 [label="Y₃", pos="11,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+
+    xi -> x1; xi -> x2; xi -> x3;
+    eta -> y1; eta -> y2; eta -> y3;
+  }
+}
+```
+
+::: notes
+Presenter: this is the hook. Show the two numbers side by side and only ask the question; do not explain yet.
+
+Two correlations of the same pair of constructs sit next to each other. The observed correlation of r = .42 is computed from two scores and is attenuated by measurement error. The latent correlation of φ = .60 is the reliability-corrected estimate from a model with three indicators per construct. The unit returns to this puzzle at its end and explains the difference.
+:::
+
+## Adding a control can halve a true effect {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-why-badcontrols
+//| fig-cap: "Data-generating model with two latent variables L1 and L2, a direct effect of 0.5 from X1 to Y1, and Y2 caused by both latent variables"
+//| eval: true
+//| echo: false
+digraph badcontrols {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  L1 [label="L₁", pos="1,3!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5];
+  L2 [label="L₂", pos="5,3!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5];
+  Y2 [label="Y₂", pos="3,3!", shape=box, width=0.8, height=0.5, penwidth=1.2, color="#dc6800", fontcolor="#dc6800"];
+  X1 [label="X₁", pos="1,1!", shape=box, width=0.8, height=0.5, penwidth=1.2];
+  Y1 [label="Y₁", pos="5,1!", shape=box, width=0.8, height=0.5, penwidth=1.2];
+
+  eY2 [label="ε_Y₂", pos="3,4.5!", shape=plaintext, fontsize=14];
+  eX1 [label="ε_X₁", pos="1,0!", shape=plaintext, fontsize=14];
+  eY1 [label="ε_Y₁", pos="5,0!", shape=plaintext, fontsize=14];
+
+  L1 -> Y2; L2 -> Y2;
+  L1 -> X1; L2 -> Y1;
+  X1 -> Y1 [penwidth=2, color="#0028a5"];
+  blab [label="0.5", pos="3,1.35!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.3, fontcolor="#0028a5"];
+  eY2 -> Y2; eX1 -> X1; eY1 -> Y1;
+}
+```
+
+::: {.punch .fragment}
+Controlling for Y₂ halves the effect of X₁ on Y₁
+:::
+
+[Bollen (2026), ch. 1]{.src}
+
+::: notes
+This example comes from Bollen (2026, chapter 1). Researchers often add control variables on intuition: Y₂ correlates with both X₁ and Y₁, so it seems sensible to control for it. The data-generating model on the slide tells a different story. X₁ has a direct effect of 0.5 on Y₁, and Y₂ is caused by the two latent variables L₁ and L₂.
+
+▸ Adding Y₂ as a control halves the estimated coefficient of X₁. The correct analysis regresses Y₁ on X₁ only. This is the "impromptu specification" problem: deciding what to include on intuition instead of from a model. SEM forces you to specify the full structure.
+:::
+
+## Measurement error acts like an unobserved confounder {.vcenter .dg-xl}
+
+```{dot}
+//| label: fig-why-measerror
+//| fig-cap: "Left: Y1 treated as perfectly measured. Right: Y1 contains measurement error because it reflects the latent variable L1"
+//| eval: true
+//| echo: false
+digraph meas_error {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  subgraph cluster_left {
+    label="Ignoring measurement error"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=16; fontcolor="#7f7f7f";
+    style=dashed; color="#7f7f7f";
+
+    X1a [label="X₁", pos="0.5,2!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    Y1a [label="Y₁", pos="2,3!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    Y2a [label="Y₂", pos="2,1!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    Y3a [label="Y₃", pos="3.5,2!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    eY3a [label="ε", pos="4.5,2!", shape=plaintext, fontsize=16];
+
+    X1a -> Y1a; X1a -> Y2a; X1a -> Y3a;
+    Y1a -> Y3a; Y2a -> Y3a;
+    eY3a -> Y3a;
+  }
+
+  subgraph cluster_right {
+    label="Modeling measurement error"; labeljust="c"; labelloc="t";
+    fontname="Source Sans Pro"; fontsize=16; fontcolor="#0028a5";
+    style=dashed; color="#0028a5";
+
+    L1b [label="L₁", pos="7,3!", shape=ellipse, width=0.8, height=0.6, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+    X1b [label="X₁", pos="6,2!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    Y1b [label="Y₁", pos="7.5,1.5!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    Y2b [label="Y₂", pos="8,3!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    Y3b [label="Y₃", pos="9.5,2!", shape=box, width=0.7, height=0.5, penwidth=1.2];
+    eL1 [label="ε_L₁", pos="7,4.2!", shape=plaintext, fontsize=14];
+    eY1b [label="ε", pos="7.5,0.3!", shape=plaintext, fontsize=16];
+    eY3b [label="ε", pos="10.5,2!", shape=plaintext, fontsize=16];
+
+    L1b -> Y1b; L1b -> Y2b;
+    X1b -> Y3b; Y2b -> Y3b;
+    eL1 -> L1b; eY1b -> Y1b; eY3b -> Y3b;
+  }
+}
+```
+
+[Bollen (2026), figs. 1.2 and 1.3]{.src}
+
+::: notes
+The two panels come from Bollen (2026, figures 1.2 and 1.3). On the left, measurement error is ignored: Y₁ is treated as if it were perfectly measured. On the right, Y₁ actually contains measurement error, so the true influence comes from a latent variable L₁. Ignoring this creates an unobserved confounder, because L₁ influences both Y₁ and Y₂ and produces a spurious association.
+
+Measurement error in explanatory variables biases all coefficients in the model, not just the one of the variable with error. SEM solves this by building measurement models that explicitly separate reliable variance from error.
+:::
+
+## SEM answers both problems {.vcenter}
+
+::: cards
+::: {}
+[problem 1]{.verb}
+**Impromptu specification**
+
+Structure set before estimation
+:::
+
+::: {.fragment}
+[problem 2]{.verb}
+**Measurement error**
+
+Signal separated from noise
+:::
+:::
+
+::: {.punch .fragment}
+Accurate, theory-driven estimates
+:::
+
+::: notes
+Impromptu specification and ignored measurement error are both common in empirical research, and SEM addresses both.
+
+▸ First, the model specification step forces researchers to think about which variables belong in the model and how they relate. This prevents the "bad controls" problem. ▸ Second, measurement models handle measurement error by using several indicators per latent construct. ▸ Together, these features lead to more accurate, theory-driven parameter estimates. This is why the latent correlation (φ = .60) from the opening slide is more trustworthy than the observed correlation (r = .42).
+:::
+
+## SEM model the covariance structure of observed variables {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+::: concept
+::: whole
+[the whole]{.verb}
+**SEM**
+:::
+
+::: parts
+::: {.fragment}
+[class]{.verb}
+**Statistical model**
+:::
+
+::: {.fragment}
+[target]{.verb}
+**Covariances**
+:::
+:::
+:::
+:::
+
+::: {.column width="50%"}
+```{dot}
+//| label: fig-why-whatsem
+//| fig-cap: "One latent variable ξ measures three observed variables, each with its own residual"
+//| eval: true
+//| echo: false
+digraph whatSEM {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  e1 [label="ε₁", pos="0,2!", shape=plaintext];
+  e2 [label="ε₂", pos="0,1!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0!", shape=plaintext];
+
+  X1 [label="X₁", pos="1.4,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [label="X₂", pos="1.4,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [label="X₃", pos="1.4,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+
+  Psi [label="ξ", pos="3.4,1!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=20];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+}
+```
+:::
+::::
+
+::: notes
+SEM are a class of statistical models that model the covariance structure of observed variables. The key idea is that the observed variables (squares) are generated by underlying latent constructs (ellipses) plus measurement error (bare ε terms). SEM make this structure explicit.
+
+▸ SEM are a class of statistical models. ▸ What they model are covariances.
+:::
+
+## SEM isolate error, specify latents and test relations {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+::: concept
+::: whole
+[the whole]{.verb}
+**What SEM do**
+:::
+
+::: parts
+::: {.fragment}
+[1]{.verb}
+**Isolate error**
+:::
+
+::: {.fragment}
+[2]{.verb}
+**Specify latents**
+:::
+
+::: {.fragment}
+[3]{.verb}
+**Test relations**
+:::
+:::
+:::
+:::
+
+::: {.column width="50%"}
+```{dot}
+//| label: fig-why-whatdo
+//| fig-cap: "One latent variable ξ with loadings λ1 to λ3 on three indicators and a residual for each"
+//| eval: true
+//| echo: false
+digraph whatDo {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  e1 [label="ε₁", pos="0,2!", shape=plaintext];
+  e2 [label="ε₂", pos="0,1!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0!", shape=plaintext];
+
+  X1 [label="X₁", pos="1.4,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [label="X₂", pos="1.4,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [label="X₃", pos="1.4,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+
+  Psi [label="ξ", pos="3.4,1!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=20];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Psi -> X1; Psi -> X2; Psi -> X3;
+  l1 [label="λ₁", pos="2.5,1.78!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.42, height=0.28];
+  l2 [label="λ₂", pos="2.45,1.22!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.42, height=0.28];
+  l3 [label="λ₃", pos="2.5,0.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.42, height=0.28];
+}
+```
+:::
+::::
+
+::: notes
+SEM do three things.
+
+▸ First, they isolate measurement error from reliable signal by separating the error terms from the latent variable. ▸ Second, they let you specify exactly how latent constructs are measured by observed indicators, with a separate factor loading for each indicator. ▸ Third, they let you test relationships between latent constructs at the construct level, not at the level of observed scores.
+:::
+
+## Four myths about SEM do not hold {.vcenter .tbl-lg}
+
+| Myth | Reality |
+|------|---------|
+| SEM proves causality from data | Causal assumptions are **inputs**, not outputs |
+| SEM is just regression | Structural equations carry causal meaning |
+| No causation without manipulation | Causal reasoning extends beyond experiments |
+| SEM assumes linear Gaussian | Explicit functional form, not necessarily Gaussian |
+
+[Bollen (2026), sec. 1.4; Bollen & Pearl (2013)]{.src}
+
+::: notes
+Four persistent myths about SEM, drawn from Bollen (2026, section 1.4) and Bollen & Pearl (2013).
+
+Myth 1: SEM derive causality from correlations. They do not. Researchers put causal assumptions into the model as inputs, and the data can be consistent or inconsistent with them. Myth 2: SEM is just regression. A structural equation includes causal assumptions about which variables cause which, a regression equation does not. Myth 3: There is no causation without manipulation. Causal reasoning extends beyond experiments. Myth 4: SEM assume linear Gaussian models. SEM use explicit functional forms, and specific estimators may assume normal errors, but the model framework itself is broader.
+:::
+
+## SEM have strengths and known vulnerabilities {.vcenter}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.fragment}
+[strengths]{.chip-label}
+
+::: labels
+- Models explicit, not implicit
+- Measurement error modeled
+- Latent constructs testable
+- Mediation analysis built in
+- Causal assumptions testable
+:::
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+[vulnerabilities]{.chip-label}
+
+::: labels
+- Requires substantive theory
+- Fit ≠ validity
+- Equivalent models exist
+- Specification often incomplete
+:::
+:::
+:::
+::::
+
+[Bollen (2026), sec. 1.5]{.src}
+
+::: notes
+This slide follows Bollen (2026, section 1.5).
+
+▸ Strengths: SEM make all assumptions explicit and testable through path diagrams and equations. Measurement error is modeled, not ignored. Mediation and direct and indirect effects are handled naturally.
+
+▸ Vulnerabilities: SEM require strong subject-matter knowledge for the specification ("garbage in, garbage out"). A well-fitting model does not prove that the model is correct, because other models may fit equally well. And researchers' theoretical knowledge is rarely detailed enough to specify the complete model with confidence. These vulnerabilities are worth acknowledging upfront.
+:::
+
+## Without SEM, reliability is an afterthought {.vcenter}
+
+::: pipeline
+::: {}
+**Collect data**
+:::
+::: {}
+**Compute scores**
+:::
+::: {}
+**Correlate**
+:::
+::: {.hl}
+**Interpret**
+:::
+:::
+
+::: {.pipeline-result .fragment}
+Reliability? Checked separately, if at all
+:::
+
+::: notes
+This is the standard non-SEM pipeline that most students know: collect data, compute scale means or average reaction times, run correlations or regressions, then interpret the results.
+
+▸ Reliability is only considered as an afterthought. It is checked separately, if it is checked at all, and it is not part of the model that produces the estimates.
+:::
+
+## In SEM, reliability is built into the model {.vcenter}
+
+::: pipeline
+::: {}
+**Collect data**
+:::
+::: {.hl .fragment}
+**Measurement model**
+:::
+::: {}
+**Latent correlations**
+:::
+::: {}
+**Interpret**
+:::
+:::
+
+::: {.pipeline-result .fragment}
+Reliability is part of the model, not an afterthought
+:::
+
+::: notes
+The SEM alternative differs in one step.
+
+▸ Instead of computing simple scores, you specify a measurement model that explicitly separates reliable variance from error. Correlations and regressions then happen at the latent level, where measurement error has been modeled. ▸ Reliability is built into the model, not added afterwards.
+:::
+
+## SEM test what other approaches assume {.vcenter .tbl-lg}
+
+| Assumption | Non-SEM | SEM |
+|---|---|---|
+| Equal indicators | Assumed | Tested |
+| Equal reliability | Assumed | Tested |
+| Known structure | Assumed | Tested |
+
+::: notes
+Three assumptions differ between the approaches. In non-SEM analyses, we assume that all indicators contribute equally, that they are equally reliable, and that the factor structure is known. All three are simply assumed, not tested. In SEM, each of them can be specified explicitly and tested. This is the fundamental advantage: implicit assumptions become explicit and testable.
+:::
+
+## A three-factor CFA measures mind wandering {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-why-mw
+//| fig-cap: "Three-factor CFA of the Brief Mind Wandering Scale: three latent factors with four indicators each and dashed factor correlations"
+//| eval: true
+//| echo: false
+digraph MW {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  UI [label="UI-MW", pos="5,4.3!", shape=ellipse, width=1.3, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  I  [label="I-MW",  pos="2.5,2.2!", shape=ellipse, width=1.2, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  MA [label="MA-MW", pos="7.5,2.2!", shape=ellipse, width=1.4, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+
+  UI1 [pos="3.5,5.7!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eUI1 [label="ε", pos="3.5,6.6!", shape=plaintext];
+  UI2 [pos="4.5,5.7!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eUI2 [label="ε", pos="4.5,6.6!", shape=plaintext];
+  UI3 [pos="5.5,5.7!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eUI3 [label="ε", pos="5.5,6.6!", shape=plaintext];
+  UI4 [pos="6.5,5.7!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eUI4 [label="ε", pos="6.5,6.6!", shape=plaintext];
+  I1 [pos="1,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eI1 [label="ε", pos="1,0!", shape=plaintext];
+  I2 [pos="2,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eI2 [label="ε", pos="2,0!", shape=plaintext];
+  I3 [pos="3,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eI3 [label="ε", pos="3,0!", shape=plaintext];
+  I4 [pos="4,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eI4 [label="ε", pos="4,0!", shape=plaintext];
+  MA1 [pos="6,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eMA1 [label="ε", pos="6,0!", shape=plaintext];
+  MA2 [pos="7,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eMA2 [label="ε", pos="7,0!", shape=plaintext];
+  MA3 [pos="8,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eMA3 [label="ε", pos="8,0!", shape=plaintext];
+  MA4 [pos="9,0.9!", shape=box, width=0.5, height=0.4, penwidth=1.2, label=""];
+  eMA4 [label="ε", pos="9,0!", shape=plaintext];
+
+  UI -> UI1; UI -> UI2; UI -> UI3; UI -> UI4;
+  I -> I1; I -> I2; I -> I3; I -> I4;
+  MA -> MA1; MA -> MA2; MA -> MA3; MA -> MA4;
+  eUI1 -> UI1; eUI2 -> UI2; eUI3 -> UI3; eUI4 -> UI4;
+  eI1 -> I1; eI2 -> I2; eI3 -> I3; eI4 -> I4;
+  eMA1 -> MA1; eMA2 -> MA2; eMA3 -> MA3; eMA4 -> MA4;
+  UI -> I  [dir=both, style=dashed];
+  UI -> MA [dir=both, style=dashed];
+  I  -> MA [dir=both, style=dashed];
+}
+```
+
+::: {.caption-line .fragment}
+3 factors, 4 items each
+:::
+
+[Brief Mind Wandering Scale [source needed]{.needed}]{.src}
+
+::: notes
+This practical example uses the Brief Mind Wandering Scale. It is a three-factor CFA with Unintentional Mind Wandering (UI-MW), Intentional Mind Wandering (I-MW), and Meta-Awareness for Mind Wandering (MA-MW). Each factor has four items on a 5-point Likert scale. The path diagram shows latent variables as ellipses, observed indicators as boxes, residual errors as bare ε terms, and factor correlations as dashed double-headed arrows.
+
+▸ Three factors with four items each. This is a typical measurement model that you would specify in SEM.
+:::
+
+## SEM give reliability-corrected, explicit and testable models {.anchor .takehome-slide}
+
+::: takehome
+1. Estimates are reliability-corrected
+2. Measurement models are explicit
+3. Assumptions are testable
+:::
+
+::: notes
+To summarize why SEM. First, SEM provide reliability-corrected correlation and regression estimates because measurement error is modeled explicitly. Second, measurement models are specified explicitly instead of assumed. Third, assumptions about the measurement structure can be tested instead of taken for granted. This is why the latent correlation φ = .60 from the opening slide is the more trustworthy estimate than the observed r = .42, which is attenuated by measurement error.
+:::
+
+## {.question-slide}
+
+### Check: explain to your neighbor
+
+Why is the latent correlation (φ = .60) more trustworthy than the observed correlation (r = .42)?
+
+::: {.fragment}
+Measurement error attenuates the observed correlation
+:::
+
+::: notes
+Presenter: this is a retrieval check instead of open Q&A; give the pairs 2 minutes, listen in on two or three pairs, then collect one good explanation in plenary.
+
+Participants put the core concept of the unit into their own words: attenuation by measurement error. ▸ The observed correlation of r = .42 is attenuated by measurement error, and the latent correlation of φ = .60 is corrected for it.
+:::

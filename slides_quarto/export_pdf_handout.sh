@@ -1,33 +1,26 @@
 #!/usr/bin/env bash
-# Phase D: export all rendered decks to PDF handouts via decktape.
-# decktape drives headless Chrome over a local HTTP server (file:// breaks
-# the OJS runtime, and reveal needs a server anyway). Slides print in their
-# final fragment state; uncounted static-fallback slides stand in for the
-# OJS demos; editable chrome is hidden via the navigator.webdriver hook in
-# assets/uzh-badge.html.
-# Usage: ./export_pdf_handout.sh [deck-basename ...]  (default: all 8 active decks)
+# Export the rendered session decks to PDF via headless Chrome
+# (tools/print_pdf.mjs; needs Node >= 22).
+#   handout: each slide followed by a page with its speaker notes
+#   slides:  one page per slide, final fragment state
+# Usage: ./export_pdf_handout.sh [program] [deck ...]
+#        ./export_pdf_handout.sh 2027-01            -> all decks of the program
+#        ./export_pdf_handout.sh 2027-01 d2-am      -> one deck
 set -euo pipefail
-cd "$(dirname "$0")"
-
-OUT="../_output/pdf_handout"
-SRV="../_output/slides_quarto"
-PORT=8123
+cd "$(dirname "$0")/.."
+PROGRAM="${1:-2027-01}"; shift || true
+SRC="_output/slides_quarto/sessions/$PROGRAM"
+OUT="_output/pdf_handout/$PROGRAM"
+NODE="${NODE:-$(command -v node)}"
 mkdir -p "$OUT"
-
-python3 -m http.server "$PORT" --directory "$SRV" >/dev/null 2>&1 &
-SERVER_PID=$!
-trap 'kill $SERVER_PID 2>/dev/null' EXIT
-sleep 1
 
 DECKS=("$@")
 if [ ${#DECKS[@]} -eq 0 ]; then
-  DECKS=(01_WhySEM_ModelSpecification 02_CFA_FactorStructures
-         03_ModelFitting_Evaluation 04_Mediation_Invariance_Troubleshooting
-         06_Assignment 07B_DAGs_CausalSEM 07C_OrdinalIndicators 07D_BayesianSEM)
+  DECKS=($(cd "$SRC" && ls *.html | sed 's/\.html$//'))
 fi
 
 for deck in "${DECKS[@]}"; do
   echo "== $deck"
-  decktape reveal --size 1280x720 --pause 500 \
-    "http://localhost:$PORT/$deck.html" "$OUT/$deck.pdf"
+  "$NODE" slides_quarto/tools/print_pdf.mjs "$SRC/$deck.html" "$OUT/${deck}_handout.pdf" --handout
+  "$NODE" slides_quarto/tools/print_pdf.mjs "$SRC/$deck.html" "$OUT/${deck}_slides.pdf"
 done

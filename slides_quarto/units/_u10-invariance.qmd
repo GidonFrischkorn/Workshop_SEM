@@ -1,0 +1,520 @@
+<!-- Unit 10: Measurement invariance. -->
+
+## Measurement invariance {.section-divider data-unit="10"}
+
+::: labels
+- Explain why groups need the same measurement
+- Test the four invariance levels in lavaan
+- Compare latent means across groups
+:::
+
+::: {.notes}
+Before you can meaningfully compare groups on a latent construct, you need to verify that the measurement works the same way in each group. This unit introduces the invariance hierarchy and how to test it in lavaan. We build up the hierarchy one level at a time across four slides. After this unit you can explain why groups need the same measurement, test the four invariance levels in lavaan, and compare latent means across groups.
+:::
+
+## Group comparisons assume the questionnaire measures the same construct {.vcenter .dg-fill}
+
+```{dot}
+//| label: fig-inv-question
+//| fig-cap: "The same one-factor model in two groups, with a question mark between them: is the measurement the same?"
+//| eval: true
+//| echo: false
+digraph invariance_q {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  gA [label="Group A", pos="1.5,3.0!", shape=plaintext];
+  gB [label="Group B", pos="6.5,3.0!", shape=plaintext];
+
+  FA [label="F", pos="1.5,2!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  a1 [label="x1", pos="0.5,0.5!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a2 [label="x2", pos="1.5,0.5!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a3 [label="x3", pos="2.5,0.5!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FA -> a1; FA -> a2; FA -> a3;
+
+  Q [label="=?", pos="4,1.5!", shape=plaintext, fontsize=28, fontcolor="#dc6800"];
+
+  FB [label="F", pos="6.5,2!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  b1 [label="x1", pos="5.5,0.5!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b2 [label="x2", pos="6.5,0.5!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b3 [label="x3", pos="7.5,0.5!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FB -> b1; FB -> b2; FB -> b3;
+}
+```
+
+::: {.notes}
+This is the motivating question for measurement invariance. Imagine you give the same anxiety questionnaire to two cultural groups. Can you actually compare their scores? Only if the questionnaire measures the same construct in the same way in both groups. The diagram shows the same CFA applied to two groups with a question mark between them: are these really the same measurement? This unit introduces the invariance hierarchy that answers this question systematically.
+:::
+
+## Different loadings or intercepts make groups incomparable {.vcenter}
+
+::: cards
+::: {.fragment}
+[loadings differ]{.verb}
+**The construct means something different in each group**
+:::
+
+::: {.fragment}
+[intercepts differ]{.verb}
+**Group means cannot be compared**
+:::
+:::
+
+::: {.notes}
+Measurement invariance is a prerequisite for meaningful group comparisons. ▸ If factor loadings differ across groups, the construct effectively means different things in each group: an item that is central to anxiety in one culture may be peripheral in another. ▸ If intercepts differ, even identical latent means would produce different observed scores, so you cannot compare latent means. These are the two key reasons why invariance testing is necessary before any cross-group comparison.
+:::
+
+## The measurement equation gains an intercept {.vcenter}
+
+::: {.formula-box data-tag="item"}
+$$X_1 = \tau_1 + \lambda_1 \cdot \eta + \varepsilon_1$$
+:::
+
+::: {.labels .fragment}
+- $\tau_1$: intercept, the expected item score when $\eta = 0$
+:::
+
+::: {.punch .fragment}
+Two groups can share loadings and still differ in intercepts.
+:::
+
+::: {.notes}
+One new symbol before the ladder: the intercept tau. So far every model was a claim about the covariance matrix, and the means were ignored. For group comparisons the means matter, so the measurement equation gets an intercept. ▸ Tau is a person's expected score on the item when their latent value is zero. ▸ Group comparisons need the means: two groups can share loadings and still differ in intercepts.
+:::
+
+## lavaan adds the mean structure with `~ 1` {.vcenter .code-md}
+
+```r
+# lavaan: intercepts with ~ 1
+model <- '
+  anx =~ a1 + a2 + a3
+  a1 ~ 1      # intercept of a1
+  anx ~ 1     # latent mean (fixed to 0
+              #   in the first group)
+'
+
+# or simply:
+cfa(model, data, group = "country",
+    meanstructure = TRUE)
+```
+
+::: {.caption-line .fragment}
+Each group needs a reference: the latent mean is fixed to 0 in group 1
+:::
+
+::: {.notes}
+lavaan adds the mean structure automatically when you use `group =`, or on request with `meanstructure = TRUE`; the operator is `~ 1`. ▸ Same scaling problem as on Day 1, now for location: the latent mean has no origin, so lavaan fixes it to 0 in the first group (`std.lv` fixes the variance) and estimates it in the others, as a difference relative to group 1. That difference is the payoff we are heading for.
+:::
+
+## Configural invariance: the same structure in both groups {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-inv-configural
+//| fig-cap: "Configural model: the same one-factor structure in groups A and B, with loadings estimated freely in each group."
+//| eval: true
+//| echo: false
+digraph configural {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext];
+
+  FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FA -> a1;
+  FA -> a2;
+  FA -> a3;
+  la1 [label=<λ<sub>1A</sub>>, pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.55, height=0.28, fontcolor="#1a2340"];
+  la2 [label=<λ<sub>2A</sub>>, pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.55, height=0.28, fontcolor="#1a2340"];
+  la3 [label=<λ<sub>3A</sub>>, pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.55, height=0.28, fontcolor="#1a2340"];
+
+  FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FB -> b1;
+  FB -> b2;
+  FB -> b3;
+  lb1 [label=<λ<sub>1B</sub>>, pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.55, height=0.28, fontcolor="#1a2340"];
+  lb2 [label=<λ<sub>2B</sub>>, pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.55, height=0.28, fontcolor="#1a2340"];
+  lb3 [label=<λ<sub>3B</sub>>, pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.55, height=0.28, fontcolor="#1a2340"];
+}
+```
+
+::: {.caption-line .fragment}
+Same factors, free parameters
+:::
+
+::: {.notes}
+Configural invariance is the baseline: the same factor structure exists in both groups, but all parameters (loadings, intercepts, residual variances) are freely estimated in each group. This tests whether the same construct exists at all. If configural invariance fails, the factor structure itself differs across groups and further comparison is meaningless. Notice that the loadings have different subscripts in each group (lambda-1-a versus lambda-1-b) because they are freely estimated. ▸ Same factors, free parameters.
+:::
+
+## Metric invariance: loadings are equal across groups {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-inv-metric
+//| fig-cap: "Metric model: loadings constrained equal across groups A and B."
+//| eval: true
+//| echo: false
+digraph metric {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext];
+
+  FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FA -> a1 [color="#dc6800", penwidth=2.2];
+  FA -> a2 [color="#dc6800", penwidth=2.2];
+  FA -> a3 [color="#dc6800", penwidth=2.2];
+  la1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#dc6800"];
+  la2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#dc6800"];
+  la3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#dc6800"];
+
+  FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FB -> b1 [color="#dc6800", penwidth=2.2];
+  FB -> b2 [color="#dc6800", penwidth=2.2];
+  FB -> b3 [color="#dc6800", penwidth=2.2];
+  lb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#dc6800"];
+  lb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#dc6800"];
+  lb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#dc6800"];
+
+  eq [label="λ =", pos="4,1.8!", shape=plaintext, fontsize=20, fontcolor="#dc6800"];
+}
+```
+
+::: {.caption-line .fragment}
+\+ Equal factor loadings
+:::
+
+::: {.notes}
+Metric invariance adds the constraint that factor loadings must be equal across groups. Notice the loadings now share the same label (lambda-1 in both groups, not lambda-1-a and lambda-1-b). This means a one-unit change in the latent factor produces the same change in the observed indicator in both groups. Metric invariance is required before you can compare regression coefficients or covariances across groups. Test by comparing fit to the configural model: if delta-CFI is less than .01, metric invariance holds. ▸ New constraint: equal factor loadings.
+:::
+
+## Scalar invariance: loadings and intercepts are equal {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-inv-scalar
+//| fig-cap: "Scalar model: loadings and intercepts constrained equal across groups A and B."
+//| eval: true
+//| echo: false
+digraph scalar {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext];
+
+  FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FA -> a1 [penwidth=2];
+  FA -> a2 [penwidth=2];
+  FA -> a3 [penwidth=2];
+  la1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  la2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  la3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  ta1 [label="τ₁", pos="0.3,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  ta2 [label="τ₂", pos="1.5,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  ta3 [label="τ₃", pos="2.7,0.2!", shape=plaintext, fontcolor="#dc6800"];
+
+  FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FB -> b1 [penwidth=2];
+  FB -> b2 [penwidth=2];
+  FB -> b3 [penwidth=2];
+  lb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  lb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  lb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  tb1 [label="τ₁", pos="5.3,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  tb2 [label="τ₂", pos="6.5,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  tb3 [label="τ₃", pos="7.7,0.2!", shape=plaintext, fontcolor="#dc6800"];
+
+  eq [label=<λ =, <font color="#dc6800">τ =</font>>, pos="4,1.8!", shape=plaintext, fontsize=18];
+}
+```
+
+::: {.caption-line .fragment}
+\+ Equal intercepts
+:::
+
+::: {.notes}
+Scalar invariance adds equal intercepts (tau) on top of equal loadings. This is the critical level for mean comparisons: if intercepts differ, a person with the same latent score would give different observed responses in the two groups, making mean comparisons meaningless. Most research aims for at least scalar invariance before comparing group means. This is the level that matters most in practice. ▸ New constraint: equal intercepts.
+:::
+
+## Strict invariance: residual variances are equal as well {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-inv-strict
+//| fig-cap: "Strict model: loadings, intercepts and residual variances constrained equal across groups A and B."
+//| eval: true
+//| echo: false
+digraph strict_inv {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  gA [label="Group A", pos="1.5,3.5!", shape=plaintext];
+  gB [label="Group B", pos="6.5,3.5!", shape=plaintext];
+
+  FA [label="F", pos="1.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  a1 [label="x1", pos="0.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a2 [label="x2", pos="1.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  a3 [label="x3", pos="2.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FA -> a1 [penwidth=2];
+  FA -> a2 [penwidth=2];
+  FA -> a3 [penwidth=2];
+  la1 [label="λ₁", pos="0.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  la2 [label="λ₂", pos="1.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  la3 [label="λ₃", pos="2.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  ta1 [label="θ₁", pos="0.3,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  ta2 [label="θ₂", pos="1.5,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  ta3 [label="θ₃", pos="2.7,0.2!", shape=plaintext, fontcolor="#dc6800"];
+
+  FB [label="F", pos="6.5,2.5!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
+  b1 [label="x1", pos="5.3,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b2 [label="x2", pos="6.5,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  b3 [label="x3", pos="7.7,0.8!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  FB -> b1 [penwidth=2];
+  FB -> b2 [penwidth=2];
+  FB -> b3 [penwidth=2];
+  lb1 [label="λ₁", pos="5.6,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  lb2 [label="λ₂", pos="6.78,1.65!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  lb3 [label="λ₃", pos="7.4,1.75!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.28, fontcolor="#1a2340"];
+  tb1 [label="θ₁", pos="5.3,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  tb2 [label="θ₂", pos="6.5,0.2!", shape=plaintext, fontcolor="#dc6800"];
+  tb3 [label="θ₃", pos="7.7,0.2!", shape=plaintext, fontcolor="#dc6800"];
+
+  eq [label=<λ =, τ =, <font color="#dc6800">θ =</font>>, pos="4,1.8!", shape=plaintext, fontsize=18];
+}
+```
+
+::: {.caption-line .fragment}
+\+ Equal residual variances
+:::
+
+::: {.notes}
+Strict invariance adds equal residual variances (theta) on top of loadings and intercepts. This means measurement precision is the same across groups. Strict invariance is the strongest level and is rarely achieved in practice, but it is required before you can directly compare observed (composite) scores across groups. In most applied research, scalar invariance is the target; strict invariance is a bonus. Each of these four slides has added exactly one constraint to the previous level, forming a visual staircase. ▸ New constraint: equal residual variances.
+:::
+
+## The configural model needs only a grouping variable {.vcenter .code-md}
+
+```r
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+
+# Configural (same structure)
+fit_config <- cfa(model, data = HS,
+                  group = "school")
+```
+
+::: {.caption-line .fragment}
+`group.equal` adds the next constraint
+:::
+
+::: {.notes}
+The lavaan interface is elegant: you only add `group.equal` arguments to progressively constrain parameters. The `group` argument specifies the grouping variable, and with nothing else the model is the configural one. ▸ From here, each model adds one more element to the `group.equal` vector.
+:::
+
+## Metric and scalar models add one `group.equal` entry each {.vcenter .code-md}
+
+```r
+# Metric (+ equal loadings)
+fit_metric <- cfa(model, data = HS,
+                  group = "school",
+                  group.equal = "loadings")
+
+# Scalar (+ equal intercepts)
+fit_scalar <- cfa(model, data = HS,
+                  group = "school",
+                  group.equal = c("loadings",
+                                  "intercepts"))
+```
+
+::: {.notes}
+Each successive model adds one more element to the `group.equal` vector: loadings for the metric model, then loadings and intercepts for the scalar model.
+:::
+
+## One LRT call compares all four models {.vcenter .code-md}
+
+```r
+# Strict (+ equal residual variances)
+fit_strict <- cfa(model, data = HS,
+                  group = "school",
+                  group.equal = c("loadings",
+                                  "intercepts",
+                                  "residuals"))
+
+# Compare all steps
+lavTestLRT(fit_config, fit_metric,
+           fit_scalar, fit_strict)
+```
+
+::: {.punch .fragment}
+The LRT is sensitive to N: a CFI drop under .01 keeps the constraints.
+:::
+
+[Cheung & Rensvold (2002)]{.src}
+
+::: {.notes}
+The strict model adds `"residuals"` to the `group.equal` vector. The `lavTestLRT` function then compares adjacent models using a likelihood ratio test. ▸ But the LRT is sensitive to sample size. The practical criterion is delta-CFI: if CFI drops by less than .01 between steps, the constraints are acceptable (Cheung and Rensvold, 2002). You can also check delta-RMSEA.
+:::
+
+## Scalar invariance gives a latent mean difference {.vcenter .code-md}
+
+```r
+# scalar model: loadings + intercepts equal,
+# latent means free in group 2 (0 in group 1)
+fit_scalar <- cfa(model, data = dat,
+                  group = "gender",
+                  group.equal = c("loadings",
+                                  "intercepts"))
+
+parameterEstimates(fit_scalar) |>
+  subset(op == "~1" & lhs %in% c("N", "E"))
+```
+
+::: {.punch .fragment}
+The latent mean difference is free of measurement error.
+:::
+
+::: {.notes}
+This is why the ladder exists. Once loadings and intercepts are equal, the latent mean of group 2 (group 1 is fixed to 0) is the mean difference on the construct, corrected for measurement error, with a standard error and a p-value. ▸ The output for group 2 reads: latent mean difference, its SE, and a test against 0, on the latent scale and free of measurement error. Standardize it by the pooled latent SD if you want a d-like effect size.
+:::
+
+## Each invariance level licenses one kind of comparison {.vcenter}
+
+::: pipeline
+::: {.fragment}
+**Configural**
+[same structure?]{}
+:::
+::: {.fragment}
+**Metric**
+[loadings, regressions]{}
+:::
+::: {.fragment .hl}
+**Scalar**
+[latent means]{}
+:::
+::: {.fragment}
+**Strict**
+[observed sum scores]{}
+:::
+:::
+
+::: {.fragment}
+::: callout-important
+Without scalar (or partial scalar) invariance, a latent-mean difference is uninterpretable.
+:::
+:::
+
+::: {.notes}
+Each rung licenses one kind of comparison; read the list with the students. ▸ Configural: does the same structure exist? ▸ Metric: loadings, correlations and regressions are comparable. ▸ Scalar: latent means are comparable. ▸ Strict: observed sum scores are comparable.
+
+▸ And the warning: if scalar invariance fails and you compare means anyway, you cannot tell a true difference from two items that simply work differently in one group, or an item that is simply easier in one group. Partial scalar invariance with at least two invariant intercepts per factor rescues the comparison; that is Exercise 7 Part C.
+:::
+
+## A failed step leads to partial invariance {.vcenter .dg-fill}
+
+```{dot}
+//| label: fig-inv-flow
+//| fig-cap: "Decision flow of the invariance tests: after each step, a CFI drop below .01 moves to the next level, otherwise the worst item is freed."
+//| eval: true
+//| echo: false
+digraph flowchart {
+  node [fontname="Source Sans Pro", fontsize=16, shape=box, style="rounded,filled",
+        color="#0028a5", fillcolor="#eef1f8", fontcolor="#0028a5", penwidth=2];
+  edge [fontname="Source Sans Pro", fontsize=16, color="#0028a5", fontcolor="#1a2340", penwidth=2, arrowsize=0.8];
+  rankdir=LR; bgcolor="transparent";
+
+  metric [label="Add metric\nconstraints"];
+  mtest [label="ΔCFI\n< .01?", shape=diamond, style=filled, color="#1a2340", fillcolor="white", fontcolor="#1a2340"];
+  scalar [label="Add scalar\nconstraints"];
+  stest [label="ΔCFI\n< .01?", shape=diamond, style=filled, color="#1a2340", fillcolor="white", fontcolor="#1a2340"];
+  holds [label="Scalar holds:\ncompare latent means", color="#0028a5", fillcolor="#0028a5", fontcolor="white"];
+  partial [label="Free worst item\n(partial invariance)", color="#dc6800", fillcolor="#fff4ea", fontcolor="#b55400"];
+
+  metric -> mtest;
+  mtest -> scalar [label=" Yes"];
+  mtest -> partial:w [label=" No", color="#dc6800"];
+  scalar -> stest;
+  stest -> holds [label=" Yes"];
+  stest -> partial:w [label=" No", color="#dc6800"];
+}
+```
+
+::: caption-line
+Starting point: the configural model already fits
+:::
+
+[Byrne, Shavelson & Muthén (1989)]{.src}
+
+::: {.notes}
+Full invariance rarely holds in practice. This flowchart shows the decision process. Start with the configural model, then add metric constraints and check delta-CFI. If it holds, proceed to scalar. If any step fails, use modification indices to identify the most problematic parameter, free it in one group, and retest. This is called partial invariance. Report which parameters were freed and why. Byrne, Shavelson, and Muthén (1989) introduced the concept: as long as most indicators are invariant, meaningful group comparisons are still possible. Free one constraint at a time and always justify theoretically.
+:::
+
+## Test invariance of three Big Five factors across gender {.exercise-slide .vcenter}
+
+::: {.exercise data-label="Exercise 7 · 45 min"}
+- Open `Exercise_07_MeasurementInvariance.R`
+- **A:** Big Five items (`psych::bfi`, N = 2800): Neuroticism, Extraversion, Agreeableness across **gender**, configural to strict
+- **B:** Which level fails? LRT vs. ΔCFI at N = 2800
+- **C:** Partial invariance with `lavTestScore()` + `group.partial`
+- **D:** The payoff: latent mean differences between women and men
+:::
+
+::: punch
+Each invariance level licenses a specific comparison: know which one you need.
+:::
+
+::: {.notes}
+Real questionnaire data, not the school example: three Big Five factors with four 6-point items each, men versus women. Expected results (MLR, FIML): the configural model fits only moderately (CFI about .89, RMSEA about .09; personality items, and Module C shows the ordinal treatment), metric invariance holds (LRT p about .45, delta-CFI 0), scalar fails clearly (delta-CFI -.008, LRT p < .001), and strict then holds relative to scalar. `lavTestScore` points at the N3 and E1 intercepts; freeing those two gives a partial-scalar model. Part D: with `std.lv = TRUE` the latent mean of the female group is a standardized difference: women are higher on Neuroticism (about +.2) and Agreeableness (about +.4). Two things to watch: E1 and E2 are reverse-keyed, so the sign of the E difference has to be read against the loadings; and at N = 2800 the LRT flags everything, so the delta-CFI discussion in Q7 is the important one. Takeaway: each invariance level licenses a specific comparison, so know which one you need.
+
+Presenter: walk around and help with the `lavTestScore` output; the .pXX. labels confuse people the first time.
+:::
+
+## Three ideas make up measurement invariance {.anchor .takehome-slide}
+
+::: takehome
+1. The ladder adds one constraint per level
+2. Scalar invariance allows mean comparison
+3. Partial invariance is the fallback
+:::
+
+::: {.notes}
+Consolidation: the ladder adds one constraint per level; each level licenses a specific kind of group comparison (metric: covariances and regressions, scalar: latent means, strict: observed scores); and when a level fails, freeing the worst item, with justification, preserves comparability.
+:::
+
+## {.question-slide}
+
+### Check: what is still allowed?
+
+Loadings are equal across groups, but two intercepts differ. Which comparisons are still valid, and which are not?
+
+::: {.fragment}
+Valid: covariances and regressions. Not valid: latent means, unless partial scalar invariance holds.
+:::
+
+::: {.notes}
+Retrieval check. ▸ With metric invariance, comparisons of covariances and regression coefficients across groups remain valid; latent mean comparisons are not, unless partial scalar invariance holds with the two offending intercepts freed and at least two invariant indicators per factor.
+:::

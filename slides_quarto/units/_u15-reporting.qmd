@@ -1,0 +1,73 @@
+<!-- Unit 15: Reporting SEM results. -->
+
+## Reporting SEM results {.section-divider data-unit="15"}
+
+::: labels
+- Write a methods section a reader can reproduce
+- Report fit and loadings completely
+- Order your results sensibly
+:::
+
+::: notes
+This unit covers how to report SEM results. The checklist below is also the grading rubric of the assignment.
+:::
+
+## A good results paragraph reports software, estimator, missing data and fit {.small}
+
+::: {.fragment fragment-index=1}
+> "A three-factor CFA with Working Memory Capacity (4 indicators), Updating (4 indicators), and Reasoning (4 indicators) was fitted using [maximum likelihood estimation in lavaan 0.7-2 (Rosseel, 2012)]{.fragment .highlight-blue fragment-index=3}. [Missing scores (145 participants with at least one missing task) were handled using full information maximum likelihood (FIML)]{.fragment .highlight-blue fragment-index=4}. Model fit was borderline, [$\chi^2$(51) = 435.01, p < .001, CFI = .922, TLI = .899, RMSEA = .077 [90% CI: .070, .083], SRMR = .052]{.fragment .highlight-blue fragment-index=5}. All [standardized factor loadings were significant and ranged from .37 to .83]{.fragment .highlight-blue fragment-index=6} (all ps < .001). The [correlation between WMC and Updating was r = .61 [95% CI: .56, .67]]{.fragment .highlight-blue fragment-index=7}, suggesting substantial but not complete overlap between these constructs."
+:::
+
+::: {.punch .fragment fragment-index=2}
+What elements do you notice?
+:::
+
+[Three-factor CFA of the assignment data (Exercise 9)]{.src}
+
+::: notes
+Before giving the checklist, let participants discover the elements themselves. This activates their analytical reading. ▸ The example paragraph appears. ▸ Ask: what elements do you notice? ▸ Then the highlights follow in order, one click each: software version and estimator, the missing data note, the fit indices with confidence interval, the loading range, and the factor correlation with its interval. The numbers are the real three-factor CFA on the assignment data, which you fit yourselves in Exercise 9. Note the honest verdict "borderline" (CFI .92, RMSEA .077): do not call this good fit.
+:::
+
+## Seven items make a complete methods section {.vcenter}
+
+::: labels
+1. **Software and version** reported
+2. **Estimator** specified (ML, MLR, Bayesian)
+3. **Missing data** handling described
+4. **Model specification** justified
+5. **Fit evaluation criteria** stated
+6. **Model comparison strategy** described
+7. **Sample size justification** provided
+:::
+
+::: notes
+Seven items for the methods section. Be specific: "lavaan 0.6-19 in R 4.4.0", not just "lavaan". Specify MLR if using robust SEs. State FIML vs. listwise. Describe which fit indices and thresholds you use. Sample size justification is increasingly expected by reviewers.
+:::
+
+## Results move from descriptives to the path diagram {.vcenter}
+
+::: pipeline
+::: {.fragment}
+**Descriptives**
+:::
+::: {.fragment}
+**Measurement model**
+:::
+::: {.fragment}
+**Model comparison**
+:::
+::: {.fragment}
+**Structural results**
+:::
+::: {.fragment}
+**Path diagram**
+:::
+:::
+
+::: callout-note
+Always report: χ²(df), *p*, CFI, RMSEA + 90% CI, SRMR
+:::
+
+::: notes
+Results follow a logical sequence. ▸ Start with descriptives. ▸ Then the measurement model: if it fails, structural results are uninterpretable. ▸ Then model comparison. ▸ Then structural results. ▸ Always include a path diagram. Whatever you report, give the fit as chi-square with its degrees of freedom, the p value, CFI, RMSEA with its 90% confidence interval, and SRMR.
+:::

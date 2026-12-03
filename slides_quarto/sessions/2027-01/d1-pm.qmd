@@ -1,0 +1,91 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 1 · Afternoon: CFA and factor structures"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+## The afternoon runs three units, from CFA to the assignment data {.session .vcenter}
+
+::: pipeline
+::: {}
+**CFA**
+[Exercise 2 · 45 min]{}
+:::
+::: {.muted}
+**Break**
+[15 min]{}
+:::
+::: {}
+**Beyond correlated factors**
+[Exercise 3 · 45 min]{}
+:::
+::: {}
+**Assignment data**
+[Exercise 4 · 30 min]{}
+:::
+:::
+
+::: notes
+Three units in order, each ending in an exercise: confirmatory factor analysis, alternative factor structures, and a first look at the assignment data. ▸ The CFA unit comes first, with Exercise 2. ▸ After a break, the second unit compares correlated, higher-order and bifactor structures, with Exercise 3. ▸ The last unit introduces the assignment data, with Exercise 4. Today focuses on specification and interpretation; tomorrow turns to estimation and fit. Because Exercises 2 and 3 compare models, the CFA unit ends with a one-slide reading guide to the fit indices; the full treatment follows on Day 2. The CFA unit also closes the loop with this morning: the model gives you the reliability that attenuated the observed correlation.
+
+Presenter: the exercise times add up to the afternoon. Keep the exercises, and cut input if time runs short.
+:::
+
+## By 16:00 you can fit, compare and question a CFA {.session .vcenter}
+
+::: {.labels .incremental}
+- Fit and read a CFA
+- Compute and interpret **ω**
+- Compare correlated, higher-order and bifactor structures
+- Recognise a model identified on paper but not by the data
+:::
+
+::: notes
+▸ Fit a CFA in lavaan and read its output. ▸ Compute and interpret omega as a reliability estimate. ▸ Compare correlated, higher-order and bifactor structures and say what each one claims. ▸ Recognise a model that is identified on paper but not by the data, the Heywood case announced this morning in the identification unit.
+:::
+
+{{< include ../../units/_u05-cfa.qmd >}}
+
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: notes
+Presenter: open questions on the CFA unit come before the break. After the break, we explore alternative factor structures beyond correlated factors.
+:::
+
+{{< include ../../units/_u06-factor-structures.qmd >}}
+
+{{< include ../../units/_u16a-assignment-data.qmd >}}
+
+## Day 1 tested factor structures and compared competing models {.session .vcenter}
+
+::: labels
+- CFA tests a specified factor structure
+- Correlated, higher-order, bifactor: competing hypotheses
+- Tomorrow: **fit evaluation**
+:::
+
+::: notes
+Wrap up Day 1. ▸ A CFA tests a factor structure. ▸ Competing structures are compared, and the Colom example showed that the fit indices can disagree about the same model, a lesson we return to tomorrow. ▸ Tomorrow we learn how to evaluate model fit properly (chi-square, CFI, RMSEA) and how to compare models formally. Today participants got a preview of the fit indices; tomorrow we see what they mean and when to trust them. The assignment data was introduced today, and Exercise 9 on Day 3 picks it up again.
+:::
+
+## {.question-slide .session}
+
+### Questions?
+
+::: notes
+Final questions before ending Day 1.
+
+Presenter: remind participants of any readings for tomorrow.
+:::

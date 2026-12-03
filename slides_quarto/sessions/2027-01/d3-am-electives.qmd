@@ -1,0 +1,76 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 3 · Morning: Elective modules"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+## Yesterday we fitted, compared and applied models {.session .vcenter}
+
+::: recap
+- ML estimation minimises the discrepancy
+- Fit indices: χ², RMSEA, CFI
+- Applied: mediation and invariance
+- **Today: two electives of your choice**
+:::
+
+::: notes
+Quick recap of Day 2. ▸ ML estimation minimises the discrepancy between implied and observed covariances. ▸ Fit indices (chi-square, RMSEA, CFI) tell us how well a model fits. ▸ We applied these tools in mediation and measurement invariance. ▸ Today the morning is flexible: participants choose two of three elective modules.
+:::
+
+## Three electives are on offer and you attend two {.session .vcenter}
+
+::: cards
+::: {}
+[Module B]{.verb}
+**Causal thinking**
+Bad controls · measurement error · DAGs
+:::
+::: {}
+[Module C]{.verb}
+**Ordinal indicators**
+Thresholds · polychoric correlations · WLSMV
+:::
+::: {}
+[Module D]{.verb}
+**Bayesian SEM**
+Prior × likelihood · diagnostics · LOO
+:::
+:::
+
+::: notes
+Each of the three modules is self-contained and fills one 75-minute slot, and participants attend two of them. They all build on the specification, CFA and fitting units of Days 1 and 2. Each module ends with an exercise: the causal-thinking and ordinal modules with an exercise of 35 minutes, the Bayesian module with Exercise 8 of 45 minutes. Reporting is covered in the assignment briefing this afternoon.
+:::
+
+## The two slots are 75 minutes each, with a break in between {.session .tbl-lg}
+
+| Slot            | Time          |
+|:----------------|:--------------|
+| Elective slot 1 | 09:00 – 10:15 |
+| Break           | 10:15 – 10:30 |
+| Elective slot 2 | 10:30 – 11:45 |
+
+::: notes
+Presenter: the slot times come from the program; check which two modules the group attends.
+:::
+
+{{< include ../../units/_u11-causal-sem.qmd >}}
+
+{{< include ../../units/_u12-ordinal.qmd >}}
+
+{{< include ../../units/_u13-bayesian-sem.qmd >}}
+
+## {.question-slide .session}
+
+### Questions before lunch?
+
+::: notes
+Open the floor for questions. Reporting is covered this afternoon, in the assignment briefing.
+:::

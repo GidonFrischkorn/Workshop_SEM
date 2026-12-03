@@ -1,0 +1,168 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 1 · Morning: Why SEM, specification, identification, lavaan"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+## Your instructor studies individual differences in cognition {.session .vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="35%"}
+![](../../images/portrait_gidon.jpg){.portrait width=220}
+:::
+
+::: {.column width="65%"}
+::: labels
+- **Gidon Frischkorn**
+- Psychology in Heidelberg
+- PhD on cognitive individual differences
+- Postdoc and Ambizione Fellow, Zürich
+:::
+:::
+::::
+
+::: notes
+Gidon studied psychology in Heidelberg, did his PhD on cognitive individual differences, and is now a postdoc and SNF Ambizione Fellow at the University of Zurich. His research focuses on individual differences in cognitive processes, advanced Bayesian methods, and mathematical modeling of cognition.
+
+Presenter: introduce yourself briefly.
+:::
+
+## Your goals and your R experience shape the examples {.session .editable .vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="55%"}
+::: labels
+- What do you want to learn?
+- How comfortable are you in R?
+- Which challenges do you expect?
+:::
+:::
+
+::: {.column width="45%"}
+::: {.editable}
+*Notes...*
+:::
+:::
+::::
+
+::: notes
+Go around the room and ask each participant for name, department, research topic, what they hope to learn, and their R comfort level. The notes area on the slide is editable, so key points can be collected there and used to tailor examples later in the workshop.
+
+Presenter: note the key points in the editable area.
+:::
+
+## Three days lead from specification to your own assignment {.session .vcenter}
+
+::: cards
+::: {}
+[Day 1]{.verb}
+**Specify and test**
+Why SEM · specification · CFA
+:::
+::: {}
+[Day 2]{.verb}
+**Fit and extend**
+Estimation · fit · mediation · invariance
+:::
+::: {}
+[Day 3]{.verb}
+**Choose and apply**
+Electives · reporting · assignment
+:::
+:::
+
+::: notes
+The workshop runs for three days with two sessions per day, 09:00 to 12:00 and 13:00 to 16:00. ▸ Day 1 covers the basics everyone needs: why SEM, specification, identification, lavaan syntax, CFA and alternative factor structures (Exercises 1 to 4). ▸ Day 2 covers how models are estimated and evaluated, then mediation and measurement invariance (Exercises 5 to 7). ▸ Day 3 starts with two of three elective modules, then troubleshooting, reporting and the assignment (Exercises 8 to 10). The assignment data is introduced already on the afternoon of Day 1.
+
+The three electives are causal thinking with SEM (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. Each participant chooses two.
+
+Presenter: the exact dates are still to be confirmed.
+:::
+
+## This morning runs four units, from why to lavaan {.session .vcenter}
+
+::: pipeline
+::: {}
+**Why SEM**
+[attenuation]{}
+:::
+::: {}
+**Specification**
+[diagram, equations, Σ]{}
+:::
+::: {}
+**Identification**
+[df and scaling]{}
+:::
+::: {}
+**lavaan**
+[syntax, simulation]{}
+:::
+:::
+
+::: notes
+Four units in order: why SEM is worth the effort, how to specify a model as a path diagram and as equations, how to decide whether the model can be estimated at all, and how to write it all in lavaan syntax. The morning contains a pencil exercise on path tracing, an exercise on implied covariances, and Exercise 1 (1A, then 1B and 1C).
+
+Presenter: Exercise 1 takes about 45 minutes. A 15-minute break sits between identification and lavaan syntax.
+:::
+
+## By noon you can explain, translate, trace and decide {.session .vcenter}
+
+::: {.labels .incremental}
+- **Explain** why an observed correlation understates a latent one
+- **Translate** between diagram, equations and lavaan
+- **Trace** a model-implied covariance in the diagram
+- **Decide** whether a model is identified
+:::
+
+::: notes
+Four things, said out loud so participants can check themselves at the take-home slides. ▸ Explain why an observed correlation understates a latent one. ▸ Translate between a path diagram, its equations and lavaan syntax. ▸ Derive a model-implied covariance from the diagram with the tracing rules. ▸ Decide whether a model is identified. Everything else this morning serves one of these four.
+:::
+
+{{< include ../../units/_u01-why-sem.qmd >}}
+
+{{< include ../../units/_u02-specification.qmd >}}
+
+{{< include ../../units/_u03-identification.qmd >}}
+
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: notes
+Presenter: after the break comes the practical part: the R syntax for everything discussed so far. Open questions on identification come before the break.
+:::
+
+{{< include ../../units/_u04-lavaan.qmd >}}
+
+## Three ideas carry the morning into the afternoon {.session .vcenter}
+
+::: labels
+- SEM corrects for unreliability
+- A model is a claim about **Σ**
+- lavaan: `=~` · `~~` · `~`
+:::
+
+::: notes
+Closing consolidation for the morning. ▸ Measurement error attenuates observed effects, and SEM models it away. ▸ A specified model is a falsifiable claim about the covariance matrix. ▸ Three lavaan operators express all of it. If participants keep only these three ideas, the afternoon CFA session has its foundation. The Heywood case from the identification unit, a model identified on paper but not by the data, returns in the CFA units this afternoon.
+:::
+
+## {.question-slide .session}
+
+### Questions?
+
+::: notes
+Final question break before participants work on the exercise independently.
+
+Presenter: make sure everyone knows where to find the exercise file and how to ask for help.
+:::

@@ -1,0 +1,528 @@
+---
+title: "SEM Workshop Design System"
+subtitle: "Reduced layout, teaching edition: every component on one slide"
+venue: "Reference deck · rules in slides_quarto/DESIGN.md"
+date: "December 2026"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+## How to read this deck {.session .vcenter}
+
+::: labels
+- Each component has its own slide, named in the title
+- The source of each slide is the snippet to copy
+- Rules: `slides_quarto/DESIGN.md`
+:::
+
+::: notes
+Wrapper slides (timetable, breaks, close) carry `.session`: no kicker, and the unit context resets.
+:::
+
+## Structural equation models {.section-divider data-unit="02"}
+
+::: labels
+- Specify a model as paths
+- Read a path diagram
+- Write it in lavaan syntax
+:::
+
+::: notes
+Unit divider: `{.section-divider data-unit="02"}`. The title becomes the kicker on every slide of the unit. The three labels say what participants can do after the unit.
+:::
+
+## A latent variable explains what its indicators share {.vcenter}
+
+::: labels
+- Kicker top left: unit, generated
+- Title: the slide's take-home sentence
+- Body: labels, a figure, or both
+:::
+
+::: {.punch .fragment}
+The conclusion comes last, in blue.
+:::
+
+[Bollen (1989), *Structural Equations with Latent Variables*, ch. 1]{.src}
+
+::: notes
+▸ The labels are on screen from the start. ▸ The punch line comes on the click.
+
+Full sentences live here: what you say, in the order of the clicks. The PDF handout prints these notes on their own page after the slide.
+:::
+
+## Path diagrams {.section-divider}
+
+::: notes
+Section divider inside a unit: no `data-unit`. From here the kicker reads "STRUCTURAL EQUATION MODELS · PATH DIAGRAMS".
+:::
+
+## Arrows point from cause to indicator {.vcenter .dg-fill}
+
+:::: {.columns .vcenter}
+::: {.column width="40%"}
+::: labels
+- **Ellipse**: latent
+- **Box**: observed
+- **Arrow**: regression
+- **Double arrow**: covariance
+:::
+:::
+
+::: {.column width="60%"}
+```{dot}
+//| label: fig-ref-cfa
+//| fig-cap: "One latent variable with three indicators"
+//| eval: true
+//| echo: false
+digraph cfa {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  Xi [label="ξ", pos="3.4,1!", shape=ellipse, width=1.0, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5", fontsize=20];
+  X1 [pos="1.4,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.4,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.4,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  e1 [label="ε₁", pos="0,2!", shape=plaintext];
+  e2 [label="ε₂", pos="0,1!", shape=plaintext];
+  e3 [label="ε₃", pos="0,0!", shape=plaintext];
+
+  l1 [label="λ₁", pos="2.5,1.78!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  l2 [label="λ₂", pos="2.45,1.22!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  l3 [label="λ₃", pos="2.5,0.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  Xi -> X1; Xi -> X2; Xi -> X3;
+}
+```
+:::
+::::
+
+::: notes
+`.vcenter` on the slide centres the body below the title band. `.columns .vcenter` centres the columns against each other. `.dg-fill` sizes the diagram by its column width.
+
+Graphviz: Source Sans Pro, node font ≥ 14 (edge-label nodes inherit 16 here), ink `#1a2340` for lines and text, blue `#0028a5` for the focal element, orange `#dc6800` for a highlight. Edge labels are white-filled offset nodes, never on the arrow.
+:::
+
+## A full-slide diagram gets a target height {.dg-lg}
+
+```{dot}
+//| label: fig-ref-mediation
+//| fig-cap: "Simple mediation model"
+//| eval: true
+//| echo: false
+digraph med {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340", shape=box, penwidth=1.2];
+  edge [color="#1a2340", arrowsize=0.7, fontname="Source Sans Pro", fontsize=15];
+  rankdir=LR; bgcolor="transparent";
+  X -> M [label=" a"];
+  M -> Y [label=" b"];
+  X -> Y [label=" c′", color="#dc6800", fontcolor="#dc6800"];
+}
+```
+
+::: caption-line
+Indirect effect = *a* × *b*
+:::
+
+::: notes
+`.dg-xl` (nothing below), `.dg-lg` (one line below), `.dg-md` (shares the slide with code or a table), `.dg-sm` (inset). Never set fig-width/fig-height on a `{dot}` cell. `.caption-line` replaces centred `style=` paragraphs.
+:::
+
+## A full SEM splits into a measurement and a structural part {.vcenter}
+
+::: concept
+::: whole
+[the whole]{.verb}
+**Full SEM**
+[one model, one fit]{}
+:::
+
+::: parts
+::: {}
+[measurement]{.verb}
+**Latent → indicators**
+[loadings, residuals]{}
+:::
+
+::: {.fragment}
+[structure]{.verb}
+**Latent → latent**
+[regressions, covariances]{}
+:::
+:::
+:::
+
+::: notes
+▸ The whole first. ▸ Then the second part.
+
+`.concept`: the whole in solid blue on top, its parts in shaded boxes below, joined by tree lines without arrowheads (composition, not a sequence). Two to four parts; `.hl`, `.bad`, `.muted` work on parts. Replaces the Sept 2026 `.hex-cluster`.
+:::
+
+## Cards set parallel items side by side {.vcenter}
+
+::: cards
+::: {}
+[ML]{.verb}
+**Continuous, normal**
+
+Default estimator
+:::
+
+::: {}
+[MLR]{.verb}
+**Continuous, non-normal**
+
+Robust standard errors
+:::
+
+::: {.hl}
+[WLSMV]{.verb}
+**Ordinal**
+
+Unit 11
+:::
+:::
+
+::: notes
+`.cards`: two to four parallel items with no hierarchy, in the same rounded, shaded boxes as the pipeline. `.hl` marks the one to look at; `.muted` and `.bad` exist too. For a concept and its parts use `.concept`.
+:::
+
+## A workflow reads left to right {.vcenter}
+
+::: pipeline
+::: {}
+**Specify**
+[paths, constraints]{}
+:::
+::: {}
+**Identify**
+[df ≥ 0, scale]{}
+:::
+::: {.hl}
+**Estimate**
+[ML, MLR, WLSMV]{}
+:::
+::: {}
+**Evaluate**
+[χ², CFI, RMSEA]{}
+:::
+::: {.muted}
+**Report**
+[JARS-Quant]{}
+:::
+:::
+
+::: {.pipeline-result .fragment}
+The same five steps in every unit: **specify** before you **estimate**.
+:::
+
+::: notes
+`.pipeline` replaces `.hexes` and `.hexes-stagger`: rounded, shaded step boxes, arrows from border to border. `.hl` is the current step, `.muted` is out of scope today, `.bad` a step that goes wrong.
+:::
+
+## A vertical workflow runs top to bottom {.vcenter .dg-md}
+
+:::: {.columns .vcenter}
+::: {.column width="45%"}
+::: {.pipeline .vertical}
+::: {}
+**Fit the model**
+:::
+::: {.bad}
+**Misfit**
+[CFI = .88]{}
+:::
+::: {.hl}
+**Check the specification**
+:::
+:::
+:::
+
+::: {.column width="55%"}
+```{dot}
+//| label: fig-ref-workflow
+//| fig-cap: "Workflow drawn in Graphviz with the pipeline step style"
+//| eval: true
+//| echo: false
+digraph flow {
+  node [fontname="Source Sans Pro", fontsize=16, shape=box, style="rounded,filled",
+        color="#0028a5", fillcolor="#eef1f8", fontcolor="#0028a5", penwidth=2,
+        width=2.2, height=0.6];
+  edge [color="#0028a5", penwidth=2, arrowsize=0.8];
+  rankdir=TB; bgcolor="transparent"; nodesep=0.5; ranksep=0.45;
+  spec [label="Specify"];
+  fit  [label="Fit"];
+  eval [label="Evaluate"];
+  rev  [label="Revise", color="#dc6800", fillcolor="#fff4ea", fontcolor="#b55400"];
+  spec -> fit -> eval;
+  eval -> rev [color="#dc6800"];
+  rev:e -> spec:e [color="#dc6800", style=dashed, constraint=false];
+}
+```
+:::
+::::
+
+::: notes
+`.pipeline .vertical` for a short top-to-bottom flow. Workflows drawn in Graphviz use the same step style: `shape=box, style="rounded,filled"`, blue line on blue tint, orange for the highlighted step. Curved edges between boxes use compass ports (`rev:e -> spec:e`), so they meet a straight side, not a rounded corner. Rounded filled boxes mean process steps only: observed variables in path diagrams stay plain rectangles.
+:::
+
+## Chips, stats and pills label without sentences {.vcenter}
+
+:::: {.columns}
+::: column
+[estimators]{.chip-label}
+
+::: chips
+[ML]{} [MLR]{} [WLSMV]{.hl} [Bayes]{.muted}
+:::
+
+[the CFA in unit 4]{.chip-label}
+
+::: stats
+::: stat
+**301**
+[children]{}
+:::
+::: stat
+**9**
+[tests]{}
+:::
+::: stat
+**3**
+[factors]{}
+:::
+:::
+:::
+
+::: column
+::: labels
+- [prior]{.pill .prior} × [likelihood]{.pill .likelihood} ∝ [posterior]{.pill .posterior}
+- Unpublished? [preprint]{.status}
+- Unsourced? [source needed]{.needed}
+:::
+:::
+::::
+
+[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
+
+## The model is one equation {.vcenter}
+
+::: {.formula-box data-tag="CFA"}
+$$\Sigma(\theta) = \Lambda \Phi \Lambda^\top + \Theta$$
+:::
+
+::: {.formula-pair .fragment}
+::: {.formula-box data-tag="free"}
+$\lambda_1, \lambda_2, \lambda_3$
+:::
+::: {.formula-box data-tag="fixed"}
+$\lambda_1 = 1$
+:::
+:::
+
+::: notes
+`.formula-box` with `data-tag` for the pill; `.lg` for one big equation. `.formula-pair` for two side by side. MathML only: write `\text{Normal}`, avoid `\mathcal{}`.
+:::
+
+## lavaan syntax mirrors the diagram {.code-lg}
+
+```{r}
+#| eval: false
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit <- cfa(model, data = HolzingerSwineford1939)
+```
+
+::: caption-line
+`=~` reads "is measured by"
+:::
+
+::: notes
+`.code-lg` (≤ 8 lines) or `.code-md` (9–12 lines) on the slide shrink-wraps the code card. Longer: `#| class-source: code-small`, or split the slide.
+:::
+
+## Read three lines of the output, not all of it
+
+```{.console}
+lavaan 0.6-19 ended normally after 35 iterations
+
+  Estimator                                         ML
+  Number of observations                           301
+
+Model Test User Model:
+  Test statistic                                85.306
+  Degrees of freedom                                24
+  P-value (Chi-square)                           0.000
+```
+
+::: {.labels .fragment}
+- [χ²(24) = 85.3, *p* < .001]{.fit-poor}: exact fit rejected
+:::
+
+::: notes
+`.console` for printed R output (lavaan summaries): white card, grey rule. Replaces the dark raw-HTML console of the Sept 2026 deck 03.
+:::
+
+## Fit indices have conventional cut-offs {.vcenter}
+
+[RMSEA]{.threshold-label}
+
+::: threshold
+[< .05 close]{.good w=5} [.05–.08 fair]{.ok w=3} [.08–.10 mediocre]{.meh w=2} [> .10 poor]{.poor w=2}
+:::
+
+[CFI]{.threshold-label}
+
+::: threshold
+[< .90 poor]{.poor w=4} [.90–.95]{.ok w=4} [≥ .95 good]{.good w=4}
+:::
+
+::: {.labels .fragment}
+- RMSEA = .092: [mediocre]{.fit-acceptable}
+- CFI = .931: [acceptable]{.fit-acceptable}
+- SRMR = .065: [good]{.fit-good}
+:::
+
+[Hu & Bentler (1999); MacCallum et al. (1996)]{.src}
+
+::: notes
+`.threshold` bars and the `.fit-good/-acceptable/-poor` verdicts. `w=` gives each band its share of the axis, so the widths follow the value ranges; every band names its range and its label, so the scale never relies on colour alone. The palette runs blue (good) to red (poor) without a red-green pair. Numbers on this slide are illustrative for the reference deck only.
+:::
+
+## A booktabs table carries the comparison {.tbl-lg}
+
+| Model        |   χ² | df |  CFI | RMSEA |
+|:-------------|-----:|---:|-----:|------:|
+| One factor   | 312.3| 27 | .677 |  .187 |
+| Three factor |  85.3| 24 | .931 |  .092 |
+
+: Two CFA models of the same nine tests {tbl-colwidths="[40,15,15,15,15]"}
+
+[Illustrative values]{.src}
+
+::: notes
+Tables: ink header rule, thin row rules, no fill. `.tbl-lg` for short tables on their own slide. Captions are hidden on screen; put the essentials in `.src`.
+:::
+
+## A figure builds in stages {.vcenter}
+
+```{r}
+#| label: fig-ref-rmsea
+#| fig-cap: "RMSEA of a one- and a three-factor model"
+#| eval: true
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.2
+library(ggplot2)
+d <- data.frame(model = c("1 factor", "3 factors"), rmsea = c(.187, .092))
+ggplot(d, aes(model, rmsea)) +
+  geom_col(width = 0.5, fill = wk_colors[["blue"]]) +
+  geom_hline(yintercept = .08, colour = wk_colors[["orange"]], linewidth = 1) +
+  labs(x = NULL, y = "RMSEA") +
+  theme_workshop()
+```
+
+[Illustrative values; line at .08]{.src}
+
+::: notes
+ggplot: `theme_workshop()` and `wk_colors` from `R/_common.R`, sourced in the deck's setup chunk. For a staged build, draw every stage at the same size and stack them in `::: {.r-stack .build}` with `.fragment` on stages 2+.
+:::
+
+## Fit the two-factor model to the bfi data {.exercise-slide .vcenter}
+
+::: {.exercise data-label="Exercise 3 · 20 min"}
+- Open `exercises/Exercise_03_CFA.R`
+- Specify the two-factor model
+- Compare it with the one-factor model
+:::
+
+::: callout-tip
+## If you are stuck
+The solution file is `exercises/solutions/Exercise_03_CFA_solution.R`.
+:::
+
+::: notes
+Exercise slide: tinted background, orange bar, the task in `.exercise` with `data-label`. Quarto callouts render in the simple, quiet style: note (blue), important (orange), tip (grey).
+:::
+
+## {.question-slide}
+
+### Check: which matrix carries the loadings?
+
+::: {.fragment}
+Λ (Lambda)
+:::
+
+::: notes
+Retrieval check: `## {.question-slide}` + `### Check: …`. Answer on the click.
+:::
+
+## Not every misfit is a wrong model
+
+::: do-dont
+::: {}
+[follow]{.verb}
+Report χ², df, CFI, RMSEA, SRMR
+:::
+::: {.dont}
+[resist]{.verb}
+Freeing residual covariances until CFI ≥ .95
+:::
+:::
+
+::: callout-important
+Modification indices are hypotheses, not fixes.
+:::
+
+::: recap
+- Recap list in grey
+- **The open question in ink**
+:::
+
+## Fit is evidence, not proof {.anchor .claim-slide}
+
+::: thesis-sub
+Unit take-home or opening claim: a blue anchor slide
+:::
+
+## Keep these from the unit {.anchor .takehome-slide}
+
+::: takehome
+1. Draw the model before you code it
+2. Identification before estimation
+3. Fit indices are evidence, not verdicts
+:::
+
+::: notes
+`.anchor .takehome-slide` closes a unit: at most three lines.
+:::
+
+## Back-up: the RMSEA formula {.backup}
+
+$$\text{RMSEA} = \sqrt{\frac{\max(\chi^2 - df, 0)}{df\,(N-1)}}$$
+
+::: notes
+`.backup`: grey "Backup" kicker instead of the accent bar; no unit kicker. Backups sit after the unit's take-home.
+:::
+
+## Day 2 · morning {.session}
+
+| Time        | Unit                          |
+|:------------|:------------------------------|
+| 09:00–10:15 | 06 Estimation & identification |
+| 10:15–10:30 | Break                         |
+| 10:30–12:00 | 07 Model fit                  |
+
+::: notes
+Session wrapper slide (`.session`): timetable, breaks, close. Lives in `sessions/<program>/<deck>.qmd`, never in a unit.
+:::

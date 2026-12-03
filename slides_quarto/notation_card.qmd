@@ -3,16 +3,14 @@ title: "SEM notation card"
 subtitle: "Introduction to Structural Equation Modeling in R · one page to keep next to the keyboard"
 format:
   html:
-    theme: default
-    css: fonts.css
+    theme: [default, theme/handout.scss]
+    css: theme/fonts.css
     toc: false
     page-layout: full
     embed-resources: true
 execute:
   echo: false
 ---
-
-::: {style="font-family: 'Source Sans Pro', sans-serif;"}
 
 ## Symbols (Bollen's notation, used on all slides)
 
@@ -60,5 +58,3 @@ $\chi^2(df)$ and $p$ · CFI (≥ .95 good, ≥ .90 acceptable) · RMSEA with 90%
 ## Comparing models
 
 Nested: `lavTestLRT(fit_restricted, fit_free)`. Not nested: AIC / BIC (lower is better). Any claim you can write as a restriction (equal paths, a zero path, equal loadings across groups) is a nested comparison.
-
-:::

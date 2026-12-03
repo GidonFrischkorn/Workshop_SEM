@@ -1,0 +1,340 @@
+<!-- Unit 07: Estimation. -->
+
+## Estimation {.section-divider data-unit="07"}
+
+::: labels
+- Say what ML minimises
+- Choose an estimator
+- Handle missing data
+:::
+
+::: notes
+This unit covers how a specified model is fitted to data: what estimation minimises, which estimator fits which kind of data, and how missing data are handled. Sample size follows in the model-fit unit, once the chi-square test and its noncentrality are on the table.
+:::
+
+## Excellent fit indices do not make a model good {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="50%"}
+```{.console}
+lavaan 0.7-3 ended normally after 34 iterations
+
+Model Test User Model:
+  Test statistic              21.053
+  Degrees of freedom              24
+  P-value (Chi-square)         0.636
+
+CFI                            1.000
+RMSEA                          0.000
+```
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+```{.console}
+Variances:
+             Estimate Std.Err z-value
+  .item_3      -0.192   0.113  -1.707
+
+Warning: some estimated ov variances
+         are negative
+```
+:::
+:::
+::::
+
+::: notes
+▸ The fit indices come first. Ask the room: "Good model?" Let participants say "great fit". ▸ Then the second output appears: a Heywood case, a negative variance estimate. Fit indices alone are not enough to call a model good. The same example returns in unit 08 (Heywood cases). The output is real: a simulated 3 × 3 CFA, N = 150 (script `R/demo_heywood.R`).
+
+Presenter: let the room answer before you click.
+:::
+
+## Model parameters predict a covariance pattern {.vcenter}
+
+::: labels
+- Loadings $\lambda_1 = 0.7$, $\lambda_2 = 0.8$, factor variance $\phi = 1.0$
+:::
+
+::: {.formula-box .fragment data-tag="implied"}
+$\text{Cov}(X_1, X_2) = \lambda_1 \cdot \lambda_2 \cdot \phi = 0.7 \times 0.8 \times 1.0 = 0.56$
+:::
+
+::: {.labels .fragment}
+- All predictions together: the implied covariance matrix $\Sigma(\theta)$
+:::
+
+::: {.punch .fragment}
+Estimation finds $\theta$ so that $\Sigma(\theta)$ matches the observed $S$.
+:::
+
+[Bollen (2026), ch. 3–5]{.src}
+
+::: notes
+This is the conceptual bridge from model specification to model fitting. Every model implies a specific pattern of covariances, and each element of the implied covariance matrix is a function of the model parameters.
+
+▸ Take loadings of 0.7 and 0.8 and a factor variance of 1.0. ▸ The covariance between the two indicators of the same factor equals the product of their loadings times the factor variance: 0.7 × 0.8 × 1.0 = 0.56. ▸ The full set of such predictions is the implied covariance matrix Σ(θ). ▸ Model fitting is the process of finding parameter values that make these predictions match the observed data S as closely as possible.
+
+This is the core insight from Bollen (2026, Chapters 3–5).
+:::
+
+## Fitting makes the implied matrix match the observed one {.dg-md}
+
+::: {.formula-box .fragment data-tag="fitting problem"}
+Find $\theta$ such that $\Sigma(\theta) \approx S$
+:::
+
+```{dot}
+//| label: fig-fitting-problem
+//| fig-cap: "The implied covariance matrix Sigma(theta) is compared with the observed matrix S by minimising a discrepancy"
+//| eval: true
+//| echo: false
+digraph fitting {
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340", shape=box, penwidth=1.5];
+  edge [color="#1a2340", penwidth=1.5, arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+
+  implied [label="Σ(θ)\nModel-implied\ncovariance matrix\n\n  ?    ?    ?  \n  ?    ?    ?  \n  ?    ?    ?  ",
+           pos="0,0!", width=2.2, height=1.6, color="#0028a5", fontcolor="#0028a5"];
+  minimize [label="Minimize\ndiscrepancy", pos="4.4,0!", width=1.5, height=0.7,
+            color="#dc6800", fontcolor="#b55400", penwidth=2];
+  observed [label="S\nObserved\ncovariance matrix\n\n.82  .45  .31\n.45  .71  .28\n.31  .28  .65",
+            pos="8.8,0!", width=2.2, height=1.6];
+
+  l1 [label="depends on θ", pos="2.2,0.42!", shape=plaintext, fixedsize=true, width=1.2, height=0.3];
+  l2 [label="compare to data", pos="6.6,0.42!", shape=plaintext, fixedsize=true, width=1.4, height=0.3];
+
+  implied -> minimize;
+  minimize -> observed;
+}
+```
+
+::: {.punch .fragment}
+The parameters $\theta$ are chosen to minimise the discrepancy.
+:::
+
+::: notes
+The core idea of model fitting: we have an observed covariance matrix from the data and a model that predicts what that matrix should look like.
+
+▸ The goal is to find parameters θ such that the implied matrix Σ(θ) approximates the observed matrix S. In the diagram, the implied matrix depends on θ and is compared to the data through a discrepancy that is minimised. ▸ The parameters θ (loadings, variances, covariances) are chosen to minimise the discrepancy between implied and observed. This is an optimisation problem: find the loadings, variances and covariances that make the implied matrix as close as possible to the observed matrix.
+:::
+
+## ML is the default discrepancy function {.vcenter}
+
+| Method | Abbreviation | Description |
+|:---------------------------|:--:|:------------------|
+| Unweighted Least Squares | ULS | Simplest approach |
+| Generalized Least Squares | GLS | Scale independent |
+| **Maximum Likelihood** | **ML** | **lavaan default** |
+
+::: {.callout-important .fragment}
+Non-normal data: **MLR**. Ordinal or binary data: **WLSMV** via `ordered = TRUE`.
+:::
+
+[Bollen (2026), ch. 7]{.src}
+
+::: notes
+▸ Present the three methods briefly and emphasise ML as the default. ULS is the simplest approach, but it cannot produce a chi-square test and is not scale-independent. GLS and ML are both scale-independent and testable. ▸ ML is the standard in SEM. For non-normal data use MLR, robust ML with robust standard errors and a scaled chi-square. For ordinal or binary data with fewer than five categories use WLSMV via `ordered = TRUE` in lavaan (see Bollen, 2026, Ch. 7).
+:::
+
+## ML searches for Σ(θ) that looks like S {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="58%"}
+```{r}
+#| label: fig-implied-vs-observed
+#| fig-cap: "Observed correlation matrix S and model-implied matrix Sigma(theta) of the nine Holzinger-Swineford tests under a three-factor model"
+#| eval: true
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.2
+suppressMessages({library(lavaan); library(ggplot2)})
+hs_fit <- cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+              data = HolzingerSwineford1939, std.lv = TRUE)
+S  <- cov2cor(lavInspect(hs_fit, "sampstat")$cov)
+Sg <- cov2cor(fitted(hs_fit)$cov)
+mk <- function(m, lab) {
+  d <- as.data.frame(as.table(m)); names(d) <- c("row", "col", "value"); d$panel <- lab; d
+}
+dd <- rbind(mk(S, "Observed  S"), mk(Sg, "Model-implied  Σ(θ)"))
+dd$panel <- factor(dd$panel, levels = c("Observed  S", "Model-implied  Σ(θ)"))
+dd$row <- factor(dd$row, levels = rev(paste0("x", 1:9)))
+ggplot(dd, aes(col, row, fill = value)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = ifelse(row == col, "", sub("^(-?)0", "\\1", sprintf("%.2f", value)))), size = 4.2) +
+  scale_fill_gradient2(low = wk_colors[["orange"]], mid = "white", high = wk_colors[["blue"]],
+                       midpoint = 0, limits = c(-0.2, 1)) +
+  facet_wrap(~panel) +
+  coord_equal() +
+  labs(x = NULL, y = NULL) +
+  theme_workshop(base_size = 12) +
+  theme(legend.position = "none", panel.grid = element_blank(),
+        strip.text = element_text(face = "bold"))
+```
+:::
+
+::: {.column width="42%"}
+::: {.labels .incremental}
+- The model turns its parameters into a full matrix $\Sigma(\theta)$
+- Estimation moves $\theta$ until $\Sigma(\theta)$ is close to $S$
+- Residual $S - \Sigma(\theta)$: misfit you can *see*
+:::
+:::
+::::
+
+[Holzinger & Swineford (1939) data, `lavaan::HolzingerSwineford1939`]{.src}
+
+::: notes
+No formula on the slide, on purpose. Left: the observed correlation matrix of the nine Holzinger-Swineford tests; right: what the fitted three-factor model implies.
+
+▸ The model turns its parameters into a full covariance matrix Σ(θ). ▸ Estimation moves θ until Σ(θ) is as close to S as the model allows. Estimation is the search for parameter values that make the right panel look as much like the left panel as the model's structure allows, and the structure is restrictive: within a block the implied correlations are products of two loadings, across blocks products of two loadings and a factor correlation (see path tracing in the unit on path diagrams). ML defines "as much like" through the likelihood: it finds the θ under which the observed data are most probable, which for multivariate normal data is equivalent to minimising $F_{\text{ML}} = \log|\Sigma(\theta)| + \text{tr}(S\,\Sigma(\theta)^{-1}) - \log|S| - p$. ML measures "close" in a way that weights each element by how precisely it is known. Participants never need that expression; they need the picture: two matrices, one gap. ▸ What remains is the residual S − Σ(θ): misfit you can see. The gap is what the next unit quantifies, globally with chi-square and the fit indices and locally with the residual map element by element.
+:::
+
+## ML assumes normal, interval-scaled data {.vcenter}
+
+::: labels
+- **Multivariate normality** assumed
+- **Interval or ratio scale** required
+:::
+
+::: {.cards .compare .fragment}
+::: {}
+[violated?]{.verb}
+**MLR**
+
+Robust SEs, scaled $\chi^2$
+:::
+
+::: {}
+[or]{.verb}
+**Bootstrap**
+
+No distributional assumptions for SEs
+:::
+
+::: {}
+[ordinal]{.verb}
+**≥ 5 levels**
+
+ML is approximately fine
+:::
+:::
+
+::: notes
+▸ ML assumes multivariate normality and an interval or ratio scale. In practice, psychological data are often somewhat non-normal. ▸ If normality is violated, use `estimator = "MLR"`: robust ML with a scaled chi-square and robust standard errors. Or use bootstrapping, which needs no distributional assumptions for the standard errors. With five or more ordinal levels, ML works reasonably well. For categorical data (binary or ordinal with few levels), use WLSMV instead.
+:::
+
+## The estimator follows the data type {.vcenter}
+
+| Your indicators | Estimator | lavaan | Report |
+|:---|:---|:---|:---|
+| continuous, roughly normal | ML | default | $\chi^2$, CFI, RMSEA, SRMR |
+| continuous, skewed or heavy-tailed | MLR | `estimator = "MLR"` | `.scaled` / `.robust` versions |
+| ordinal, ≥ 5 categories, mild skew | MLR is acceptable | `estimator = "MLR"` | as above |
+| ordinal, ≤ 4 categories, binary, ceiling/floor | WLSMV on polychorics | `ordered = TRUE` | `.scaled` versions; thresholds |
+| small N, boundary estimates, prior knowledge | Bayesian (blavaan) | `bcfa()` / `bsem()` | PPp, LOO/WAIC, credible intervals |
+
+::: {.callout-note .fragment}
+Missing data: `missing = "fiml"` with ML or MLR. WLSMV needs pairwise deletion or imputation.
+:::
+
+::: notes
+Everything about estimators on one slide, so participants have one place to look. The decision follows the data type, not the fit you would like. ML is the default and fine for continuous, roughly normal indicators. MLR keeps the ML estimates and repairs the standard errors and the chi-square when normality fails. For most questionnaire data with five or more categories this is the workhorse, and there is no cost to using it by default. Fewer categories, binary items, or strong ceilings call for the threshold model with WLSMV (Module C). Bayesian estimation is the topic of Module D and earns its keep in three situations: small samples, boundary estimates such as negative variances, and genuine prior information. The report column matters: whatever you choose, report the fit statistics that belong to that estimator.
+
+▸ Missing data are handled with `missing = "fiml"` under ML or MLR (see the missing-data slide); WLSMV needs pairwise deletion or imputation.
+:::
+
+## lavaan fits a model with a few key arguments {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="40%"}
+::: {.labels .incremental}
+- `cfa()` or `sem()`
+- `missing = "fiml"` recommended
+- Raw data, or covariance matrix + N
+:::
+:::
+
+::: {.column width="60%"}
+```r
+fit <- sem(model, data,
+  std.lv    = TRUE,     # standardize LVs
+  estimator = "ML",     # or "MLR", "GLS"
+  missing   = "fiml"    # handle missing data
+)
+```
+:::
+::::
+
+::: {.punch .fragment}
+FIML uses all available data: no listwise deletion.
+:::
+
+::: notes
+Show the key arguments. ▸ `cfa()` or `sem()` fit the model. ▸ `missing = "fiml"` is recommended: it uses all available data rather than deleting cases with any missing values. ▸ The input is either raw data or a covariance matrix plus N. `std.lv = TRUE` standardises the latent variables, and the `estimator` argument selects the discrepancy function. ▸ FIML stands for Full Information Maximum Likelihood and handles missing data without listwise deletion.
+
+If someone asks how large N must be: the model-fit unit answers that with a power analysis, after the chi-square test. Rules of thumb such as five observations per parameter are not a justification.
+:::
+
+## FIML fixes missing data only if gaps depend on observed variables {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="58%"}
+```r
+fit <- cfa(model, data = dat,
+           missing = "fiml")
+
+# who is missing what?
+colSums(is.na(dat[, items]))
+lavInspect(fit, "coverage")  # pairwise N
+
+# make MAR more plausible:
+# add variables that predict missingness
+library(semTools)
+fit_aux <- cfa.auxiliary(
+  model, data = dat,
+  aux = c("age", "site"))
+```
+:::
+
+::: {.column width="42%"}
+::: {.labels .incremental}
+- **Listwise deletion**: biased unless missing completely at random
+- **FIML**: every case contributes what it has
+- Assumes **missing at random** (MAR)
+- **Auxiliary variables** make MAR more credible
+:::
+
+::: {.stats .fragment}
+::: stat
+**145**
+[of 1280 participants miss at least one task]{}
+:::
+:::
+:::
+::::
+
+[Bollen (2026), ch. 2.5]{.src}
+
+::: notes
+A switch on the previous slide deserves a slide of its own. Without `missing = "fiml"`, lavaan drops every participant with a single missing score.
+
+▸ Listwise deletion, the default without `missing =`, throws away every case with one gap and is unbiased only if the gaps are missing completely at random. ▸ FIML keeps everybody: the likelihood is built case by case from whatever each case has. ▸ This is unbiased under the weaker assumption that missingness depends on observed variables only (MAR): the gaps may depend on the observed variables, not on the missing value itself. ▸ Auxiliary variables are things that predict who is missing, like age or site; semTools adds them with `cfa.auxiliary()` without putting them in the model. They make the MAR assumption more credible. Two practical moves: check the coverage matrix so you know where the gaps are, and include auxiliary variables.
+
+▸ In the assignment data, 145 of 1280 participants miss at least one task. Participants say what they assumed. What FIML cannot fix: gaps that depend on the missing value itself (a participant who skips the hardest task because they would score low). Bollen (2026, Chapter 2.5) covers the taxonomy; for the assignment the requirement is simply that participants name their assumption.
+:::
+
+## {.question-slide}
+
+### Check: one sentence
+
+What quantity does ML estimation minimize, and between which two matrices?
+
+::: {.fragment}
+The discrepancy $F$ between $\Sigma(\theta)$ and $S$.
+:::
+
+::: notes
+Retrieval check. ▸ ML minimises the discrepancy F between the model-implied covariance matrix Sigma(theta) and the observed covariance matrix S. Participants who can state this own the conceptual core of estimation; everything else (estimators, fit indices) builds on it.
+
+Presenter: give one minute, then take open questions before fit evaluation.
+:::

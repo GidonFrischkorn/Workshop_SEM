@@ -1,0 +1,31 @@
+# January 2027 workshop: three days, two 3-hour sessions per day (09-12, 13-16).
+# Room: BIN 1-D-22 (construction at AND). Exact dates: [to confirm].
+# Each session is one deck in sessions/2027-01/<deck>.qmd that includes its
+# units (units/_uNN-*.qmd). Unit 16 (assignment) is split across two sessions.
+program: 2027-01-workshop
+format: "3 days x 2 sessions"
+sessions:
+  - deck: d1-am
+    slot: "Day 1, 09:00-12:00"
+    units: [u01-why-sem, u02-specification, u03-identification, u04-lavaan]
+    exercises: ["Pencil exercise (path tracing)", "Structural equations", "Ex 1A", "Ex 1B+C"]
+  - deck: d1-pm
+    slot: "Day 1, 13:00-16:00"
+    units: [u05-cfa, u06-factor-structures, u16a-assignment-data]
+    exercises: ["Ex 2", "Ex 3", "Ex 4"]
+  - deck: d2-am
+    slot: "Day 2, 09:00-12:00"
+    units: [u07-estimation, u08-model-fit]
+    exercises: ["Ex 5"]
+  - deck: d2-pm
+    slot: "Day 2, 13:00-16:00"
+    units: [u09-mediation, u10-invariance]
+    exercises: ["Ex 6", "Ex 7 (psych::bfi, by gender)"]
+  - deck: d3-am-electives
+    slot: "Day 3, 09:00-12:00: two of three electives, 09:00-10:15 and 10:30-11:45"
+    units: [u11-causal-sem, u12-ordinal, u13-bayesian-sem]
+    exercises: ["Ex OM_B", "Ex OM_C", "Ex 8"]
+  - deck: d3-pm
+    slot: "Day 3, 13:00-16:00"
+    units: [u14-troubleshooting, u15-reporting, u16b-assignment-briefing]
+    exercises: ["Ex 9", "Ex 10 (independent work)", "Student presentations"]

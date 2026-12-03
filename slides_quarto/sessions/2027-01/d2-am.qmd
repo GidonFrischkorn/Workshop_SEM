@@ -1,0 +1,97 @@
+---
+title: "Introduction to Structural Equation Modeling in R"
+subtitle: "Day 2 · Morning: Estimation and model fit"
+venue: "BIN 1-D-22, Universität Zürich"
+date: "January 2027"
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+source(here::here("slides_quarto/R/_common.R"))
+```
+
+## Yesterday we specified models and tested factor structures {.session .vcenter}
+
+::: recap
+- Path diagrams and equations
+- CFA tests factor structures
+- Assignment: 3 constructs, 4 indicators each
+- **Today: how are models fitted, and how good are they?**
+:::
+
+::: notes
+Quick recap of Day 1. ▸ We specified models as path diagrams and equations. ▸ A CFA tests a factor structure. ▸ The assignment data has three constructs with four indicators each. ▸ The open question for today: how are such models fitted to data, and how do we decide whether they are any good?
+:::
+
+## This morning runs two units, estimation and model fit {.session .vcenter}
+
+::: pipeline
+::: {}
+**Estimation**
+[what ML minimises]{}
+:::
+::: {.muted}
+**Break**
+[15 min]{}
+:::
+::: {}
+**Model fit**
+[Exercise 5]{}
+:::
+:::
+
+::: notes
+Two units in order. ▸ Estimation covers how a specified model is fitted to data. ▸ After a break, the model-fit unit covers how to evaluate fit, how to compare models, and how to check individual parameters. The morning ends with Exercise 5, where participants fit, evaluate and compare models.
+
+Presenter: Exercise 5 takes about 45 minutes. Never cut the exercise or the checks.
+:::
+
+## By noon you can read fit and justify a sample size {.session .vcenter}
+
+::: {.labels .incremental}
+- Say what ML minimises, without a formula
+- Read global **and** local fit
+- Explain why cut-offs are not laws
+- Justify a sample size
+:::
+
+::: notes
+▸ Say what maximum likelihood minimises without writing down a formula. ▸ Read global and local fit. ▸ Explain why fit cut-offs are not laws. ▸ Justify a sample size for a latent-variable model.
+:::
+
+{{< include ../../units/_u07-estimation.qmd >}}
+
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: notes
+Presenter: open questions on estimation come before the break. After the break, the model-fit unit picks up the example from the estimation unit again (the Heywood case).
+:::
+
+{{< include ../../units/_u08-model-fit.qmd >}}
+
+## Fit is read globally and locally, judged by conventions, planned by N {.session .vcenter}
+
+::: labels
+- ML minimises the **discrepancy**
+- Read **global and local** fit
+- Cut-offs are **conventions**, not laws
+- Justify **N** by power and precision
+:::
+
+::: notes
+End-of-morning summary. ▸ ML estimation finds the parameters that minimise the discrepancy between the implied and the observed covariance matrix; no formula needed. ▸ Read fit globally and locally: the indices summarise the misfit, the residuals show where it sits, and the parameter estimates must be plausible, as the Heywood case showed. ▸ Cut-offs are conventions, not laws: chi-square grows with N, and the approximate indices come with rules of thumb that are context dependent. ▸ Justify N by power or precision for your own model; loadings and reliability drive the answer. For comparing models use the likelihood-ratio test for nested models and AIC and BIC otherwise. The Bayesian module on Day 3 returns to improper solutions.
+:::
+
+## {.question-slide .session}
+
+### Questions before lunch?
+
+::: notes
+Final questions before lunch.
+:::

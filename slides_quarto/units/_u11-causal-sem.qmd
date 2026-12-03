@@ -1,0 +1,345 @@
+<!-- Unit 11: Causal thinking with SEM. -->
+
+## Causal thinking with SEM {.section-divider data-unit="11"}
+
+::: labels
+- Explain why a regression coefficient is capped by reliability
+- Read a DAG and decide what to control for
+- Say what SEM can and cannot claim about causation
+:::
+
+::: notes
+This module is about what an arrow leaves out. The first half shows that regression is a special case of SEM in which every variable is assumed to be measured perfectly, and what happens to the coefficients when that assumption fails. The second half introduces Directed Acyclic Graphs (DAGs), which give rules for what to control for, and asks when SEM can support a causal claim.
+:::
+
+## An arrow is a causal assumption, not a finding {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-causal-question
+//| fig-cap: "A single-headed arrow from X to Y with a question mark"
+//| eval: true
+//| echo: false
+digraph causal_q {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340", shape=box, width=0.8, height=0.5, penwidth=1.2];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  X [pos="1,1!"];
+  Y [pos="4,1!"];
+  X -> Y;
+  qm [label="?", pos="2.5,1.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.3, fontsize=20, fontcolor="#dc6800"];
+}
+```
+
+::: {.punch .fragment}
+Causal claim or statistical convenience?
+:::
+
+[Bollen (2026), Myth 1]{.src}
+
+::: notes
+This is the central question of the module. A single-headed arrow in a path diagram can mean two different things: (1) a causal assumption, X causes Y, or (2) a predictive or descriptive relationship.
+
+▸ In SEM the arrows represent causal assumptions that the researcher puts in, not conclusions from data. This is Bollen's Myth 1: SEM does not derive causality from associations.
+:::
+
+## Regression is SEM without measurement error {.vcenter .dg-lg}
+
+```{dot}
+//| label: fig-regression-sem
+//| fig-cap: "Regression with observed variables next to a full SEM with latent variables"
+//| eval: true
+//| echo: false
+digraph reg_sem {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  reglab [label="Regression (all observed)", pos="2.4,3.4!", shape=plaintext, fontcolor="#7f7f7f"];
+  X1a [label="X₁", pos="0.5,1!", shape=box, penwidth=1.2];
+  X2a [label="X₂", pos="0.5,2.5!", shape=box, penwidth=1.2];
+  Ya [label="Y", pos="3,1.75!", shape=box, penwidth=1.2];
+  ea [label="ε", pos="4.5,1.75!", shape=plaintext];
+  X1a -> Ya;
+  X2a -> Ya;
+  ba1 [label="β₁", pos="1.75,1.12!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.3];
+  ba2 [label="β₂", pos="1.75,2.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.3];
+  ea -> Ya;
+  X1a -> X2a [dir=both, style=bold];
+
+  semlab [label="Full SEM (latent variables)", pos="7.9,3.4!", shape=plaintext, fontcolor="#7f7f7f"];
+  LX1 [label="ξ₁", pos="6,2.5!", shape=ellipse, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  LX2 [label="ξ₂", pos="6,1!", shape=ellipse, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  LY [label="η", pos="9,1.75!", shape=ellipse, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  eL [label="ζ", pos="10.5,1.75!", shape=plaintext];
+  LX1 -> LY;
+  LX2 -> LY;
+  bb1 [label="β₁", pos="7.5,2.35!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.3];
+  bb2 [label="β₂", pos="7.5,1.12!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.3];
+  eL -> LY;
+  LX1 -> LX2 [dir=both, style=bold];
+}
+```
+
+::: {.punch .fragment}
+Same structure, different assumptions about measurement error
+:::
+
+[Bollen (2026), sect. 3.2]{.src}
+
+::: notes
+Bollen (2026, Section 3.2) shows that multiple regression is a special case of SEM. On the left is standard regression, where X₁, X₂ and Y are all observed. On the right is the full SEM with latent variables.
+
+▸ The structural relationships are identical, with the same beta coefficients. The difference is that regression assumes the variables are measured perfectly, whereas SEM can include measurement models to account for error. When measurement is perfect, both give identical results.
+:::
+
+## Regression assumes every variable is measured without error {.vcenter}
+
+::: {.labels .incremental}
+- All variables measured **without error**
+- Reliability = 1.0 for every predictor
+- Reliability < 1.0: coefficients **biased**
+:::
+
+[Bollen (2026), ch. 1, sect. 3.9, p. 4]{.src}
+
+::: notes
+This is the critical insight from Bollen (2026, Chapter 1 and Section 3.9). ▸ Regression implicitly assumes perfect measurement. ▸ Put differently, it assumes a reliability of 1.0 for all predictors. ▸ When this assumption is violated, and it almost always is in psychology, the coefficients are biased. The bias is typically toward zero (attenuation), but it can go in either direction. Worse, measurement error in one predictor can bias the coefficients of other predictors, even perfectly measured ones.
+
+Bollen puts it this way: "Ignoring measurement errors in explanatory variables typically biases estimates to an unknown degree, and this bias can spread to explanatory variables without measurement error" (Bollen, 2026, p. 4).
+:::
+
+## Measurement error shrinks the coefficient by the reliability {.vcenter}
+
+::: formula-pair
+::: {.formula-box data-tag="true model"}
+$Y = \beta \cdot \xi + \zeta$
+:::
+::: {.formula-box data-tag="what we estimate"}
+$Y = \beta^* \cdot X + \varepsilon$
+:::
+:::
+
+::: {.formula-box data-tag="attenuation" .fragment}
+$$\beta^* = \beta \cdot \text{reliability}(X)$$
+:::
+
+::: {.punch .fragment}
+Reliability = 0.7: the coefficient is attenuated by 30%
+:::
+
+[[source needed]{.needed}]{.src}
+
+::: notes
+The attenuation formula shows exactly how measurement error biases regression coefficients. The true model regresses Y on the true, latent predictor ξ. What we estimate regresses Y on the measured predictor X, where X = ξ + δ, that is, the true score plus measurement error.
+
+▸ The OLS estimate beta-star equals the true beta multiplied by the reliability of X. ▸ If reliability is 0.7, which is typical for many psychological measures, the coefficient is 30% too small. This is not a minor nuance: it can completely change substantive conclusions about effect sizes, the relative importance of predictors, and mediation effects.
+:::
+
+## Measurement models separate true signal from error {.vcenter .dg-md}
+
+```{dot}
+//| label: fig-sem-correction
+//| fig-cap: "Latent regression of eta on xi with three indicators each"
+//| eval: true
+//| echo: false
+digraph sem_correction {
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  LX [label="ξ", pos="1,2!", shape=ellipse, penwidth=1.5, fontsize=20];
+  LY [label="η", pos="5,2!", shape=ellipse, penwidth=1.5, fontsize=20];
+  zeta [label="ζ", pos="6.5,2!", shape=plaintext];
+
+  X1 [label="X₁", pos="0,0.5!", shape=box, penwidth=1.2];
+  X2 [label="X₂", pos="1,0.5!", shape=box, penwidth=1.2];
+  X3 [label="X₃", pos="2,0.5!", shape=box, penwidth=1.2];
+
+  Y1 [label="Y₁", pos="4,0.5!", shape=box, penwidth=1.2];
+  Y2 [label="Y₂", pos="5,0.5!", shape=box, penwidth=1.2];
+  Y3 [label="Y₃", pos="6,0.5!", shape=box, penwidth=1.2];
+
+  e1 [label="ε₁", pos="0,-0.5!", shape=plaintext];
+  e2 [label="ε₂", pos="1,-0.5!", shape=plaintext];
+  e3 [label="ε₃", pos="2,-0.5!", shape=plaintext];
+  e4 [label="ε₄", pos="4,-0.5!", shape=plaintext];
+  e5 [label="ε₅", pos="5,-0.5!", shape=plaintext];
+  e6 [label="ε₆", pos="6,-0.5!", shape=plaintext];
+
+  LX -> LY [penwidth=2, color="#0028a5"];
+  bu [label="β (unbiased)", pos="3,2.4!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=1.3, height=0.3, fontcolor="#0028a5"];
+  zeta -> LY;
+  LX -> X1; LX -> X2; LX -> X3;
+  LY -> Y1; LY -> Y2; LY -> Y3;
+  e1 -> X1; e2 -> X2; e3 -> X3;
+  e4 -> Y1; e5 -> Y2; e6 -> Y3;
+}
+```
+
+::: {.punch .fragment}
+Error is modelled away, so β is unbiased
+:::
+
+::: notes
+SEM corrects attenuation bias by building measurement models. Instead of regressing Y on X, both measured with error, we regress the latent eta on the latent xi. The measurement models handle the error separation.
+
+▸ The structural coefficient beta is now estimated at the latent level, free from measurement error bias. This is the same logic as the latent correlation example from the earlier unit, and Bollen's point from Chapter 1 that measurement error acts like an unobserved confounder is what links this half of the module to the DAG half: both are about what the arrows leave out.
+:::
+
+## Path diagrams carry parameters, DAGs only causal direction {.vcenter .tbl-lg}
+
+|            | SEM path diagram                              | DAG                         |
+|:-----------|:----------------------------------------------|:----------------------------|
+| Variables  | observed and latent                           | any                         |
+| Arrows     | parameters (λ, β); double-headed = correlation | causal direction only       |
+| Form       | explicit functional form                      | no parametric assumptions   |
+| Errors     | error terms included                          | no error terms shown        |
+
+[Bollen (2026), sect. 4.10, fn. 5, p. 12]{.src}
+
+::: notes
+Bollen (2026, Section 4.10 and footnote 5 on p. 12) discusses the relationship between path diagrams and DAGs. Path diagrams were the precursors to DAGs: Sewall Wright developed them in the 1920s. Both use directed arrows to represent assumed causal relationships.
+
+The key differences are these. (1) DAGs are nonparametric, so they do not specify functional forms or parameters. (2) In DAGs, curved double-headed arrows specifically mean a common cause (a confounder), not just any association; the SEM path diagram uses double-headed arrows for correlations and has no such restriction. (3) Path diagrams distinguish latent from observed variables and show error terms; DAGs typically do not.
+:::
+
+## A DAG says what to adjust for and what to leave alone {.vcenter .dg-md}
+
+:::: {.columns .vcenter}
+::: {.column width="55%"}
+```{dot}
+//| label: fig-dag-example
+//| fig-cap: "DAG with a confounder C, a mediator M, a treatment X and an outcome Y"
+//| eval: true
+//| echo: false
+digraph dag_example {
+  node [fontname="Source Sans Pro", fontsize=16, shape=box, color="#1a2340", fontcolor="#1a2340", penwidth=1.2];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  X [label="Treatment\n(X)", pos="1,2!", color="#0028a5", fontcolor="#0028a5"];
+  Y [label="Outcome\n(Y)", pos="5,2!", color="#0028a5", fontcolor="#0028a5"];
+  C [label="Confounder\n(C)", pos="3,3.5!"];
+  M [label="Mediator\n(M)", pos="3,0.5!"];
+
+  X -> M -> Y;
+  X -> Y;
+  C -> X; C -> Y;
+}
+```
+:::
+
+::: {.column width="45%"}
+::: {.labels .incremental}
+- **Confounder** C: adjust for it
+- **Mediator** M: do not adjust (total effect)
+- **Collider**: adjusting creates bias
+:::
+:::
+::::
+
+[Bollen (2026), ch. 1]{.src}
+
+::: notes
+DAGs provide rules for deciding what to control for. ▸ Confounders create spurious associations and must be adjusted for to estimate X → Y. ▸ Mediators transmit the effect and must not be adjusted for if you want the total effect. ▸ Colliders, which are variables caused by both X and Y, create associations when conditioned on, even when none existed: adjusting creates bias. This is the "bad controls" problem from Bollen (2026, Ch. 1), which the next slide formalises.
+:::
+
+## Controlling for a collider biases the coefficient {.vcenter .dg-fill}
+
+```{dot}
+//| label: fig-collider
+//| fig-cap: "Controlling for the collider Y2 biases the X1 to Y1 coefficient; not controlling leaves it unbiased"
+//| eval: true
+//| echo: false
+digraph collider {
+  node [fontname="Source Sans Pro", fontsize=16, shape=box, color="#1a2340", fontcolor="#1a2340", penwidth=1.2];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line;
+  bgcolor="transparent";
+
+  wronglab [label="Controlling for Y₂ (wrong)", pos="2,3.4!", shape=plaintext, fontcolor="#c53030"];
+  X1a [label="X₁", pos="1,1!"];
+  Y1a [label="Y₁", pos="3,1!"];
+  Y2a [label="Y₂", pos="2,2.5!", penwidth=2.2, color="#c53030", fontcolor="#c53030"];
+  X1a -> Y1a;
+  bi [label="biased", pos="2,0.6!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.8, height=0.3, fontcolor="#c53030"];
+  X1a -> Y2a; Y1a -> Y2a;
+
+  rightlab [label="Not controlling for Y₂ (correct)", pos="7,3.4!", shape=plaintext, fontcolor="#0028a5"];
+  X1b [label="X₁", pos="6,1!"];
+  Y1b [label="Y₁", pos="8,1!"];
+  Y2b [label="Y₂", pos="7,2.5!"];
+  X1b -> Y1b [penwidth=2, color="#0028a5"];
+  ub [label="unbiased", pos="7,0.6!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.9, height=0.3, fontcolor="#0028a5"];
+  X1b -> Y2b; Y1b -> Y2b;
+}
+```
+
+::: {.punch .fragment}
+Y₂ is a collider: conditioning on it opens a spurious path
+:::
+
+[Bollen (2026), ch. 1]{.src}
+
+::: notes
+This formalises the example from Bollen (2026, Ch. 1) using DAG terminology. When both X₁ and Y₁ cause Y₂, Y₂ is a collider on the path X₁ → Y₂ ← Y₁. By default this path is blocked.
+
+▸ But when you control for the collider, that is, when you add Y₂ to the regression, you open the path and create a spurious association between X₁ and Y₁. This is why adding Y₂ biased the coefficient: it is not a confounder, it is a collider. DAGs give us clear rules to distinguish the two.
+:::
+
+## SEM tests causal assumptions, it does not prove them {.vcenter}
+
+::: {.labels .incremental}
+1. **Specification** encodes causal assumptions
+2. **Overidentification tests** check consistency with data
+3. Data **cannot prove** causation, only reject models
+4. Strongest: SEM plus experiment, time order or domain knowledge
+:::
+
+[Bollen & Pearl (2013), p. 309; Bollen (2026), sect. 1.4.1]{.src}
+
+::: notes
+Bollen (2026, Section 1.4.1) is clear that researchers input causal assumptions. ▸ The model specification encodes causal assumptions, not conclusions. ▸ Overidentification tests check whether the data are consistent with them. ▸ The data can be consistent or inconsistent with those assumptions, but consistency does not prove causation, because multiple models can fit equally well; data can only reject inconsistent models. ▸ The strongest causal evidence combines SEM with experimental design (randomized treatment), temporal ordering (longitudinal data) and strong domain knowledge.
+
+In the words of Bollen and Pearl: "SEM is an inference engine that takes in two inputs, qualitative causal assumptions and empirical data, and derives two logical consequences" (Bollen & Pearl, 2013, p. 309).
+:::
+
+## Exercise: what the arrows leave out {.exercise-slide .vcenter}
+
+::: {.exercise data-label="Exercise · 35 min"}
+- Open `Exercise_OM_B_CausalThinking.R`
+- **A** Attenuation: OLS vs. SEM at three reliabilities
+- **B** The "bad controls" DAG, `adjustmentSets()`
+- **C** The collider simulation, with and without Y₂
+- **D** Translate the DAG into a lavaan SEM
+- Bonus: a second, perfectly measured predictor
+:::
+
+::: {.punch .fragment}
+Reliability caps the coefficient, the DAG decides the controls.
+:::
+
+::: notes
+Task A: simulate X → Y (β = 0.5) at reliability .5, .7 and .9, and compare OLS on scale means with the SEM. Task B: draw the Bollen (2026) "bad controls" example as a DAG and run `adjustmentSets()`. Task C: simulate the collider, with a regression that includes Y₂ and one that leaves it out. Task D: translate the DAG into a lavaan SEM with measurement models. Bonus: add a second, perfectly measured predictor and ask whether its coefficient stays unbiased. Time: about 35 minutes.
+
+Part A is the attenuation simulation (formerly Exercise 1 Part D): OLS on scale means is biased by the reliability of X, SEM recovers the true coefficient. Parts B to D formalise the causal reasoning: draw DAGs, identify adjustment sets, see the collider bias in a simulation, and connect the DAG to the SEM specification. The bonus shows Bollen's subtler point that error in one predictor biases the coefficient of another, perfectly measured predictor.
+
+▸ Takeaway: reliability caps the coefficient and the DAG decides the controls, both before you touch the data.
+:::
+
+## Keep these from the unit {.anchor .takehome-slide}
+
+::: takehome
+1. Measurement error caps β
+2. DAGs pick the controls
+3. Data test consistency, not causation
+:::
+
+::: notes
+Three points to keep. Regression is SEM with perfect measurement assumed; when reliability is below one the coefficient is capped, and SEM removes the cap by modelling the error. Path diagrams and DAGs both originated with Wright but diverged: DAGs are nonparametric and give us rules to decide what to control for. SEM is a tool for testing whether data are consistent with causal assumptions, not for proving causation.
+:::

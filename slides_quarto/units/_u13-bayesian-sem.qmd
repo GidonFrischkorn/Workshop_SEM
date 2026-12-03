@@ -1,0 +1,433 @@
+<!-- Unit 13: Bayesian SEM. -->
+
+## Bayesian SEM {.section-divider data-unit="13"}
+
+::: labels
+- Explain prior × likelihood → posterior
+- Fit and diagnose a Bayesian CFA
+- Choose LOO/WAIC over a Bayes factor when priors are vague
+:::
+
+::: notes
+We now move from frequentist to Bayesian estimation. The key question is: what changes, what stays the same, and when should you choose one over the other?
+:::
+
+## The same model gives a negative variance under ML but not under Bayes {.vcenter}
+
+::: {.fragment}
+[Frequentist (ML)]{.chip-label}
+
+```{.console}
+Variances:
+                   Estimate  Std.Err  z-value
+    .item3          -0.024    0.031   -0.774
+```
+
+[Negative variance: impossible]{.fit-poor}
+:::
+
+::: {.fragment}
+[Bayesian (blavaan)]{.chip-label}
+
+```{.console}
+Variances:
+                   Estimate  Post.SD  95% CI
+    .item3           0.038    0.021   [0.006, 0.084]
+```
+
+[Proper positive estimate]{.fit-good}
+:::
+
+::: {.punch .fragment}
+What changed?
+:::
+
+::: notes
+This is the hook. Both outputs come from the same model and data. ▸ The frequentist solution produces an impossible negative variance. ▸ The Bayesian solution, with a prior constraining variances to be positive, gives a sensible result. ▸ So what changed? This question motivates the entire Bayesian section.
+:::
+
+## Bayes returns a distribution of plausible values, ML a point estimate {.vcenter}
+
+::: cards
+::: {.fragment}
+[Frequentist (ML)]{.verb}
+**Point estimate + CI**
+
+"What value maximizes the likelihood?"
+:::
+
+::: {.fragment}
+[Bayesian]{.verb}
+**Full posterior**
+
+"What values are plausible?"
+:::
+:::
+
+::: {.formula-box data-tag="Bayes" .fragment}
+$$P(\theta | D) \propto P(D | \theta) \cdot P(\theta)$$
+:::
+
+::: notes
+▸ The frequentist approach gives a point estimate with a confidence interval: a single best estimate plus error bars, answering "what value maximizes the likelihood?" ▸ The Bayesian approach gives the full posterior distribution, the entire distribution of plausible values, answering "what values are plausible?" ▸ Bayes' rule says that the posterior is proportional to the likelihood times the prior. With large samples and weak priors, both approaches converge.
+:::
+
+## The posterior combines the prior with the likelihood {.vcenter}
+
+::: {.labels .incremental}
+- [Prior $P(\theta)$]{.pill .prior} belief before the data
+- [Likelihood $P(D|\theta)$]{.pill .likelihood} the data's contribution, as in ML
+- [Posterior $P(\theta|D)$]{.pill .posterior} belief after the data
+:::
+
+::: {.punch .fragment}
+[prior]{.pill .prior} × [likelihood]{.pill .likelihood} → [posterior]{.pill .posterior}
+:::
+
+::: notes
+There are three components. ▸ The prior encodes the belief before seeing the data: a wide or flat prior is vague, a narrow prior is informative. blavaan's defaults are uninformative. ▸ The likelihood is the data's contribution, the same function as in ML; larger samples give a sharper likelihood. ▸ The posterior is the updated belief after the data: the more data, the more the posterior is dominated by the likelihood. ▸ Prior times likelihood gives the posterior.
+:::
+
+## With more data, the posterior follows the likelihood {.vcenter}
+
+:::: {.columns .vcenter}
+::: {.column width="32%"}
+```{ojs}
+//| eval: true
+//| echo: false
+viewof priorMu = Inputs.range([-2, 2], {value: 0, step: 0.1, label: "Prior Mean"})
+viewof priorSigma = Inputs.range([0.1, 5], {value: 1, step: 0.1, label: "Prior SD"})
+viewof N = Inputs.range([5, 500], {value: 50, step: 5, label: "Sample Size (N)"})
+```
+:::
+
+::: {.column width="68%"}
+```{ojs}
+//| eval: true
+//| echo: false
+{
+  const trueMean = 0.6;
+  const likeSigma = 2 / Math.sqrt(N);
+
+  // Posterior (conjugate normal-normal)
+  const postPrec = 1/(priorSigma**2) + 1/(likeSigma**2);
+  const postMu = (priorMu/(priorSigma**2) + trueMean/(likeSigma**2)) / postPrec;
+  const postSigma = Math.sqrt(1/postPrec);
+
+  // Generate x values
+  const xMin = Math.min(priorMu - 3*priorSigma, trueMean - 3*likeSigma, postMu - 3*postSigma);
+  const xMax = Math.max(priorMu + 3*priorSigma, trueMean + 3*likeSigma, postMu + 3*postSigma);
+  const xs = d3.range(xMin, xMax, (xMax-xMin)/200);
+
+  function dnorm(x, mu, sigma) {
+    return Math.exp(-0.5*((x-mu)/sigma)**2) / (sigma * Math.sqrt(2*Math.PI));
+  }
+
+  const data = xs.flatMap(x => [
+    {x, y: dnorm(x, priorMu, priorSigma), dist: "Prior"},
+    {x, y: dnorm(x, trueMean, likeSigma), dist: "Likelihood"},
+    {x, y: dnorm(x, postMu, postSigma), dist: "Posterior"}
+  ]);
+
+  return Plot.plot({
+    style: {fontSize: "16px", background: "transparent"},
+    marks: [
+      Plot.line(data, {x: "x", y: "y", stroke: "dist", strokeWidth: 2.5}),
+      Plot.ruleY([0])
+    ],
+    color: {domain: ["Prior", "Likelihood", "Posterior"],
+            range: ["#7f7f7f", "#dc6800", "#0028a5"],
+            legend: true},
+    width: 700, height: 350,
+    x: {label: "Parameter value (θ)"},
+    y: {label: "Density"}
+  });
+}
+```
+:::
+::::
+
+::: {.punch}
+Large N: the prior barely matters. Small N: priors can prevent improper solutions.
+:::
+
+::: notes
+This is the most important slide for intuition. Let students play with the sliders. ▸ Start with a narrow prior and a small N: the prior dominates. ▸ Increase N: the data take over. ▸ Widen the prior: the posterior approximates the likelihood even at small N. The key lesson is that prior influence is inversely proportional to sample size. With large N the prior barely matters; with small N, informative priors can prevent improper solutions.
+
+Presenter: the next slide (uncounted) is a static version for the PDF handout; skip it live.
+:::
+
+## With growing N, the posterior detaches from the prior {visibility="uncounted" .vcenter}
+
+```{r}
+#| label: fig-prior-likelihood-posterior
+#| fig-cap: "Prior, likelihood and posterior for N = 10, 50 and 500"
+#| eval: true
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.4
+#| fig-dpi: 150
+library(ggplot2)
+true_mean <- 0.6
+panels <- data.frame(N = c(10, 50, 500))
+dens <- do.call(rbind, lapply(panels$N, function(N) {
+  prior_mu <- 0; prior_sd <- 1
+  like_sd <- 2 / sqrt(N)
+  post_prec <- 1 / prior_sd^2 + 1 / like_sd^2
+  post_mu <- (prior_mu / prior_sd^2 + true_mean / like_sd^2) / post_prec
+  post_sd <- sqrt(1 / post_prec)
+  x <- seq(-3, 3, length.out = 400)
+  rbind(
+    data.frame(N = N, x = x, y = dnorm(x, prior_mu, prior_sd), dist = "Prior"),
+    data.frame(N = N, x = x, y = dnorm(x, true_mean, like_sd), dist = "Likelihood"),
+    data.frame(N = N, x = x, y = dnorm(x, post_mu, post_sd), dist = "Posterior")
+  )
+}))
+dens$dist <- factor(dens$dist, levels = c("Prior", "Likelihood", "Posterior"))
+dens$panel <- factor(paste0("N = ", dens$N), levels = paste0("N = ", panels$N))
+ggplot(dens, aes(x, y, color = dist)) +
+  geom_line(linewidth = 1.2) +
+  facet_wrap(~panel, nrow = 1, scales = "free_y") +
+  scale_color_manual(values = c(Prior = wk_colors[["grey"]],
+                                Likelihood = wk_colors[["orange"]],
+                                Posterior = wk_colors[["blue"]])) +
+  labs(x = expression("Parameter value" ~ (theta)), y = "Density", color = NULL) +
+  theme_workshop(base_size = 16) +
+  theme(legend.position = "top", axis.text.y = element_blank())
+```
+
+::: caption-line
+Prior N(0, 1), data centered at 0.6
+:::
+
+::: notes
+This is the static fallback for the PDF handout (uncounted); live sessions use the interactive slider version on the previous slide. The prior is N(0, 1) and the data are centered at 0.6. With growing N the posterior detaches from the prior and follows the likelihood.
+:::
+
+## Bayesian SEM avoids improper solutions and supports small samples {.vcenter}
+
+::: cards
+::: {}
+[solutions]{.verb}
+**No improper solutions**
+
+Priors constrain variances and correlations
+:::
+
+::: {}
+[small N]{.verb}
+**Small sample support**
+
+Prior supplements limited data
+:::
+
+::: {}
+[inference]{.verb}
+**Direct probability statements**
+
+"95% probability loading $\in$ [.5, .8]"
+:::
+
+::: {}
+[comparison]{.verb}
+**Flexible model comparison**
+
+LOO-IC works for non-nested models
+:::
+:::
+
+::: notes
+These are four practical advantages. The first is the most relevant: priors prevent Heywood cases. The third appeals to researchers: credible intervals have a direct probability interpretation.
+:::
+
+## `bcfa()` replaces `cfa()` and runs MCMC through Stan {.vcenter .code-md}
+
+:::: {.columns .vcenter}
+::: {.column width="58%"}
+```r
+library(blavaan)
+
+fit <- bcfa(model, data = data,
+            std.lv = TRUE,
+            sample = 1000,    # MCMC samples
+            burnin = 500)     # warmup samples
+
+summary(fit, standardized = TRUE)
+```
+:::
+
+::: {.column width="42%"}
+::: {.labels .incremental}
+- Same model syntax
+- **Stan** (MCMC) runs underneath
+:::
+
+::: {.callout-important .fragment}
+MCMC is slow! Workshop: 1000 samples. Real analysis: 5000+.
+:::
+:::
+::::
+
+::: notes
+blavaan is a drop-in replacement: ▸ only the function name changes, and the model syntax stays the same. ▸ Under the hood it translates the model to Stan code and runs MCMC. ▸ MCMC is slow: in the workshop we use 1000 samples, a real analysis needs 5000 or more.
+:::
+
+## Good chains look like a fuzzy caterpillar {.vcenter}
+
+::: do-dont
+::: {}
+[good]{.verb}
+Fuzzy caterpillar: chains mixing well
+:::
+::: {.dont .fragment}
+[bad]{.verb}
+Trending or stuck chains: not converged
+:::
+:::
+
+::: caption-line
+`plot(fit, "trace")`
+:::
+
+::: {.punch .fragment}
+Always check traceplots before interpreting!
+:::
+
+::: notes
+The traceplot should look like a hairy caterpillar: random fluctuation around a stable mean, with the chains overlapping. ▸ Trending or stuck chains, drifting and not overlapping, mean non-convergence; increase `burnin` or `sample`. ▸ Always check the traceplots before interpreting. You draw them with `plot(fit, "trace")`.
+:::
+
+## R-hat near 1 and enough effective samples signal convergence {.vcenter .tbl-lg}
+
+| Diagnostic | Target | Meaning |
+|:-----------|:-------|:--------|
+| R-hat (PSR) | $\approx 1.00$ | Chains have converged |
+| $n_{\text{eff}}$ | > 400 | Enough effective samples |
+| Traceplots | "Caterpillar" | Visual convergence check |
+
+::: {.callout-important .fragment}
+R-hat > 1.05 $\rightarrow$ do **not** interpret results
+:::
+
+[[source needed]{.needed}]{.src}
+
+::: notes
+PSR (Potential Scale Reduction, R-hat) should be close to 1.00. The effective sample size (n_eff) should be at least 400 for reliable estimates. ▸ If R-hat is above 1.05, do not interpret the results.
+:::
+
+## PPp near .50 means good fit, below .05 poor fit {.vcenter .tbl-lg}
+
+| PPp value | Interpretation |
+|:----------|:---------------|
+| PPp $\approx$ .50 | Good fit |
+| PPp < .05 | Poor fit |
+
+::: caption-line
+Reported automatically by `blavaan`
+:::
+
+[[source needed]{.needed}]{.src}
+
+::: notes
+PPp, the posterior predictive p-value, is the primary Bayesian fit index. A value near .50 means good fit, a value below .05 means poor fit. Unlike the frequentist chi-square, PPp is not directly sample-size sensitive. blavaan reports it automatically.
+:::
+
+## Bayesian RMSEA and CFI need a null model you fit yourself {.vcenter .code-lg}
+
+```r
+# Fit null model separately
+fit_null <- bcfa(null_model, data = data)
+
+# Compute Bayesian fit indices
+blavFitIndices(fit,
+  baseline.model = fit_null)
+```
+
+::: caption-line
+Same interpretation as the frequentist indices
+:::
+
+::: notes
+Bayesian RMSEA and CFI have the same interpretation as their frequentist counterparts. The difference is that they require you to fit a null model manually, which is then passed to `blavFitIndices()` as the baseline model.
+:::
+
+## LOO-IC and WAIC compare models, lower is better {.vcenter .code-lg}
+
+::: do-dont
+::: {}
+[use]{.verb}
+**LOO-IC** and **WAIC**, lower = better
+:::
+::: {.dont .fragment}
+[with care]{.verb}
+Bayes factors are prior-sensitive; the LRT does not apply
+:::
+:::
+
+```r
+blavCompare(fit1, fit2)
+```
+
+[Pfadt, Wagenmakers & Merkle (2026); Luo, Merkle et al. (2026)]{.src}
+
+::: notes
+▸ LOO-IC (leave-one-out information criterion) and WAIC (widely applicable information criterion) are the Bayesian analogues of AIC/BIC. Lower is better, as with AIC and BIC. `blavCompare()` reports the difference and its standard error. ▸ Bayes factors for SEM are no longer out of reach: blavaan can compute them with bridge sampling (Pfadt, Wagenmakers and Merkle, 2026; tutorial in Luo, Merkle et al., 2026). But a Bayes factor compares marginal likelihoods, so it depends on the priors in a way LOO does not; with blavaan's default vague priors it is not interpretable, so it is not a default. The frequentist LRT does not apply to Bayesian models. Use LOO/WAIC unless you have deliberately chosen priors.
+:::
+
+## Fit a Bayesian CFA {.exercise-slide .vcenter}
+
+::: {.exercise data-label="Exercise 8 · 45 min"}
+- Open `Exercise_08_BayesianCFA.R`
+- Fit 3-factor and 1-factor models with `bcfa()`
+- Check MCMC diagnostics (traceplots, R-hat)
+- Compute fit indices with `blavFitIndices()`
+- Compare models with `blavCompare()`
+- **Compare to your frequentist results**
+:::
+
+::: {.punch .fragment}
+Weak priors and decent N: Bayesian ≈ ML.
+:::
+
+::: notes
+The time of about 45 minutes includes the MCMC computation time: MCMC takes about 2-3 minutes per model, and while waiting, students can review their frequentist results. The key question is whether Bayesian and frequentist estimates are similar. With N = 301 and weak priors, they should be nearly identical.
+
+▸ Takeaway: with weak priors and decent N, Bayesian is approximately ML; priors earn their keep when data are thin.
+:::
+
+## {.question-slide}
+
+### What are your questions about Bayesian SEM?
+
+::: notes
+Open the floor for questions.
+:::
+
+## Choose Bayesian when it solves a specific problem {.vcenter .tbl-lg}
+
+| Scenario | Recommendation |
+|:---------|:---------------|
+| Large N, normal data | Either approach works |
+| Small N (< 100) | Bayesian (priors help) |
+| Heywood cases | Bayesian (priors prevent) |
+| Complex multi-group model | Bayesian (better convergence) |
+| Fast computation needed | Frequentist (ML is fast) |
+| Direct probability statements | Bayesian (credible intervals) |
+
+[Bollen (2026), sect. 6.8]{.src}
+
+::: notes
+This is a practical decision guide. With typical N > 200 and well-specified models, both approaches give similar results. Choose Bayesian when it solves a specific problem. Bollen (2026, Section 6.8) discusses Bayesian SEM as a way to incorporate prior information, handle small samples, and avoid improper solutions through constrained priors.
+:::
+
+## Keep these from the unit {.anchor .takehome-slide}
+
+::: takehome
+1. Bayesian is a tool, not a replacement
+2. Large N: Bayesian ≈ ML
+3. Use it for specific problems
+:::
+
+::: notes
+This wraps up the Bayesian module. The key message is pragmatic: Bayesian estimation is a powerful alternative that solves specific problems. It is not inherently better or worse than ML. With sufficient data and well-specified models, both approaches give very similar results. Use Bayesian when you have a concrete reason to do so.
+:::
