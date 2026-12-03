@@ -1,15 +1,18 @@
-<!-- Unit 04: lavaan in R. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
-     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+<!-- Unit 04: lavaan in R. -->
 
 ## lavaan in R {.section-divider data-unit="04"}
 
-::: {.notes}
+::: labels
+- Write measurement, covariance and regression paths
+- Fix and constrain parameters
+- Simulate data from a specified model
+:::
+
+::: notes
 Transition to the practical part. Students will now learn the R syntax for everything we discussed. lavaan is the primary R package for SEM.
 :::
 
-<!-- from 01_WhySEM_ModelSpecification.qmd, lines 1444-1782 -->
-
-## lavaan operators {.center-v .tbl-lg}
+## Three operators cover every SEM {.vcenter .tbl-lg}
 
 | Operator | Meaning | Example |
 |---|---|---|
@@ -17,11 +20,11 @@ Transition to the practical part. Students will now learn the R syntax for every
 | `~~` | "is correlated with" | `F1 ~~ F2` |
 | `~` | "is predicted by" | `Y ~ X` |
 
-::: {.notes}
+::: notes
 Three core operators in lavaan. The tilde-equals operator defines measurement relationships: a latent variable is measured by its indicators. The double-tilde defines correlations or covariances, including variance terms when used with the same variable on both sides. The single tilde defines regression relationships. These three operators are sufficient to specify any SEM.
 :::
 
-## lavaan example: MW CFA {.center-v .code-lg}
+## One line per factor specifies the mind-wandering CFA {.vcenter .code-lg}
 
 ```
 # Measurement models
@@ -30,11 +33,11 @@ IMW  =~ I1 + I2 + I3 + I4
 MAMW =~ MA1 + MA2 + MA3 + MA4
 ```
 
-::: {.notes}
+::: notes
 This is the lavaan syntax for the Mind Wandering CFA we have been using as an example. Three lines, one per factor. The =~ operator defines each factor by its indicators. Note that lavaan automatically handles several defaults: the first loading for each factor is fixed to 1 for identification, all latent variables are correlated with each other, and residual variances for all indicators are freely estimated. This means the minimal syntax is remarkably compact.
 :::
 
-## Residual variances {.center-v .code-lg}
+## A residual variance is a variance with the same variable on both sides {.vcenter .code-lg}
 
 ```
 # Residual = same variable both sides
@@ -43,20 +46,32 @@ X2 ~~ X2
 X3 ~~ X3
 ```
 
-::: {.fragment}
+::: {.caption-line .fragment}
 Same variable both sides
 :::
 
-::: {.notes}
-To specify residual or error variances explicitly, use the double-tilde operator with the same variable on both sides. X1 tilde-tilde X1 is the residual variance of X1. In most cases, lavaan estimates these automatically by default, so you don't need to write them out. But you need this syntax when you want to fix or constrain residual variances, as we will see on the next slide.
+::: notes
+To specify residual or error variances explicitly, use the double-tilde operator with the same variable on both sides. ▸ X1 tilde-tilde X1 is the residual variance of X1. In most cases, lavaan estimates these automatically by default, so you don't need to write them out. But you need this syntax when you want to fix or constrain residual variances, as we will see on the next slides.
 :::
 
-## Constraints and fixed values {.center-v .code-lg}
+## The same label forces equal loadings {.vcenter .code-lg}
 
 ```
 # Same label = equality constraint
 Psi =~ lam*X1 + lam*X2 + lam*X3 + lam*X4
+```
 
+::: {.caption-line .fragment}
+Same label = equality
+:::
+
+::: notes
+Two ways to control parameters; this slide shows the first. To constrain parameters to be equal, give them the same label: here all four loadings are labeled "lam", so they are forced to be equal. ▸ The next slide shows how to fix a parameter to a number.
+:::
+
+## A number before the star fixes a value {.vcenter .code-lg}
+
+```
 # Number prefix = fixed value
 Psi =~ 1*X1 + NA*X2 + NA*X3 + NA*X4
 
@@ -65,196 +80,205 @@ X1 ~~ 0.35*X1
 X2 ~~ 0.20*X2
 ```
 
-::: {.fragment}
-- Same label = equality
-- Number = fixed value
+::: {.caption-line .fragment}
+Number = fixed value
 :::
 
-::: {.notes}
-Two ways to control parameters. To constrain parameters to be equal, give them the same label: here all four loadings are labeled "lam" so they are forced to be equal. To fix a parameter to a specific number, use the number followed by an asterisk before the variable name. 1*X1 fixes that loading to 1. NA* means the parameter should be freely estimated, which overrides defaults. For example, NA*X2 frees the second loading that lavaan would normally fix to 1.
+::: notes
+To fix a parameter to a specific number, use the number followed by an asterisk before the variable name. 1*X1 fixes that loading to 1. NA* means the parameter should be freely estimated, which overrides defaults. For example, NA*X2 frees the second loading that lavaan would normally fix to 1. The same prefix works on variances: X1 ~~ 0.35*X1 fixes the residual variance of X1 to 0.35. ▸ The take-away: a label constrains, a number fixes.
 :::
 
-## Exercise 1A: specify models 1--2 {.exercise-slide .smaller .dg-md}
+## Specify Models 1 and 2 in lavaan {.exercise-slide .dg-md}
 
-::: {.callout-exercise}
-**Task:** Open `Exercise_01_SpecifyAndSimulate.R` -- specify Models 1 and 2 in lavaan.
+::: {.exercise data-label="Exercise 1A"}
+Open `Exercise_01_SpecifyAndSimulate.R` and specify Models 1 and 2 in lavaan.
 :::
 
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="50%"}
-**Model 1:** Free loadings
+[Model 1: free loadings]{.chip-label}
 
 ```{dot}
+//| label: fig-u04-model1
+//| fig-cap: "Model 1: one factor, free loadings"
 //| eval: true
 //| echo: false
 digraph m1 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
-  e1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₂", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₃", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₄", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,3!", shape=plaintext];
+  e2 [label="ε₂", pos="0,2!", shape=plaintext];
+  e3 [label="ε₃", pos="0,1!", shape=plaintext];
+  e4 [label="ε₄", pos="0,0!", shape=plaintext];
+  X1 [pos="1.2,3!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.2,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.2,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X4 [pos="1.2,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
-  mb1 [label="λ₁", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
-  mb2 [label="λ₂", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
-  mb3 [label="λ₃", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
-  mb4 [label="λ₄", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.22, fontsize=12, fontcolor="#333333"];
+  m1 [label="λ₁", pos="2.25,2.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m2 [label="λ₂", pos="2.15,1.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m3 [label="λ₃", pos="2.15,1.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m4 [label="λ₄", pos="2.25,0.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
 }
 ```
 :::
 
 ::: {.column width="50%"}
-**Model 2:** Equal loadings
+[Model 2: equal loadings]{.chip-label}
 
 ```{dot}
+//| label: fig-u04-model2
+//| fig-cap: "Model 2: one factor, equal loadings"
 //| eval: true
 //| echo: false
 digraph m2 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
-  e1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₁", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₁", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,3!", shape=plaintext];
+  e2 [label="ε₁", pos="0,2!", shape=plaintext];
+  e3 [label="ε₁", pos="0,1!", shape=plaintext];
+  e4 [label="ε₁", pos="0,0!", shape=plaintext];
+  X1 [pos="1.2,3!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.2,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.2,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X4 [pos="1.2,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
-  mo1 [label="1", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  mo2 [label="1", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  mo3 [label="1", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  mo4 [label="1", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
+  m1 [label="1", pos="2.25,2.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m2 [label="1", pos="2.15,1.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m3 [label="1", pos="2.15,1.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m4 [label="1", pos="2.25,0.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
 }
 ```
 :::
-
 ::::
 
-::: {.notes}
+::: notes
 First part of Exercise 1. Model 1 is a standard single-factor model with all loadings freely estimated (first loading fixed to 1 by default). Model 2 constrains all loadings to be equal, which corresponds to a tau-equivalent measurement model. Students should write the lavaan syntax for both models.
 :::
 
-## Exercise 1A: specify models 3--4 {.exercise-slide .smaller .dg-md}
+## Specify Models 3 and 4 in lavaan {.exercise-slide .dg-sm}
 
-::: {.callout-exercise}
-**Task:** Continue with Models 3 and 4.
+::: {.exercise data-label="Exercise 1A"}
+Continue with Models 3 and 4.
 :::
 
-:::: {.columns}
-
+:::: {.columns .vcenter}
 ::: {.column width="50%"}
-**Model 3:** Hierarchical
+[Model 3: hierarchical]{.chip-label}
 
 ```{dot}
+//| label: fig-u04-model3
+//| fig-cap: "Model 3: two sub-factors under a general factor"
 //| eval: true
 //| echo: false
 digraph m3 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
-  e1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₂", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  S1 [pos="3,2.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
-  S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
-  SR1 [label="SR1", pos="4.2,2.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  SR2 [label="SR2", pos="4.2,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  T [pos="4.8,1.5!", shape=ellipse, width=0.7, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=11];
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,3!", shape=plaintext];
+  e2 [label="ε₁", pos="0,2!", shape=plaintext];
+  e3 [label="ε₂", pos="0,1!", shape=plaintext];
+  e4 [label="ε₂", pos="0,0!", shape=plaintext];
+  X1 [pos="1.2,3!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.2,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.2,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X4 [pos="1.2,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  S1 [label="S1", pos="3,2.5!", shape=ellipse, width=0.9, height=0.7, penwidth=1.5];
+  S2 [label="S2", pos="3,0.5!", shape=ellipse, width=0.9, height=0.7, penwidth=1.5];
+  SR2 [label="SR2", pos="4.4,0.5!", shape=plaintext];
+  SR1 [label="SR1", pos="4.4,2.5!", shape=plaintext];
+  T [label="T", pos="5.2,1.5!", shape=ellipse, width=0.8, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   S1 -> X1; S1 -> X2; S2 -> X3; S2 -> X4;
+  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
   T -> S1; T -> S2;
-  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  h5 [label="1", pos="4.05,2.15!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  h6 [label="1", pos="4.05,0.85!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
   SR1 -> S1; SR2 -> S2;
+  h5 [label="1", pos="4.3,2.15!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h6 [label="1", pos="4.3,0.85!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
 }
 ```
 :::
 
 ::: {.column width="50%"}
-**Model 4:** Regression
+[Model 4: regression]{.chip-label}
 
 ```{dot}
+//| label: fig-u04-model4
+//| fig-cap: "Model 4: S1 predicts S2"
 //| eval: true
 //| echo: false
 digraph m4 {
-  node [fontname="Source Sans Pro", fontsize=9]; edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6]; layout=neato; splines=line;
-  e1 [label="ε₁", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₁", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₂", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₂", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  X1 [pos="1.2,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X2 [pos="1.2,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X3 [pos="1.2,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X4 [pos="1.2,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  S1 [pos="3,2.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
-  S2 [pos="3,0.5!", shape=ellipse, width=0.8, height=0.6, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=10];
-  SR2 [label="SR2", pos="4.2,0.5!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,3!", shape=plaintext];
+  e2 [label="ε₁", pos="0,2!", shape=plaintext];
+  e3 [label="ε₂", pos="0,1!", shape=plaintext];
+  e4 [label="ε₂", pos="0,0!", shape=plaintext];
+  X1 [pos="1.2,3!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.2,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.2,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X4 [pos="1.2,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  S1 [label="S1", pos="3,2.5!", shape=ellipse, width=0.9, height=0.7, penwidth=1.5];
+  S2 [label="S2", pos="3,0.5!", shape=ellipse, width=0.9, height=0.7, penwidth=1.5];
+  SR2 [label="SR2", pos="4.4,0.5!", shape=plaintext];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   S1 -> X1; S1 -> X2; S2 -> X3; S2 -> X4;
+  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
   S1 -> S2;
-  g1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  g2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  g3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  g4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.22, height=0.22, fontsize=12, fontcolor="#333333"];
-  g5 [label="β", pos="3.3,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=12, fontcolor="#333333"];
   SR2 -> S2;
+  g5 [label="β", pos="3.35,1.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25];
 }
 ```
 :::
-
 ::::
 
-::: {.takeaway}
-Takeaway → the same four variables can carry very different structural claims — specification is a choice.
+::: {.punch .fragment}
+Same four variables, different claims: specification is a choice.
 :::
 
-::: {.notes}
-Models 3 and 4 are more complex. Model 3 is a hierarchical model with two sub-factors (S1 and S2) that load on a general factor T. Equal loadings within each sub-factor. Model 4 replaces the hierarchical structure with a regression: S1 predicts S2 with regression weight b. Note the difference: in Model 3, the covariance between S1 and S2 is explained by the general factor T. In Model 4, it is explained by the directed regression path from S1 to S2.
+::: notes
+Models 3 and 4 are more complex. Model 3 is a hierarchical model with two sub-factors (S1 and S2) that load on a general factor T. Equal loadings within each sub-factor. Model 4 replaces the hierarchical structure with a regression: S1 predicts S2 with regression weight b. ▸ Note the difference: in Model 3, the covariance between S1 and S2 is explained by the general factor T. In Model 4, it is explained by the directed regression path from S1 to S2. The same four variables can carry very different structural claims, so specification is a choice.
 :::
 
-## From model to data {.center-v}
+## A simulation fixes values, derives Σ, then draws data {.vcenter}
 
-::: {.hexes}
-::: {.hex .anchor .fragment}
-1 · fix parameters
+::: pipeline
+::: {.hl}
+**1 · Fix parameters**
+[set all values]{}
 :::
-::: {.hex .fragment}
-2 · implied Σ
+::: {.fragment}
+**2 · Implied Σ**
+[derive the covariance matrix]{}
 :::
-::: {.hex .fragment}
-3 · simulate data
+::: {.fragment}
+**3 · Simulate data**
+[draw from multivariate normal]{}
 :::
-:::
-
-::: {.small .fragment style="text-align: center;"}
-set all values → derive the covariance matrix → draw from multivariate normal
-:::
-
-::: {.notes}
-Three steps to simulate data from a specified SEM. First, fix all parameters to specific numeric values: loadings, factor variances, error variances, and covariances. Second, compute the implied covariance matrix from those parameter values using the structural equations. Third, simulate multivariate normal data with that covariance structure. This is useful for understanding what a model implies and for checking whether estimation recovers the true parameters.
 :::
 
-## Simulation code {.split .dg-md}
+::: notes
+Three steps to simulate data from a specified SEM. ▸ First, fix all parameters to specific numeric values: loadings, factor variances, error variances, and covariances. ▸ Second, compute the implied covariance matrix from those parameter values using the structural equations. ▸ Third, simulate multivariate normal data with that covariance structure. This is useful for understanding what a model implies and for checking whether estimation recovers the true parameters.
+:::
 
-:::: {.columns}
+## A lavaan string with fixed values defines the population
 
-::: {.column width="50%"}
-```r
+```{r}
+#| eval: false
+#| class-source: code-small
 # lavaan model with fixed values
 model <- '
   X =~ 0.8*X1 + 0.7*X2 + 0.9*X3
@@ -269,62 +293,73 @@ model <- '
   Y2 ~~ 0.75*Y2
   Y3 ~~ 0.50*Y3
 '
+```
 
+::: notes
+The complete simulation workflow, part one: a lavaan model string with all parameters fixed to numeric values. Loadings, factor variances, the factor covariance and all residual variances are given. The next slide shows the corresponding path diagram and the call that generates the data.
+:::
+
+## simulateData draws 200 cases from the fixed model {.vcenter .dg-md}
+
+:::: {.columns .vcenter}
+::: {.column width="45%" .vcenter}
+```{r}
+#| eval: false
+#| class-source: code-small
 # Simulate
 dat <- simulateData(model,
   sample.nobs = 200)
 ```
 :::
 
-::: {.column width="50%"}
+::: {.column width="55%" .vcenter}
 ```{dot}
+//| label: fig-u04-sim
+//| fig-cap: "Two-factor path diagram with the simulated loadings and covariance"
 //| eval: true
 //| echo: false
 digraph sim {
-  node [fontname="Source Sans Pro", fontsize=10]; edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7]; layout=neato; splines=line;
-
-  e1 [label="ε₁", pos="0,5!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e2 [label="ε₂", pos="0,4!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e3 [label="ε₃", pos="0,3!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e4 [label="ε₄", pos="0,2!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e5 [label="ε₅", pos="0,1!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  e6 [label="ε₆", pos="0,0!", shape=plaintext, fontcolor="#333333", fontsize=10];
-
-  X1 [pos="1.3,5!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X2 [pos="1.3,4!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  X3 [pos="1.3,3!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  Y1 [pos="1.3,2!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  Y2 [pos="1.3,1!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-  Y3 [pos="1.3,0!", shape=box, width=0.5, height=0.4, style="", color="black", penwidth=1.0];
-
-  X [pos="3.3,4!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
-  Y [pos="3.3,1!", shape=ellipse, width=0.9, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5, fontsize=12];
-
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
+  e1 [label="ε₁", pos="0,5!", shape=plaintext];
+  e2 [label="ε₂", pos="0,4!", shape=plaintext];
+  e3 [label="ε₃", pos="0,3!", shape=plaintext];
+  e4 [label="ε₄", pos="0,2!", shape=plaintext];
+  e5 [label="ε₅", pos="0,1!", shape=plaintext];
+  e6 [label="ε₆", pos="0,0!", shape=plaintext];
+  X1 [pos="1.3,5!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X2 [pos="1.3,4!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X3 [pos="1.3,3!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Y1 [pos="1.3,2!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Y2 [pos="1.3,1!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  Y3 [pos="1.3,0!", shape=box, width=0.65, height=0.45, penwidth=1.2];
+  X [label="X", pos="3.3,4!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  Y [label="Y", pos="3.3,1!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> Y1; e5 -> Y2; e6 -> Y3;
   X -> X1; X -> X2; X -> X3;
   Y -> Y1; Y -> Y2; Y -> Y3;
-  X -> Y [dir=both, style=bold, color="black"];
-  v1 [label="0.8", pos="2.35,4.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
-  v2 [label="0.7", pos="2.3,4.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
-  v3 [label="0.9", pos="2.35,3.32!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
-  v4 [label="0.6", pos="2.35,1.68!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
-  v5 [label="0.5", pos="2.3,1.18!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
-  v6 [label="0.7", pos="2.35,0.32!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.35, height=0.22, fontsize=12, fontcolor="#333333"];
-  v7 [label="0.60", pos="3.68,2.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.4, height=0.22, fontsize=12, fontcolor="#333333"];
+  X -> Y [dir=both, color="#dc6800", penwidth=1.5];
+  v1 [label="0.8", pos="2.35,4.68!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v2 [label="0.7", pos="2.3,4.18!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v3 [label="0.9", pos="2.35,3.32!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v4 [label="0.6", pos="2.35,1.68!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v5 [label="0.5", pos="2.3,1.18!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v6 [label="0.7", pos="2.35,0.32!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v7 [label="0.60", pos="3.9,2.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.5, height=0.25, fontcolor="#dc6800"];
 }
 ```
 :::
-
 ::::
 
-::: {.notes}
-The complete simulation workflow. On the left: a lavaan model string with all parameters fixed to numeric values. The simulateData function takes this model and generates data for 200 subjects. On the right: the corresponding path diagram showing the two-factor model with the specified loadings and covariance. After simulating, you can fit the model back to the simulated data and check whether the estimated parameters recover the true values.
+::: notes
+Part two of the simulation workflow. The simulateData function takes the model string from the previous slide and generates data for 200 subjects. The path diagram shows the two-factor model with the specified loadings and covariance. After simulating, you can fit the model back to the simulated data and check whether the estimated parameters recover the true values.
 :::
 
-## Exercise 1B+C: Simulate & Compare {.exercise-slide}
+## Simulate, compute and compare {.exercise-slide .vcenter}
 
-::: {.callout-exercise}
-**Task:** Continue with `Exercise_01_SpecifyAndSimulate.R`, **Parts B and C**.
+::: {.exercise data-label="Exercise 1B+C"}
+Continue with `Exercise_01_SpecifyAndSimulate.R`, Parts B and C.
 :::
 
 | b1 | b2 | b3 | b4 | b5 | b6 |
@@ -335,15 +370,16 @@ The complete simulation workflow. On the left: a lavaan model string with all pa
 |---|---|---|---|---|---|---|
 | 0.3 | 0.5 | 0.2 | 0.65 | 0.75 | 0.5 | 0.60 |
 
-```r
+```{r}
+#| eval: false
 my_data <- simulateData(my_model, sample.nobs = 200)
 fitted(sem(my_model, data = my_data))
 ```
 
-::: {.takeaway}
-Takeaway → aggregation attenuates: the observed correlation understates the latent 0.60.
+::: {.punch .fragment}
+Aggregation attenuates: the observed correlation understates the latent 0.60.
 :::
 
-::: {.notes}
-Exercise 1 Parts B and C. Students fix the parameters to the values in the table, simulate data for 200 subjects, compute the empirical covariance matrix, obtain the model-implied covariance matrix, and correlate the aggregated X and Y values. The key insight: the observed correlation between aggregated scores will be attenuated compared to the true latent covariance of 0.60, illustrating the point from slide 2.
+::: notes
+Exercise 1 Parts B and C. Students fix the parameters to the values in the table, simulate data for 200 subjects, compute the empirical covariance matrix, obtain the model-implied covariance matrix, and correlate the aggregated X and Y values. ▸ The key insight: the observed correlation between aggregated scores will be attenuated compared to the true latent covariance of 0.60, illustrating the point from slide 2.
 :::
