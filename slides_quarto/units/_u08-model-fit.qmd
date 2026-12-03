@@ -187,7 +187,7 @@ Static fallback for the PDF handout (uncounted). The same misfit sails through a
 
 ## RMSEA measures misfit per degree of freedom {.vcenter}
 
-[RMSEA]{.threshold-label}
+[RMSEA: conventional bands]{.threshold-label}
 
 ::: threshold
 [< .05 close]{.good w=5} [.05–.08 fair]{.ok w=3} [.08–.10]{.meh w=2} [> .10 poor]{.poor w=2}
@@ -213,7 +213,7 @@ The bar shows the conventional bands: below .05 close fit, .05 to .08 fair, .08 
 
 ## CFI compares the model with a null model {.vcenter}
 
-[CFI]{.threshold-label}
+[CFI: conventional bands]{.threshold-label}
 
 ::: threshold
 [< .90 poor]{.poor w=4} [.90–.95]{.ok w=4} [≥ .95 good]{.good w=4}
@@ -234,25 +234,7 @@ CFI = 1 − (χ²_M − df_M) / (χ²_B − df_B), truncated to the range 0 to 1
 
 ▸ CFI compares your model with the independence model. That model is a reference point, not the worst possible model. ▸ It ranges from 0 to 1. ▸ Complexity enters only through df_M, so CFI rewards parsimony less than RMSEA, which divides the misfit by df. ▸ A CFI of .95 means your model removes 95% of the independence model's excess misfit. It does not mean that 95% of the covariance is reproduced. A consequence of the formula: when the observed variables correlate only weakly, the independence model fits fairly well, the denominator is small, and CFI is low even for a good model. Use RMSEA and CFI together: they capture different aspects of fit.
 
-The CFI bar shows the older convention of .90 and the stricter value close to .95 that Hu and Bentler (1999) suggested.
-:::
-
-## One call returns the fit indices {.code-lg .vcenter}
-
-```r
-fitMeasures(fit,
-  c("cfi", "rmsea",
-    "rmsea.ci.lower",
-    "rmsea.ci.upper",
-    "srmr"))
-```
-
-::: caption-line
-Use RMSEA and CFI together
-:::
-
-::: notes
-`fitMeasures()` extracts the indices from a fitted lavaan model. Here: CFI, RMSEA with the lower and upper bounds of its 90% confidence interval, and SRMR.
+The CFI bar shows the older convention of .90 and the stricter value close to .95 that Hu and Bentler (1999) suggested. Both bars show conventions; the next slide says where they come from and why they are guidelines, not laws.
 :::
 
 ## Fit-index cut-offs are guidelines, not laws {.vcenter}
@@ -274,6 +256,24 @@ Use multiple indices and look for convergent evidence.
 The table is a quick reference.
 
 ▸ These are conventional guidelines, not hard rules, and they come from different sources. The RMSEA bands go back to Browne and Cudeck (1993); MacCallum et al. (1996) call .08 to .10 mediocre, which is why the table leaves that range out. CFI > .90 is the older rule of thumb. Hu and Bentler (1999, p. 1) concluded from their simulations that values close to .95 for CFI, .08 for SRMR and .06 for RMSEA are needed before one can conclude relatively good fit, and they recommended combining SRMR with one other index. Their simulation conditions may not match your data. Niemand and Mai (2018) showed that optimal cut-offs depend on the specific model. The key principle: use multiple indices and look for convergent evidence of good or poor fit.
+:::
+
+## One call returns the fit indices {.code-lg .vcenter}
+
+```r
+fitMeasures(fit,
+  c("cfi", "rmsea",
+    "rmsea.ci.lower",
+    "rmsea.ci.upper",
+    "srmr"))
+```
+
+::: caption-line
+Use RMSEA and CFI together
+:::
+
+::: notes
+`fitMeasures()` extracts the indices from a fitted lavaan model. Here: CFI, RMSEA with the lower and upper bounds of its 90% confidence interval, and SRMR.
 :::
 
 ## Residuals show where the model fails {.vcenter}

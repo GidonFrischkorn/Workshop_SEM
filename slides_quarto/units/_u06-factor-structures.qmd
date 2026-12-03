@@ -126,7 +126,7 @@ N = 198 students, 12 tasks
 ::: notes
 A published higher-order model, straight from the book, so participants see what the structures on the previous slides look like in a paper. Colom and colleagues asked whether general intelligence is largely working memory: G is a second-order factor over four first-order abilities (working memory WM, processing speed PS, crystallized intelligence CI, spatial ability SA) with three tasks each, WM being the scaling indicator. The data are 12 tasks from N = 198 students. The second-order loadings tell the substantive story: WM 1.00 by scaling, spatial .98, speed .80, crystallized .52.
 
-Note that the book works from the published correlation matrix and standard deviations, not from raw data. lavaan takes exactly that via `sample.cov =` and `sample.nobs =`, which is how you re-analyse any published SEM. Identification here follows the two-step rule from the notes of the hierarchical syntax slide: the first-order part by the three-indicator rule, the second-order part because four first-order factors are more than the three needed.
+Note that the book works from the published correlation matrix and standard deviations, not from raw data. lavaan takes exactly that via `sample.cov =` and `sample.nobs =`, which is how you re-analyse any published SEM. Identification follows the two-step rule: the first-order part by the three-indicator rule, the second-order part because four first-order factors are more than the three needed.
 :::
 
 ## The fit indices of that model give a mixed view {.vcenter}
@@ -137,20 +137,22 @@ Note that the book works from the published correlation matrix and standard devi
 | TLI | .856 |
 | CFI | .891 |
 | RMSEA | .074 |
-| BIC | −160.8 |
+| BIC vs. saturated | −160.8 |
 
 : Fit of the second-order model of Colom et al. (2004) {tbl-colwidths="[40,60]"}
 
 ::: {.punch .fragment}
-Same model, four opinions.
+Same model, five indices, four verdicts.
 :::
 
 [Colom et al. (2004), reanalysed in Bollen (2026, §6.7.2.5): "a mixed view"]{.src}
 
 ::: notes
-This is a real and untidy fit. TLI and CFI lie below the usual bar, RMSEA is acceptable, and BIC is strongly in favour of the model. Bollen's own verdict is "a mixed view".
+This is a real and untidy fit. The chi-square test rejects exact fit, TLI and CFI lie below the usual bar, RMSEA is acceptable, and BIC favours the model over the saturated model. Bollen's own verdict is "a mixed view".
 
-▸ Same model, four opinions. The indices disagree, and none of them alone settles it. This is the lesson we return to in the unit on model fit.
+The BIC in the table is χ² − df · ln N = 103.6 − 50 · ln 198 = −160.8: the BIC difference between this model and the saturated model, and a negative value favours the model. lavaan's `BIC()` reports a different, likelihood-based number, which means something only next to the BIC of another model fitted to the same data.
+
+▸ Five indices, four verdicts: TLI and CFI agree, the others do not. None of them alone settles it. This is the lesson we return to in the unit on model fit.
 :::
 
 ## In a bifactor model the general factor reaches every indicator directly {.dg-lg}
