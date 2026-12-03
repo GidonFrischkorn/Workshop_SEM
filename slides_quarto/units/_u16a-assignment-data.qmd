@@ -1,89 +1,75 @@
-<!-- Unit 16: The assignment: your data. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
-     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+<!-- Unit 16: The assignment: your data. -->
 
 ## The assignment: your data {.section-divider data-unit="16"}
 
-::: {.notes}
-After the break, we introduce the assignment data that students will work with for the rest of the workshop and for their final assignment.
+::: labels
+- Name the three constructs and their indicators
+- Write the hypothesized model
+- Explore the data before modelling
 :::
 
-<!-- from 02_CFA_FactorStructures.qmd, lines 1071-1261 -->
+::: notes
+This unit introduces the assignment data that participants work with for the rest of the workshop and for their final assignment.
+:::
 
-## Research Questions {.center-v}
+## The assignment asks whether working memory and updating are separable {.vcenter}
 
-::: {.callout-note}
-
-::: {.incremental}
+::: {.labels .incremental}
 1. WMC vs. Updating separable?
 2. Both predict reasoning equally?
 :::
 
-:::
-
-::: {.fragment}
-::: {.callout-important}
+::: {.callout-important .fragment}
 *(Optional)* Measurement invariant across universities?
 :::
+
+::: notes
+Introduce the assignment early so participants have time to think about it.
+
+▸ Question 1 is about the measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC and UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. ▸ Question 2 is about structural relationships: add regression paths from WMC and UPD to REA. ▸ The invariance question, whether the measurement is invariant across universities, is an optional extension.
 :::
 
-::: {.notes}
-Introduce the assignment early so students have time to think about it. Question 1 is about measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC+UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. Question 2 is about structural relationships: add regression paths from WMC and UPD to REA. The invariance extension is optional.
+## Three constructs are measured by four tasks each {.vcenter}
+
+::: cards
+::: {}
+[4 complex span tasks]{.verb}
+**Working memory**
+
+Symmetry Span\
+Rotation Span\
+Reading Span\
+Letter-Number Seq.
 :::
 
----
-
-## Three Constructs Overview {.small .center-v}
-
-:::: {.columns}
-
-::: {.column width="33%"}
 ::: {.fragment}
-### Working Memory
+[4 monitoring tasks]{.verb}
+**Updating**
 
-4 complex span tasks
-
-- Symmetry Span
-- Rotation Span
-- Reading Span
-- Letter-Number Seq.
-:::
+Spatial N-Back\
+Letter N-Back\
+Keep Track\
+Tone Monitoring
 :::
 
-::: {.column width="33%"}
 ::: {.fragment}
-### Updating
+[4 standard tests]{.verb}
+**Reasoning**
 
-4 monitoring tasks
-
-- Spatial N-Back
-- Letter N-Back
-- Keep Track
-- Tone Monitoring
+Raven's APM\
+Cattell's CFT\
+Letter Sets\
+Number Series
 :::
 :::
 
-::: {.column width="34%"}
-::: {.fragment}
-### Reasoning
+::: notes
+Walk through the three constructs at a high level. Working memory capacity is measured by complex span tasks: tasks that require maintaining information while processing something else.
 
-4 standard tests
-
-- Raven's APM
-- Cattell's CFT
-- Letter Sets
-- Number Series
-:::
+▸ Updating is measured by n-back and monitoring tasks: tasks that require continuously updating the contents of working memory. ▸ Reasoning is measured by standard intelligence tests. Point out that four indicators per construct are well suited for CFA.
 :::
 
-::::
-
-::: {.notes}
-Walk through the three constructs at a high level. Working Memory Capacity is measured by complex span tasks -- tasks that require maintaining information while processing something else. Updating is measured by n-back and monitoring tasks -- tasks that require continuously updating the contents of working memory. Reasoning is measured by standard intelligence tests. Point out: 4 indicators per construct is well-suited for CFA.
-:::
-
----
-
-## Variable Mapping {.center-v}
+## Twelve indicators map onto the three constructs {.tbl-lg}
 
 | Working Memory Capacity | Updating | Reasoning |
 |---|---|---|
@@ -92,110 +78,101 @@ Walk through the three constructs at a high level. Working Memory Capacity is me
 | Reading Span | Keep Track | Letter Sets |
 | Letter-Number Seq. | Tone Monitoring | Number Series |
 
-N $\approx$ 500+ | Z-scored | Grouping: `university`
-
-::: {.notes}
-This table maps the constructs to their specific indicators. All variables are Z-scored and cleaned. The university variable allows measurement invariance testing as an optional extension. Students should note: 4 indicators per construct gives us adequate identification and room to test alternative structures.
+::: chips
+[N ≈ 500+]{} [Z-scored]{} [grouping: `university`]{}
 :::
 
----
+::: notes
+This table maps the constructs to their specific indicators. All variables are Z-scored and cleaned (N ≈ 500+). The `university` variable allows measurement invariance testing as an optional extension. Participants should note that four indicators per construct give adequate identification and room to test alternative structures.
+:::
 
-## Hypothesized Model {.small .center-v .dg-fill}
+## The hypothesized model has three correlated factors {.dg-md}
 
 ```{dot}
+//| label: fig-u16-assignment-model
+//| fig-cap: "Hypothesized three-factor CFA: WMC, UPD and REA with four indicators each, correlated factors"
 //| eval: true
 //| echo: false
 digraph Assignment {
-  node [fontname="Source Sans Pro", fontsize=10];
-  edge [fontname="Source Sans Pro", fontsize=8, arrowsize=0.6];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.6];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  // Latent variables
-  WMC [label="WMC", pos="-1,3.5!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  UPD [label="UPD", pos="4,3.5!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
-  REA [label="REA", pos="9,3.5!", shape=ellipse, width=1.3, height=0.7, style="", color="black", fontcolor="black", penwidth=1.5];
+  WMC [label="WMC", pos="0.9,3.5!", shape=ellipse, width=1.3, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  UPD [label="UPD", pos="6.15,3.5!", shape=ellipse, width=1.3, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  REA [label="REA", pos="11.4,3.5!", shape=ellipse, width=1.3, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
 
-  // WMC indicators
-  w1 [label="SymSpan",  pos="-2.5,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  w2 [label="RotSpan",  pos="-1.2,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  w3 [label="ReadSpan", pos="0.1,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  w4 [label="LNS",      pos="1.4,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
+  w1 [label="SymSpan",  pos="-0.1,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  w2 [label="RotSpan",  pos="1.0,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  w3 [label="ReadSpan", pos="2.1,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  w4 [label="LNS",      pos="3.2,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
 
-  // UPD indicators
-  u1 [label="SpatNback",  pos="2.5,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  u2 [label="LetNback",   pos="3.8,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  u3 [label="KeepTrack",  pos="5.1,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  u4 [label="ToneMon",    pos="6.4,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
+  u1 [label="SpatNback", pos="4.4,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  u2 [label="LetNback",  pos="5.5,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  u3 [label="KeepTrack", pos="6.6,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  u4 [label="ToneMon",   pos="7.7,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
 
-  // REA indicators
-  r1 [label="Ravens",     pos="7.5,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  r2 [label="Cattels",    pos="8.8,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  r3 [label="LetterSets", pos="10.1,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
-  r4 [label="NumSeries",  pos="11.4,1.5!", shape=box, width=1.0, height=0.4, style="", color="black", penwidth=1.0];
+  r1 [label="Ravens",     pos="8.9,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  r2 [label="Cattels",    pos="10.0,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  r3 [label="LetterSets", pos="11.1,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  r4 [label="NumSeries",  pos="12.2,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
 
-  // Residuals
-  ew1 [label="ε", pos="-2.5,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  ew2 [label="ε", pos="-1.2,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  ew3 [label="ε", pos="0.1,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  ew4 [label="ε", pos="1.4,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eu1 [label="ε", pos="2.5,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eu2 [label="ε", pos="3.8,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eu3 [label="ε", pos="5.1,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  eu4 [label="ε", pos="6.4,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  er1 [label="ε", pos="7.5,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  er2 [label="ε", pos="8.8,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  er3 [label="ε", pos="10.1,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
-  er4 [label="ε", pos="11.4,0.7!", shape=plaintext, fontcolor="#333333", fontsize=10];
+  ew1 [label="ε", pos="-0.1,0.7!", shape=plaintext];
+  ew2 [label="ε", pos="1.0,0.7!", shape=plaintext];
+  ew3 [label="ε", pos="2.1,0.7!", shape=plaintext];
+  ew4 [label="ε", pos="3.2,0.7!", shape=plaintext];
+  eu1 [label="ε", pos="4.4,0.7!", shape=plaintext];
+  eu2 [label="ε", pos="5.5,0.7!", shape=plaintext];
+  eu3 [label="ε", pos="6.6,0.7!", shape=plaintext];
+  eu4 [label="ε", pos="7.7,0.7!", shape=plaintext];
+  er1 [label="ε", pos="8.9,0.7!", shape=plaintext];
+  er2 [label="ε", pos="10.0,0.7!", shape=plaintext];
+  er3 [label="ε", pos="11.1,0.7!", shape=plaintext];
+  er4 [label="ε", pos="12.2,0.7!", shape=plaintext];
 
-  // Factor loadings
   WMC -> w1; WMC -> w2; WMC -> w3; WMC -> w4;
   UPD -> u1; UPD -> u2; UPD -> u3; UPD -> u4;
   REA -> r1; REA -> r2; REA -> r3; REA -> r4;
 
-  // Residual arrows
   ew1 -> w1; ew2 -> w2; ew3 -> w3; ew4 -> w4;
   eu1 -> u1; eu2 -> u2; eu3 -> u3; eu4 -> u4;
   er1 -> r1; er2 -> r2; er3 -> r3; er4 -> r4;
 
-  // Factor correlations
-  WMC -> UPD [dir=both, style=dashed, color="black"];
-  UPD -> REA [dir=both, style=dashed, color="black"];
-  wpWR [pos="4,5!", shape=point, width=0.01, style=invis];
-  WMC -> wpWR [dir=back, style=dashed, color="black"];
-  wpWR -> REA [style=dashed, color="black"];
+  WMC -> UPD [dir=both, style=dashed];
+  UPD -> REA [dir=both, style=dashed];
+  wpWR [pos="6.15,5!", shape=point, width=0.01, style=invis];
+  WMC -> wpWR [dir=back, style=dashed];
+  wpWR -> REA [style=dashed];
 }
 ```
 
-::: {.fragment}
+::: {.punch .fragment}
 Starting point for analysis
 :::
 
-::: {.notes}
-This is the hypothesized 3-factor CFA. But the research question asks whether WMC and Updating are truly separable -- so we should also test a 2-factor model (WMC+UPD combined). Ask: "Based on what you learned about hierarchical and bifactor models, what alternative structures might you test?" Students will explore this in Exercise 4 and more thoroughly in Exercise 9 on Day 3.
+::: notes
+This is the hypothesized 3-factor CFA. But the research question asks whether WMC and Updating are truly separable, so we should also test a 2-factor model (WMC and UPD combined).
+
+▸ This is the starting point for the analysis. Participants explore alternative structures in Exercise 4 and more thoroughly in Exercise 9.
+
+Presenter: ask "Based on what you learned about hierarchical and bifactor models, what alternative structures might you test?"
 :::
 
----
+## Explore the assignment data before you model it {.exercise-slide .vcenter}
 
-## Exercise 4: Explore Assignment Data {.exercise-slide}
-
-::: {.callout-exercise}
-**Task:** Open `Exercise_04_ExploreAssignmentData.R`
-
-**Time:** 30 minutes
-
-**Steps:**
-
-1. Load & explore data
-2. Check correlations & missingness
-3. Write model syntax
+::: {.exercise data-label="Exercise 4 · 30 min"}
+- Open `Exercise_04_ExploreAssignmentData.R`
+- Load and explore the data
+- Check correlations and missingness
+- Write the model syntax
 :::
 
-::: {.takeaway}
-Takeaway → understand the data before you model it — the correlation blocks preview your factors.
+::: {.punch .fragment}
+Understand the data before you model it: the correlation blocks preview your factors.
 :::
 
-::: {.notes}
-Students familiarize with the data. They should notice within-construct correlations are higher than between-construct correlations. Missing data is present -- mention missing = 'fiml'. They write the model syntax but don't fit yet -- that comes on Day 3 after they've learned about fit evaluation.
-:::
+::: notes
+Participants familiarize themselves with the data. They should notice that within-construct correlations are higher than between-construct correlations. Missing data is present, so mention `missing = "fiml"`. They write the model syntax but do not fit it yet, because fitting comes after fit evaluation.
 
----
+▸ Takeaway: understand the data before you model it, because the correlation blocks preview your factors.
+:::

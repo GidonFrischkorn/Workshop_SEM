@@ -1,76 +1,58 @@
-<!-- Unit 09: Mediation. Stub of 2026-12-03: Sept 2026 slides copied verbatim;
-     migrate to the reduced layout following slides_quarto/DESIGN.md. -->
+<!-- Unit 09: Mediation. -->
 
 ## Mediation {.section-divider data-unit="09"}
 
-::: {.notes}
-We begin with mediation -- testing whether the effect of one variable on another operates through an intermediate variable. In SEM, we can do this with latent variables, which is a major advantage over traditional regression-based mediation approaches like Baron and Kenny.
+::: labels
+- Separate direct, indirect and total effects
+- Estimate and test an indirect effect with `:=`
+- State what a causal reading assumes
 :::
 
-<!-- from 04_Mediation_Invariance_Troubleshooting.qmd, lines 58-69 -->
-
-## Direct or indirect? {.statement}
-
-<br>
-
-> Does economic development cause democracy -- or is the effect indirect?
-
 ::: {.notes}
-This is the motivating question for mediation analysis. In political science, a classic question is whether industrialization directly leads to democratic governance, or whether that effect operates through intermediate mechanisms like education, civil society, or earlier democratic institutions. In SEM, we can model these pathways explicitly and test whether effects are direct, indirect, or both. No formalism yet -- just sit with the question.
+We begin with mediation: testing whether the effect of one variable on another operates through an intermediate variable. In SEM we can do this with latent variables, which is a major advantage over traditional regression-based mediation approaches like Baron and Kenny. After this unit you can separate the direct, indirect and total effect, estimate and test an indirect effect with the `:=` operator, and state what a causal reading of the indirect effect assumes.
 :::
 
----
+## Does economic development cause democracy, or is the effect indirect? {.anchor .claim-slide}
 
-<!-- from 04_Mediation_Invariance_Troubleshooting.qmd, lines 80-399 -->
+::: {.notes}
+This is the motivating question for mediation analysis. In political science, a classic question is whether industrialization directly leads to democratic governance, or whether that effect operates through intermediate mechanisms like education, civil society, or earlier democratic institutions. In SEM, we can model these pathways explicitly and test whether effects are direct, indirect, or both. No formalism yet: just sit with the question.
+:::
 
-## The Mediation Triangle {.center-v .dg-xl}
+## An effect can run directly and through a mediator {.vcenter .dg-lg}
 
 ```{dot}
+//| label: fig-med-triangle
+//| fig-cap: "Mediation model with three latent variables and three indicators each. Path a: X to M, path b: M to Y, path c: X to Y."
 //| eval: true
 //| echo: false
 digraph med {
-  node [fontname="Source Sans Pro", fontsize=12];
-  edge [fontname="Source Sans Pro", fontsize=11, arrowsize=0.8];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=16, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
 
-  M [label="M", pos="2.5,2.5!", shape=ellipse, width=1.2, height=0.8,
-     style="", color="black", penwidth=1.5, fontsize=14];
-  X [label="X", pos="0,0!", shape=ellipse, width=1.2, height=0.8,
-     style="", color="black", penwidth=1.5, fontsize=14];
-  Y [label="Y", pos="5,0!", shape=ellipse, width=1.2, height=0.8,
-     style="", color="black", penwidth=1.5, fontsize=14];
+  M [label="M", pos="2.5,2.5!", shape=ellipse, width=1.2, height=0.8, penwidth=1.5];
+  X [label="X", pos="0,0!", shape=ellipse, width=1.2, height=0.8, penwidth=1.5];
+  Y [label="Y", pos="5,0!", shape=ellipse, width=1.2, height=0.8, penwidth=1.5];
 
-  // Indicators for X
-  x1 [label="x1", pos="-1.2,-1.2!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="0,-1.2!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="1.2,-1.2!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
+  x1 [label="x1", pos="-1.2,-1.2!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  x2 [label="x2", pos="0,-1.2!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  x3 [label="x3", pos="1.2,-1.2!", shape=box, width=0.55, height=0.4, penwidth=1.2];
 
-  // Indicators for M
-  m1 [label="m1", pos="1.3,3.7!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  m2 [label="m2", pos="2.5,3.7!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  m3 [label="m3", pos="3.7,3.7!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
+  m1 [label="m1", pos="1.3,3.7!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  m2 [label="m2", pos="2.5,3.7!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  m3 [label="m3", pos="3.7,3.7!", shape=box, width=0.55, height=0.4, penwidth=1.2];
 
-  // Indicators for Y
-  y1 [label="y1", pos="3.8,-1.2!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y2 [label="y2", pos="5,-1.2!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y3 [label="y3", pos="6.2,-1.2!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
+  y1 [label="y1", pos="3.8,-1.2!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  y2 [label="y2", pos="5,-1.2!", shape=box, width=0.55, height=0.4, penwidth=1.2];
+  y3 [label="y3", pos="6.2,-1.2!", shape=box, width=0.55, height=0.4, penwidth=1.2];
 
-  // Structural paths
-  X -> M [color="black", penwidth=2.0];
-  M -> Y [color="black", penwidth=2.0];
-  X -> Y [color="black", penwidth=2.0];
-  la [label="a", pos="0.95,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=14, fontcolor="#333333"];
-  lb [label="b", pos="4.05,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=14, fontcolor="#333333"];
-  lc [label="c", pos="2.5,0.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=14, fontcolor="#333333"];
+  // Structural paths: indirect route blue, direct path orange
+  X -> M [color="#0028a5", penwidth=2.2];
+  M -> Y [color="#0028a5", penwidth=2.2];
+  X -> Y [color="#dc6800", penwidth=2.2];
+  la [label="a", pos="0.95,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.28, fontcolor="#0028a5"];
+  lb [label="b", pos="4.05,1.5!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.28, fontcolor="#0028a5"];
+  lc [label="c", pos="2.5,0.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.28, fontcolor="#dc6800"];
 
   // Measurement paths
   X -> x1; X -> x2; X -> x3;
@@ -79,39 +61,42 @@ digraph med {
 }
 ```
 
-::: {.notes}
-This is the classic mediation triangle. X affects Y directly via path c, but also indirectly through M via paths a and b. The key question is whether the indirect pathway a times b is statistically significant. In SEM we model this entirely with latent variables, which removes measurement error from the estimates -- a major advantage over regression-based approaches. Notice each latent variable has its own indicators.
-:::
-
----
-
-## Three Effects {.center-v}
-
-::: {.formula-box .lg}
-
-::: {.fragment}
-**Direct effect:** $c$
-:::
-
-::: {.fragment}
-**Indirect effect:** $a \times b$
-:::
-
-::: {.fragment}
-**Total effect:** $c + (a \times b)$
-:::
-
+::: caption-line
+Indirect route: *a* × *b* · Direct path: *c*
 :::
 
 ::: {.notes}
-These three quantities are the core of mediation analysis. The direct effect c captures the relationship between X and Y after accounting for M. The indirect effect a times b captures the portion of the X-Y relationship that goes through M. The total effect is both combined. Report all three with their uncertainty and the proportion indirect / total. Avoid the labels "full" and "partial" mediation: they turn a continuous quantity into a verdict about whether c happens to cross p = .05, and Kline and others recommend dropping them. The total effect should roughly equal the bivariate association between X and Y.
+This is the classic mediation triangle. X affects Y directly via path c, but also indirectly through M via paths a and b. The key question is whether the indirect pathway a times b is statistically significant. In SEM we model this entirely with latent variables, which removes measurement error from the estimates, a major advantage over regression-based approaches. Notice that each latent variable has its own indicators.
 :::
 
----
+## The total effect is the direct plus the indirect effect {.vcenter}
 
-## The `:=` Operator {.center-v}
+::: cards
+::: {.fragment}
+[direct]{.verb}
+**$c$**
+:::
 
-```
+::: {.fragment}
+[indirect]{.verb}
+**$a \times b$**
+:::
+
+::: {.fragment .hl}
+[total]{.verb}
+**$c + (a \times b)$**
+:::
+:::
+
+::: {.notes}
+These three quantities are the core of mediation analysis. ▸ The direct effect c captures the relationship between X and Y after accounting for M. ▸ The indirect effect a times b captures the portion of the X-Y relationship that goes through M. ▸ The total effect is both combined.
+
+Report all three with their uncertainty and the proportion indirect over total. Avoid the labels "full" and "partial" mediation: they turn a continuous quantity into a verdict about whether c happens to cross p = .05, and Kline and others recommend dropping them. The total effect should roughly equal the bivariate association between X and Y.
+:::
+
+## The `:=` operator defines the indirect and total effect {.vcenter .code-md}
+
+```r
 # measurement models
 M =~ m1 + m2 + m3
 X =~ x1 + x2 + x3
@@ -126,18 +111,15 @@ indirect := a * b       # indirect effect
 total    := c + (a * b) # total effect
 ```
 
-::: {.notes}
-The := operator is lavaan's mechanism for defining new parameters as functions of existing ones. Step one: label each structural path with a letter by prefixing the predictor. Step two: use := to define the indirect and total effects. lavaan then computes estimates, standard errors, and p-values for these defined parameters using the delta method -- which assumes the product a*b is normally distributed. It is not, so the next slide fixes the inference.
+::: caption-line
+Label each path with `*`, then define new parameters with `:=`
 :::
 
----
+::: {.notes}
+The `:=` operator is lavaan's mechanism for defining new parameters as functions of existing ones. Step one: label each structural path with a letter by prefixing the predictor, as in `Y ~ c*X + b*M`. Step two: use `:=` to define the indirect and total effects. lavaan then computes estimates, standard errors and p-values for these defined parameters using the delta method, which assumes the product a*b is normally distributed. It is not, so the next slide fixes the inference.
+:::
 
-## Indirect effects: inference and assumptions {.small .split}
-
-:::: {.columns}
-
-::: {.column width="50%"}
-### Inference
+## The product a × b is not normal, so bootstrap it {.vcenter .code-lg}
 
 ```r
 fit <- sem(model, data = dat,
@@ -148,104 +130,78 @@ parameterEstimates(fit,
   boot.ci.type = "perc")
 ```
 
-::: {.fragment}
-$a \times b$ is **not** normally distributed --- the default (delta-method) CI is only an approximation. Bootstrap it, or use `semTools::monteCarloCI()`.
+::: {.labels .fragment}
+- Default (delta-method) CI: only an approximation
+- Fix: bootstrap, or `semTools::monteCarloCI()`
 :::
-:::
-
-::: {.column width="50%"}
-### Assumptions
-
-::: {.fragment}
-The indirect effect is a *causal* quantity only if there is **no unmeasured confounding** of
-
-- X → M
-- X → Y
-- **M → Y** (the one randomisation of X does not buy you)
-:::
-
-::: {.fragment}
-The data cannot check this. State it, and argue it. (Module B: DAGs.)
-:::
-:::
-
-::::
 
 ::: {.notes}
-Two things every mediation write-up needs. Inference: the product of two normal coefficients is skewed, so the delta-method standard error that := gives you is an approximation that is worst exactly when the indirect effect is small. Bootstrap (percentile CI) is the standard fix; semTools::monteCarloCI() is a faster alternative that simulates from the sampling distribution of a and b. Assumptions: a mediation model is a causal model, and the indirect effect only has a causal reading if none of the three paths is confounded by something omitted. Even a randomised X does not protect the M-to-Y path -- that is the assumption reviewers will ask about, and Module B shows how to reason about it with a DAG. In the PoliticalDemocracy example, ask students what could confound democracy in 1960 and democracy in 1965.
+Every mediation write-up needs two things; this is the first, inference. The product of two normal coefficients is skewed, so the delta-method standard error that `:=` gives you is an approximation that is worst exactly when the indirect effect is small. ▸ The percentile bootstrap CI is the standard fix; `semTools::monteCarloCI()` is a faster alternative that simulates from the sampling distribution of a and b.
 :::
 
----
+## A causal reading needs no unmeasured confounding on three paths {.vcenter}
 
-## PoliticalDemocracy Dataset {.smaller .split .dg-fill}
-
-:::: {.columns}
-
-::: {.column width="30%"}
-
-Bollen 1989, N = 75
-
-::: {.fragment}
-eco60 $\rightarrow$ dem60 $\rightarrow$ dem65
+::: labels
+- X → M
+- X → Y
+- **M → Y**: randomising X does not protect it
 :::
 
+::: {.punch .fragment}
+The data cannot check this. State it, and argue it.
 :::
 
-::: {.column width="70%"}
+::: {.notes}
+This is the second thing every mediation write-up needs: assumptions. A mediation model is a causal model, and the indirect effect only has a causal reading if none of the three paths is confounded by something omitted: X to M, X to Y and M to Y. Even a randomised X does not protect the M-to-Y path. That is the assumption reviewers will ask about, and Module B shows how to reason about it with a DAG.
+
+▸ The data cannot check this assumption. State it, and argue it.
+
+Presenter: in the PoliticalDemocracy example, ask students what could confound democracy in 1960 and democracy in 1965.
+:::
+
+## Industrialization may reach 1965 democracy through 1960 democracy {.vcenter .dg-lg}
 
 ```{dot}
+//| label: fig-poldem
+//| fig-cap: "Mediation model for the PoliticalDemocracy data: eco60 to dem60 (a), dem60 to dem65 (b), eco60 to dem65 (c), with correlated residuals of matching indicators."
 //| eval: true
 //| echo: false
 digraph poldem {
-  node [fontname="Source Sans Pro", fontsize=10];
-  edge [fontname="Source Sans Pro", fontsize=9, arrowsize=0.7];
-  layout=neato; splines=line;
+  node [fontname="Source Sans Pro", fontsize=14, color="#1a2340", fontcolor="#1a2340"];
+  edge [color="#1a2340", arrowsize=0.7];
+  layout=neato; splines=line; bgcolor="transparent";
 
   // Latent variables
-  eco60 [label="eco60", pos="0,2!", shape=ellipse, width=1.2, height=0.7,
-         style="", color="black", penwidth=1.5, fontsize=12];
-  dem60 [label="dem60", pos="3.5,2!", shape=ellipse, width=1.2, height=0.7,
-         style="", color="black", penwidth=1.5, fontsize=12];
-  dem65 [label="dem65", pos="7,2!", shape=ellipse, width=1.2, height=0.7,
-         style="", color="black", penwidth=1.5, fontsize=12];
+  eco60 [label="eco60", pos="0,2!", shape=ellipse, width=1.2, height=0.7, penwidth=1.5];
+  dem60 [label="dem60", pos="3.5,2!", shape=ellipse, width=1.2, height=0.7, penwidth=1.5];
+  dem65 [label="dem65", pos="7,2!", shape=ellipse, width=1.2, height=0.7, penwidth=1.5];
 
   // eco60 indicators
-  x1 [label="x1", pos="-0.8,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  x2 [label="x2", pos="0,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  x3 [label="x3", pos="0.8,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
+  x1 [label="x1", pos="-0.8,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  x2 [label="x2", pos="0,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  x3 [label="x3", pos="0.8,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
 
   // dem60 indicators
-  y1 [label="y1", pos="2.5,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y2 [label="y2", pos="3.2,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y3 [label="y3", pos="3.8,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y4 [label="y4", pos="4.5,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
+  y1 [label="y1", pos="2.5,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  y2 [label="y2", pos="3.2,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  y3 [label="y3", pos="3.8,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  y4 [label="y4", pos="4.5,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
 
   // dem65 indicators
-  y5 [label="y5", pos="6,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y6 [label="y6", pos="6.7,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y7 [label="y7", pos="7.3,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
-  y8 [label="y8", pos="8,0.5!", shape=box, width=0.5, height=0.35,
-      style="", color="black", penwidth=1.0];
+  y5 [label="y5", pos="6,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  y6 [label="y6", pos="6.7,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  y7 [label="y7", pos="7.3,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
+  y8 [label="y8", pos="8,0.5!", shape=box, width=0.5, height=0.38, penwidth=1.2];
 
-  // Structural paths
-  eco60 -> dem60 [color="black", penwidth=1.8];
-  dem60 -> dem65 [color="black", penwidth=1.8];
+  // Structural paths: indirect route blue, direct path orange
+  eco60 -> dem60 [color="#0028a5", penwidth=2];
+  dem60 -> dem65 [color="#0028a5", penwidth=2];
   wpED [pos="3.5,3.3!", shape=point, width=0.01, style=invis];
-  eco60 -> wpED [dir=none, color="black", penwidth=1.8];
-  wpED -> dem65 [color="black", penwidth=1.8];
-  pla [label="a", pos="1.75,2.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=13, fontcolor="#333333"];
-  plb [label="b", pos="5.25,2.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=13, fontcolor="#333333"];
-  plc [label="c", pos="5.3,2.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.25, height=0.22, fontsize=13, fontcolor="#333333"];
+  eco60 -> wpED [dir=none, color="#dc6800", penwidth=2];
+  wpED -> dem65 [color="#dc6800", penwidth=2];
+  pla [label="a", pos="1.75,2.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.28, fontcolor="#0028a5"];
+  plb [label="b", pos="5.25,2.28!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.28, fontcolor="#0028a5"];
+  plc [label="c", pos="5.3,2.95!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.28, fontcolor="#dc6800"];
 
   // Measurement paths
   eco60 -> x1; eco60 -> x2; eco60 -> x3;
@@ -259,86 +215,72 @@ digraph poldem {
   wp26 [pos="4.95,-0.8!", shape=point, width=0.01, style=invis];
   wp37 [pos="5.55,-0.45!", shape=point, width=0.01, style=invis];
   wp48 [pos="6.25,-0.1!", shape=point, width=0.01, style=invis];
-  y1 -> wp15 [dir=back, style=dashed, color="black"];
-  wp15 -> y5 [style=dashed, color="black"];
-  y2 -> wp26 [dir=back, style=dashed, color="black"];
-  wp26 -> y6 [style=dashed, color="black"];
-  y3 -> wp37 [dir=back, style=dashed, color="black"];
-  wp37 -> y7 [style=dashed, color="black"];
-  y4 -> wp48 [dir=back, style=dashed, color="black"];
-  wp48 -> y8 [style=dashed, color="black"];
+  y1 -> wp15 [dir=back, style=dashed, color="#7f7f7f"];
+  wp15 -> y5 [style=dashed, color="#7f7f7f"];
+  y2 -> wp26 [dir=back, style=dashed, color="#7f7f7f"];
+  wp26 -> y6 [style=dashed, color="#7f7f7f"];
+  y3 -> wp37 [dir=back, style=dashed, color="#7f7f7f"];
+  wp37 -> y7 [style=dashed, color="#7f7f7f"];
+  y4 -> wp48 [dir=back, style=dashed, color="#7f7f7f"];
+  wp48 -> y8 [style=dashed, color="#7f7f7f"];
 }
 ```
 
+::: {.caption-line .fragment}
+eco60 → dem60 → dem65
 :::
 
-::::
+[Bollen (1989), PoliticalDemocracy data, N = 75]{.src}
 
 ::: {.notes}
-This is the classic mediation example from Bollen (1989). Does industrialization in 1960 affect democracy in 1965 directly, or is this effect mediated through democracy in 1960? The residual correlations between matching indicators (y1-y5, y2-y6, etc.) are included because the same aspects of democracy are measured at both time points. Their errors are correlated beyond what the latent factors explain. This is standard practice whenever the same indicators are repeated across measurement waves.
+This is the classic mediation example from Bollen (1989), N = 75. Does industrialization in 1960 affect democracy in 1965 directly, or is this effect mediated through democracy in 1960? ▸ The chain to read is eco60 to dem60 to dem65, with the direct path eco60 to dem65 drawn above it.
+
+The dashed residual correlations between matching indicators (y1-y5, y2-y6, and so on) are included because the same aspects of democracy are measured at both time points. Their errors are correlated beyond what the latent factors explain. This is standard practice whenever the same indicators are repeated across measurement waves.
 :::
 
----
+## Fit a mediation model and report the indirect effect {.exercise-slide .vcenter}
 
-## Exercise 6 -- Mediation Analysis {.exercise-slide}
-
-::: {.callout-exercise}
-**Task:** Open `Exercise_06_MediationAnalysis.R`
-:::
-
+::: {.exercise data-label="Exercise 6 · 45 min"}
+- Open `Exercise_06_MediationAnalysis.R`
 - **A:** Fit the model with bootstrap SEs, interpret the indirect effect and its CI
-- **B:** Use `modindices()` -- follow vs. resist
+- **B:** Use `modindices()`: follow vs. resist
 - **C:** Write up results for a journal
+:::
 
-**Time:** ~45 minutes
-
-::: {.takeaway}
-Takeaway → a × b at the latent level: mediation without attenuation.
+::: punch
+a × b at the latent level: mediation without attenuation.
 :::
 
 ::: {.notes}
-The write-up practice in Part C is important -- students should get comfortable reporting SEM results. Walk around and help with interpretation. The bootstrap with 1000 draws takes about a minute on this model; tell students to start it and read the model syntax while it runs. After about 35 minutes, discuss: What proportion of the total effect is indirect? What would have to be true for that to be a causal effect? Common question: How does SEM mediation differ from Baron and Kenny? Answer: SEM uses latent variables, tests the indirect effect directly with a proper CI, and handles measurement error.
+The write-up practice in Part C is important: students should get comfortable reporting SEM results. The bootstrap with 1000 draws takes about a minute on this model; tell students to start it and read the model syntax while it runs. Takeaway: a × b at the latent level is mediation without attenuation.
+
+Common question: how does SEM mediation differ from Baron and Kenny? Answer: SEM uses latent variables, tests the indirect effect directly with a proper CI, and handles measurement error.
+
+Presenter: walk around and help with interpretation. After about 35 minutes, discuss: what proportion of the total effect is indirect, and what would have to be true for that to be a causal effect?
 :::
 
----
+## Three ideas make up mediation {.anchor .takehome-slide}
 
-## Mediation — Takeaway {.center-v}
-
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-Mediation
-:::
-::: {.hex .pos-nw .fragment}
-indirect = a × b
-:::
-::: {.hex .pos-ne .fragment}
-latents\
-remove\
-attenuation
-:::
-::: {.hex .pos-s .fragment}
-:= defines + tests
-:::
+::: takehome
+1. The indirect effect is a product of two paths, a × b
+2. Latent variables remove attenuation
+3. `:=` turns any function of parameters into a tested quantity
 :::
 
 ::: {.notes}
-Consolidation: the indirect effect is a product of two paths; estimating it between latent variables removes the attenuation that plagues regression-based mediation; and := turns any function of parameters into a tested quantity. These three ideas ARE the mediation session.
+Consolidation: the indirect effect is a product of two paths; estimating it between latent variables removes the attenuation that plagues regression-based mediation; and `:=` turns any function of parameters into a tested quantity. These three ideas are the mediation unit.
 :::
-
----
 
 ## {.question-slide}
 
 ### Check: why is the SEM estimate larger?
 
-Your indirect effect from SEM is larger than the one from regression on scale means. Which one is closer to the truth — and why?
+Your indirect effect from SEM is larger than the one from regression on scale means. Which one is closer to the truth, and why?
 
-::: {.small}
-discuss 2 minutes — then open questions, then break
+::: {.fragment}
+SEM: both paths a and b are attenuated in the scale-mean regression.
 :::
 
 ::: {.notes}
-Retrieval check: the SEM estimate is larger because BOTH constituent paths (a and b) were attenuated by measurement error in the scale-mean regression; multiplying two attenuated coefficients compounds the bias. The latent-variable estimate is closer to the truth. Common follow-up: Baron & Kenny differences (latent variables, direct delta-method test of a*b, measurement error handled). Then 15-minute break.
+Retrieval check. ▸ The SEM estimate is larger because both constituent paths (a and b) were attenuated by measurement error in the scale-mean regression; multiplying two attenuated coefficients compounds the bias. The latent-variable estimate is closer to the truth. Common follow-up: Baron and Kenny differences (latent variables, direct delta-method test of a*b, measurement error handled).
 :::
-
----
