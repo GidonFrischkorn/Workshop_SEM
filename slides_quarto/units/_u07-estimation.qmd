@@ -160,7 +160,7 @@ dd$panel <- factor(dd$panel, levels = c("Observed  S", "Model-implied  Σ(θ)"))
 dd$row <- factor(dd$row, levels = rev(paste0("x", 1:9)))
 ggplot(dd, aes(col, row, fill = value)) +
   geom_tile(colour = "white") +
-  geom_text(aes(label = sprintf("%.2f", value)), size = 2.6) +
+  geom_text(aes(label = ifelse(row == col, "", sub("^(-?)0", "\\1", sprintf("%.2f", value)))), size = 4.2) +
   scale_fill_gradient2(low = wk_colors[["orange"]], mid = "white", high = wk_colors[["blue"]],
                        midpoint = 0, limits = c(-0.2, 1)) +
   facet_wrap(~panel) +
@@ -186,7 +186,7 @@ ggplot(dd, aes(col, row, fill = value)) +
 ::: notes
 No formula on the slide, on purpose. Left: the observed correlation matrix of the nine Holzinger-Swineford tests; right: what the fitted three-factor model implies.
 
-▸ The model turns its parameters into a full covariance matrix Σ(θ). ▸ Estimation moves θ until Σ(θ) is as close to S as the model allows. Estimation is the search for parameter values that make the right panel look as much like the left panel as the model's structure allows, and the structure is restrictive: within a block the implied correlations are products of two loadings, across blocks products of two loadings and a factor correlation (see path tracing in the unit on path diagrams). ML defines "as much like" through the likelihood: it finds the theta under which the observed data are most probable, which for multivariate normal data is equivalent to minimising F_ML = log|Sigma(theta)| + tr(S Sigma(theta)^-1) - log|S| - p. ML measures "close" in a way that weights each element by how precisely it is known. Participants never need that expression; they need the picture: two matrices, one gap. ▸ What remains is the residual S − Σ(θ): misfit you can see. The gap is what the next unit quantifies, globally with chi-square and the fit indices and locally with the residual map element by element.
+▸ The model turns its parameters into a full covariance matrix Σ(θ). ▸ Estimation moves θ until Σ(θ) is as close to S as the model allows. Estimation is the search for parameter values that make the right panel look as much like the left panel as the model's structure allows, and the structure is restrictive: within a block the implied correlations are products of two loadings, across blocks products of two loadings and a factor correlation (see path tracing in the unit on path diagrams). ML defines "as much like" through the likelihood: it finds the θ under which the observed data are most probable, which for multivariate normal data is equivalent to minimising $F_{\text{ML}} = \log|\Sigma(\theta)| + \text{tr}(S\,\Sigma(\theta)^{-1}) - \log|S| - p$. ML measures "close" in a way that weights each element by how precisely it is known. Participants never need that expression; they need the picture: two matrices, one gap. ▸ What remains is the residual S − Σ(θ): misfit you can see. The gap is what the next unit quantifies, globally with chi-square and the fit indices and locally with the residual map element by element.
 :::
 
 ## ML assumes normal, interval-scaled data {.vcenter}

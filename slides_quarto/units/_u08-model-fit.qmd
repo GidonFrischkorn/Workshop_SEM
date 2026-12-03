@@ -36,11 +36,11 @@ Finite sample
 :::
 
 ::: {.punch .fragment}
-Fit indices help you tell these two apart.
+Fit indices summarise misfit, not its cause.
 :::
 
 ::: notes
-After fitting, there is always some discrepancy left: F_min is greater than zero. ▸ One reason is that the model is wrong (misspecification). ▸ The other is sampling error, because even a correctly specified model will not fit perfectly in a finite sample. The question is whether the misfit is small enough to be explained by chance or whether the model is fundamentally wrong. ▸ This is the core problem that fit indices try to solve.
+After fitting, there is always some discrepancy left: F_min is greater than zero. ▸ One reason is that the model is wrong (misspecification). ▸ The other is sampling error, because even a correctly specified model will not fit perfectly in a finite sample. The question is whether the misfit is small enough to be explained by chance or whether the model is fundamentally wrong. ▸ Fit indices summarise how large the misfit is; they do not diagnose its cause, because the same value can come from sampling error or from misspecification. Local fit (the residuals, shown below) at least tells you where the model fails.
 :::
 
 ## The χ² test checks exact fit {.vcenter}
@@ -52,7 +52,7 @@ $$\chi^2 = (N-1) \cdot F_{\min} \sim \chi^2(df)$$
 | Result | Interpretation |
 |:--------|:-----------------|
 | $p > .05$ | Do not reject the model |
-| $p < .05$ | Model does not fit |
+| $p < .05$ | Exact fit rejected |
 
 ::: {.labels .fragment}
 - Foundation of fit testing
@@ -60,7 +60,7 @@ $$\chi^2 = (N-1) \cdot F_{\min} \sim \chi^2(df)$$
 :::
 
 ::: notes
-The chi-square test is the foundation of SEM fit evaluation. It tests whether the discrepancy between the model-implied and the observed covariance matrix is larger than expected by chance alone. The degrees of freedom depend on how many unique elements the covariance matrix has minus the number of free parameters. A non-significant p-value means we cannot reject the model.
+The chi-square test is the foundation of SEM fit evaluation. It tests whether the discrepancy between the model-implied and the observed covariance matrix is larger than expected by chance alone. The degrees of freedom depend on how many unique elements the covariance matrix has minus the number of free parameters. A non-significant p-value means we cannot reject exact fit; a significant one rejects exact fit only, which says nothing about how large or how important the misfit is.
 
 ▸ The test is the foundation of fit testing and it tests the hypothesis of exact fit. But there is a critical problem with this test, which the next slide shows.
 :::
@@ -124,17 +124,21 @@ viewof fMin = Inputs.range([0, 0.1], {value: 0.05, step: 0.002, label: "F₀ (po
   const chiSq = df + (sampleSize - 1) * fMin;  // expected value of the noncentral chi-square
   const pValue = 1 - jStat.chisquare.cdf(chiSq, df);
   const reject = pValue < 0.05;
-  const pText = pValue < 0.001 ? "< .001" : pValue.toFixed(4);
+  const pText = pValue < 0.001 ? "< .001" : pValue.toFixed(3).replace(/^0/, "");
 
   return html`
     <div class="stats">
       <div class="stat">
-        <b>expected χ²(${df}) = ${chiSq.toFixed(2)}</b>
-        <span>p = ${pText}</span>
+        <b>χ² = ${chiSq.toFixed(1)}</b>
+        <span>expected, df = ${df}</span>
       </div>
       <div class="stat">
-        <b class="${reject ? 'fit-poor' : 'fit-good'}">${reject ? "Reject: model does not fit" : "Pass: model not rejected"}</b>
-        <span>same misspecification (F₀ = ${fMin.toFixed(3)}): the verdict depends on sample size</span>
+        <b>p ${pText.startsWith("<") ? pText : "= " + pText}</b>
+        <span>N = ${sampleSize}</span>
+      </div>
+      <div class="stat">
+        <b class="${reject ? 'fit-poor' : 'fit-good'}">${reject ? "Reject" : "Pass"}</b>
+        <span>same F₀, new verdict</span>
       </div>
     </div>
   `;
@@ -483,7 +487,7 @@ $p < .05$: the constraint worsens fit, so keep the more complex model.
 For nested models, where one is a restricted version of the other, use the likelihood ratio test (LRT). ▸ The chi-square difference test compares the fit of the two models directly. It tells you whether the added complexity of the less constrained model is justified. ▸ If p < .05, the constraint worsens fit significantly, and you keep the more complex model.
 :::
 
-## Information criteria compare any models {.vcenter}
+## Information criteria compare models of the same data {.vcenter}
 
 ::: formula-pair
 ::: {.formula-box data-tag="AIC"}
@@ -497,7 +501,8 @@ $q \cdot \log(N) - 2\text{LL}$
 ::: {.labels .fragment}
 - AIC penalizes parameters
 - BIC penalizes more strongly
-- Not CFI or RMSEA for comparison
+- Same variables, same data
+- Not a test: CFI and RMSEA do not compare models
 :::
 
 ::: {.callout-important .fragment}
@@ -505,7 +510,7 @@ Lower is better. AIC and BIC may disagree: report both.
 :::
 
 ::: notes
-For non-nested models (for example bifactor versus hierarchical), use information criteria. ▸ AIC penalises parameters (q is the number of parameters, LL the log-likelihood), and BIC penalises more strongly, so AIC favours fit and BIC favours parsimony. CFI and RMSEA describe how well a single model fits, but they are not designed for comparing models against each other. Use AIC/BIC or the LRT for that purpose. ▸ Lower is better. AIC and BIC may disagree: report both. CFI and RMSEA describe absolute fit, not relative model comparison.
+For non-nested models, use information criteria. An example on the Holzinger-Swineford data: the three-factor model plus a cross-loading of x9 on the visual factor, versus the same model plus a cross-loading of x3 on the textual factor. Each model frees a loading the other fixes to zero, so neither is a special case of the other and the LRT does not apply; both have 22 parameters, and AIC/BIC prefer the x9 version (AIC 7486.6 vs 7509.6; BIC 7568.1 vs 7591.2). Information criteria compare models fitted to the same variables and the same observations: with a different set of variables or a different N, the numbers are not comparable. ▸ AIC penalises parameters (q is the number of parameters, LL the log-likelihood), and BIC penalises more strongly, so AIC favours fit and BIC favours parsimony. CFI and RMSEA describe how well a single model fits; they come with no test or decision rule for comparing models. The one use of a CFI difference is a descriptive heuristic, as in measurement-invariance testing (ΔCFI), where the later unit explains it. For model comparison proper, use AIC/BIC or the LRT. ▸ Lower is better. AIC and BIC may disagree: report both. CFI and RMSEA describe the fit of one model, not a relative comparison.
 :::
 
 ## A constraint turns a claim into a test {.vcenter}
@@ -545,7 +550,7 @@ lavTestLRT(fit_equal, fit_free)
 ::: notes
 Model comparison is not only about choosing between factor structures; it is how you test substantive claims inside one model. The pattern: write the hypothesis as a restriction (two paths equal, a path zero, two groups' loadings equal), fit both versions, and run the LRT. Participants have already seen the same mechanism with the nested factor models, and the invariance ladder later is exactly this.
 
-▸ The same label means the same value: an equality constraint. ▸ The constrained model is nested in the free one, so the LRT has 1 df. ▸ A significant result rejects the claim of equality. ▸ This works for any claim you can write as a restriction: equal loadings, a zero path, equal means. ▸ "Which predictor is stronger?" is answered by a test, not by comparing two βs by eye. This is assignment RQ2: it asks whether WMC and Updating contribute equally to reasoning. Eyeballing .38 versus .61 is not an answer; the constrained model is.
+▸ The same label means the same value: an equality constraint. ▸ The constrained model is nested in the free one, so the LRT has 1 df. ▸ A significant result rejects the claim of equality. ▸ This works for any claim you can write as a restriction: equal loadings, a zero path, equal means. ▸ "Which predictor is stronger?" is answered by a test, not by comparing two coefficients by eye. The test is about the unstandardised coefficients: it asks whether one unit of WMC and one unit of Updating predict reasoning equally. That is meaningful only when the two predictors share a metric (for example both standardised, or both on the same scale); with different scales, "equal" has no clear meaning, so set the metric first. This is assignment RQ2: it asks whether WMC and Updating contribute equally to reasoning. Eyeballing two coefficients is not an answer; the constrained model is.
 :::
 
 ## Check parameter size, sign and plausibility, not only p {.vcenter}
@@ -591,15 +596,15 @@ A non-significant parameter is not evidence that it IS zero, and dropping parame
 
 | Situation | Action |
 |:------------------------|:----------------------|
-| Non-significant ($p > .05$) | Fix to zero, re-estimate |
-| Significant ($p < .05$) | Reconsider the model |
+| Better | Check model, respecify, larger N, Bayesian priors |
+| Last resort | Fix to zero and report it |
 
 ::: {.callout-important .fragment}
 Remember the CFI = 1.00 model? This was hiding underneath. Check parameters, not just global fit.
 :::
 
 ::: notes
-Two kinds of improper solutions to watch for: an estimated variance that is negative (a Heywood case) and an estimated correlation larger than 1. Negative variances are a red flag; they can occur with small samples or misspecified models. If the negative variance is non-significant, fix it to zero and re-estimate; if it is significant, reconsider the model.
+Two kinds of improper solutions to watch for: an estimated variance that is negative (a Heywood case) and an estimated correlation larger than 1. Negative variances are a red flag; they can occur with small samples or misspecified models. Fixing a negative variance to zero is contested: it hides the symptom, not the cause, and it can distort the other estimates. Treat it as a last resort, and report it if you do. Better options come first: check the model and the data for errors, respecify the model (for example a misspecified factor structure), collect a larger sample, or use Bayesian estimation with weakly informative priors that keep variances positive.
 
 ▸ Connect back to the opening example of the estimation unit: "Remember the model with CFI = 1.00? This is what was hiding underneath. Always check parameter estimates, not just global fit." Bayesian estimation with informative priors can prevent improper solutions; we cover this in the Bayesian module.
 :::
@@ -625,7 +630,7 @@ The generating model wins, but the χ² verdict tracks N.
 :::
 
 ::: notes
-Participants work through Exercise 5. The key learning: (1) the generating model should have the best fit, (2) the chi-square test becomes overly sensitive with large N, (3) CFI and RMSEA are more stable across sample sizes.
+Participants work through Exercise 5. The key learning: (1) the generating model should have the best fit, (2) the chi-square test becomes overly sensitive with large N, (3) CFI and RMSEA depend less on N than the chi-square test, but they still vary: at N = 50 they scatter widely from sample to sample, so they are no safe verdict there.
 
 ▸ The bonus task reinforces the sample-size sensitivity lesson from the chi-square slides. ▸ Takeaway: the generating model wins the comparison, but the χ² verdict tracks N, not just truth.
 

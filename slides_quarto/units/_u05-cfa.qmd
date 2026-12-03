@@ -145,7 +145,7 @@ digraph form {
 [Bollen & Bauldry (2011)]{.src}
 
 ::: notes
-This slide comes before "What is CFA?", because it asks the one conceptual question that decides whether a CFA is the right tool at all.
+This slide asks the one conceptual question that decides whether a CFA is the right tool at all.
 
 ▸ Reflective indicators are effects of the construct. Anxiety makes you worry, feel tense and feel restless, so the items correlate, they are interchangeable, and the measurement-error logic from the earlier unit applies.
 
@@ -448,36 +448,34 @@ knitr::kable(rel, align = "lccc", row.names = FALSE)
 [Holzinger & Swineford (1939) data, computed with semTools]{.src}
 
 ::: notes
-Participants compute alpha and then run a CFA as if the two were unrelated. They are the same information: omega is built from the loadings and residual variances the CFA just estimated. The squared sum of loadings is the construct variance of the sum score, and the sum of residual variances is the error variance. Unlike alpha, omega does not assume equal loadings. Alpha is omega under the extra assumption that all loadings are equal (tau-equivalence), which is why alpha is usually a little lower. AVE (the average of the squared standardized loadings) answers a different question: how much of the average item is construct. Below .50 the items are more noise than signal.
+Participants compute alpha and then run a CFA as if the two were unrelated. They are the same information: omega is built from the loadings and residual variances the CFA just estimated. The squared sum of loadings is the construct variance of the sum score, and the sum of residual variances is the error variance. Unlike alpha, omega does not assume equal loadings. Alpha is omega under the extra assumption that all loadings are equal (tau-equivalence): `compRelSEM(fit, tau.eq = TRUE)` returns exactly the alphas in the table (.63, .88, .69). In a model that reproduces the item covariances, omega is therefore at least as large as alpha. In the table, visual shows alpha (.63) just above omega (.61), and that is a computation detail, not a different truth. By default `compRelSEM()` divides the true-score variance by the observed variance of the sum score (`obs.var = TRUE`), which the three-factor model does not reproduce exactly for the visual items; with the model-implied variance (`obs.var = FALSE`) omega is .625, level with alpha. Textual (.89 against .88) and speed (.69 against .69) show the usual small gap. AVE (the average of the squared standardized loadings) answers a different question: how much of the average item is construct. Below .50 the items are more noise than signal. Here textual is fine (AVE .72), but visual (.37) and speed (.42) fall below .50: their omegas are acceptable to moderate, yet on average less than half of an item's variance is construct.
 
 ▸ The semTools calls: `compRelSEM(fit)` gives omega per factor and `AVE(fit)` the average variance extracted. This closes the loop with the attenuated correlation: the model gives you the reliability that attenuated r.
 
 Two things to say out loud. First, omega is the reliability of the SUM score. If you use factor scores or latent variables in later analyses you do not need it for those, but reviewers still ask for it. Second, the sum-score debate (Rhemtulla et al. 2020; Sijtsma et al. 2024, both on the reading list): a sum score is fine when the measurement model is close to tau-equivalent and the indicators are good, and misleading when it is not. The CFA is how you find out which case you are in.
 :::
 
-## semPaths draws a path diagram from a fitted model {.vcenter}
+## One call draws the path diagram of a fitted model {.vcenter}
 
 :::: {.columns .vcenter}
-::: {.column width="42%"}
+::: {.column width="34%"}
 ```{r}
 #| eval: false
-library(semPlot)
-semPaths(fit,
-  whatLabels = "std",
-  layout = "tree",
-  edge.label.cex = 1.2,
-  sizeMan = 8, sizeLat = 12)
+# workshop wrapper around
+# semPlot::semPaths()
+plot_sem_model(fit,
+  what_labels = "std")
 ```
 :::
 
-::: {.column width="58%"}
+::: {.column width="66%"}
 ```{r}
 #| label: fig-u05-sempaths
 #| fig-cap: "Standardized three-factor CFA drawn with the workshop wrapper plot_sem_model()"
 #| eval: true
 #| echo: false
-#| fig-width: 8
-#| fig-height: 5.2
+#| fig-width: 8.5
+#| fig-height: 4.8
 #| fig-dpi: 150
 suppressMessages(library(lavaan))
 hs_model <- '
@@ -492,15 +490,15 @@ plot_sem_model(hs_fit, what_labels = "std")
 ::::
 
 ::: {.caption-line .fragment}
-Workshop wrapper `plot_sem_model()`: staggered labels, clean connect points
+`plot_sem_model()` calls `semPaths()` and staggers labels, with clean connect points
 :::
 
 [Holzinger & Swineford (1939) data]{.src}
 
 ::: notes
-`semPaths()` is a quick way to visualize your fitted model. The argument `whatLabels = "std"` shows standardized estimates, and `semPaths()` draws path diagrams from fitted lavaan objects. For publications you may want to create custom diagrams, but `semPaths()` is excellent for quick inspection during analysis.
+`semPaths()` from the semPlot package draws path diagrams from fitted lavaan objects, and it is a quick way to inspect a fitted model. The code on the slide is the call that produced the figure: `plot_sem_model()` is this workshop's wrapper in `R/plot_sem_model.R`. It passes the fitted model to `semPaths()` with fixed styling, and `what_labels = "std"` shows standardized estimates. In the exercise scripts you call `semPaths()` directly, which gives the same kind of diagram without the styling. For publications you may want custom diagrams.
 
-▸ The figure on the right comes from this workshop's wrapper `R/plot_sem_model.R`, which adds staggered labels and clean connect points.
+▸ The wrapper adds staggered edge labels and clean connect points, so neighboring loadings do not collide.
 :::
 
 ## Four numbers give a first reading of fit {.vcenter}
@@ -553,11 +551,11 @@ A loading quantifies how much of a test is construct; the rest is error.
 :::
 
 ::: notes
-Participants work through Exercise 2: fit the three-factor CFA, interpret loadings, ω and AVE, and compare it to the one-factor model. Common issues are forgetting `std.lv = TRUE` and confusion about standardized versus unstandardized output. Key questions to discuss afterwards: Which indicator loads highest? Which loads lowest? What do the factor correlations tell you? Does the three-factor model fit better than the one-factor model?
+Participants work through Exercise 2: fit the three-factor CFA, interpret loadings, ω and AVE, and compare it to the one-factor model. Common issues are mixing up the two scaling options (`std.lv = TRUE` fixes the factor variances to 1, the default fixes the first loading of each factor to 1; both are valid, but the unstandardized loadings differ) and confusion about standardized versus unstandardized output. Key questions to discuss afterwards: Which indicator loads highest? Which loads lowest? What do the factor correlations tell you? Does the three-factor model fit better than the one-factor model?
 
 ▸ Takeaway: a loading quantifies how much of a test is construct, and the rest is error.
 
-Presenter: walk around and help. After approximately 35 minutes, bring the group back together.
+Presenter: walk around and help. Plan about 35 minutes of work and 10 minutes of discussion: after 35 minutes, bring the group back together.
 :::
 
 ## {.question-slide}

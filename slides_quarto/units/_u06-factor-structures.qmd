@@ -30,9 +30,9 @@ digraph Hierarchical {
   textual [label="Textual", pos="2.5,4!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
   speed   [label="Speed",   pos="6,4!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
 
-  dV [label="ζ_V", pos="-2.5,4.6!", shape=plaintext];
-  dT [label="ζ_T", pos="1,4.6!", shape=plaintext];
-  dS [label="ζ_S", pos="7.5,4.6!", shape=plaintext];
+  dV [label=<ζ<SUB>V</SUB>>, pos="-2.5,4.6!", shape=plaintext];
+  dT [label=<ζ<SUB>T</SUB>>, pos="1,4.6!", shape=plaintext];
+  dS [label=<ζ<SUB>S</SUB>>, pos="7.5,4.6!", shape=plaintext];
 
   x1 [pos="-2,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
   x2 [pos="-1,2!", shape=box, width=0.5, height=0.4, penwidth=1.2];
@@ -93,7 +93,7 @@ digraph colom {
   CI [label="CI", pos="7.35,2.4!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
   SA [label="SA", pos="10.55,2.4!", shape=ellipse, width=0.9, height=0.6, penwidth=1.5];
   G -> WM; G -> PS; G -> CI; G -> SA;
-  l1 [label="1", pos="3.35,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.3, height=0.25];
+  l1 [label="1 (fixed)", pos="3.35,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.85, height=0.25];
   l2 [label=".80", pos="4.95,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.45, height=0.25];
   l3 [label=".52", pos="6.55,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.45, height=0.25];
   l4 [label=".98", pos="8.15,3.3!", shape=box, penwidth=0, style=filled, fillcolor=white, fixedsize=true, width=0.45, height=0.25];
@@ -124,7 +124,7 @@ N = 198 students, 12 tasks
 [Colom et al. (2004), reanalysed in Bollen (2026, §6.7.2.5)]{.src}
 
 ::: notes
-A published higher-order model, straight from the book, so participants see what the structures on the previous slides look like in a paper. Colom and colleagues asked whether general intelligence is largely working memory: G is a second-order factor over four first-order abilities (working memory WM, processing speed PS, crystallized intelligence CI, spatial ability SA) with three tasks each, WM being the scaling indicator. The data are 12 tasks from N = 198 students. The second-order loadings tell the substantive story: WM 1.00 by scaling, spatial .98, speed .80, crystallized .52.
+A published higher-order model, straight from the book, so participants see what the structures on the previous slides look like in a paper. Colom and colleagues asked whether general intelligence is largely working memory: G is a second-order factor over four first-order abilities (working memory WM, processing speed PS, crystallized intelligence CI, spatial ability SA) with three tasks each. The data are 12 tasks from N = 198 students. The second-order loadings tell the substantive story: the WM loading is fixed to 1 to give G its scale (marked "1 (fixed)" in the figure; it is not an estimate), and the three estimated loadings are spatial .98, speed .80 and crystallized .52, as reported in the book.
 
 Note that the book works from the published correlation matrix and standard deviations, not from raw data. lavaan takes exactly that via `sample.cov =` and `sample.nobs =`, which is how you re-analyse any published SEM. Identification follows the two-step rule: the first-order part by the three-indicator rule, the second-order part because four first-order factors are more than the three needed.
 :::
@@ -167,31 +167,31 @@ digraph Bifactor {
   edge [color="#1a2340", arrowsize=0.6];
   layout=neato; splines=line; bgcolor="transparent";
 
-  general [label="General", pos="2.5,6!", shape=ellipse, width=1.5, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
+  general [label="General", pos="3,6!", shape=ellipse, width=1.5, height=0.75, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
 
-  x1 [pos="-2,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x1 [pos="-2.3,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
   x2 [pos="-1,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x3 [pos="0,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x4 [pos="1.5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x5 [pos="2.5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x6 [pos="3.5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x7 [pos="5,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x8 [pos="6,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
-  x9 [pos="7,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x3 [pos="0.3,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x4 [pos="1.7,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x5 [pos="3,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x6 [pos="4.3,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x7 [pos="5.7,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x8 [pos="7,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
+  x9 [pos="8.3,3.5!", shape=box, width=0.5, height=0.4, penwidth=1.2];
 
-  e1 [label="ε₁", pos="-2,2.3!", shape=plaintext];
-  e2 [label="ε₂", pos="-1,2.3!", shape=plaintext];
-  e3 [label="ε₃", pos="0,2.3!", shape=plaintext];
-  e4 [label="ε₄", pos="1.5,2.3!", shape=plaintext];
-  e5 [label="ε₅", pos="2.5,2.3!", shape=plaintext];
-  e6 [label="ε₆", pos="3.5,2.3!", shape=plaintext];
-  e7 [label="ε₇", pos="5,2.3!", shape=plaintext];
-  e8 [label="ε₈", pos="6,2.3!", shape=plaintext];
-  e9 [label="ε₉", pos="7,2.3!", shape=plaintext];
+  e1 [label="ε₁", pos="-1.65,3.5!", shape=plaintext];
+  e2 [label="ε₂", pos="-0.35,3.5!", shape=plaintext];
+  e3 [label="ε₃", pos="0.95,3.5!", shape=plaintext];
+  e4 [label="ε₄", pos="2.35,3.5!", shape=plaintext];
+  e5 [label="ε₅", pos="3.65,3.5!", shape=plaintext];
+  e6 [label="ε₆", pos="4.95,3.5!", shape=plaintext];
+  e7 [label="ε₇", pos="6.35,3.5!", shape=plaintext];
+  e8 [label="ε₈", pos="7.65,3.5!", shape=plaintext];
+  e9 [label="ε₉", pos="8.95,3.5!", shape=plaintext];
 
   visual  [label="Visual",  pos="-1,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
-  textual [label="Textual", pos="2.5,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
-  speed   [label="Speed",   pos="6,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
+  textual [label="Textual", pos="3,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
+  speed   [label="Speed",   pos="7,1!", shape=ellipse, width=1.3, height=0.65, penwidth=1.5];
 
   general -> x1; general -> x2; general -> x3;
   general -> x4; general -> x5; general -> x6;
@@ -219,7 +219,7 @@ The bifactor model is an alternative to the hierarchical model. Instead of the g
 
 ## The two models differ in how the general factor acts {.dg-fill}
 
-:::: {.columns .vcenter}
+:::: {.columns}
 ::: {.column width="50%"}
 [hierarchical]{.chip-label}
 
@@ -253,6 +253,8 @@ digraph HierSmall {
   x8 [pos="4.35,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
   x9 [pos="5.05,1!", shape=box, width=0.4, height=0.35, penwidth=1.2];
 
+  frameA [pos="-0.8,0.7!", shape=point, style=invis];
+  frameB [pos="5.5,4.4!", shape=point, style=invis];
   general -> V; general -> T; general -> S;
   dV -> V; dT -> T; dS -> S;
   V -> x1; V -> x2; V -> x3;
@@ -291,8 +293,8 @@ digraph BiSmall {
   T [label="Tex", pos="2.35,1!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
   S [label="Spd", pos="4.35,1!", shape=ellipse, width=0.9, height=0.55, penwidth=1.5];
 
-  pad1 [pos="-0.6,2.9!", shape=point, style=invis];
-  pad2 [pos="5.3,2.9!", shape=point, style=invis];
+  frameA [pos="-0.8,0.7!", shape=point, style=invis];
+  frameB [pos="5.5,4.4!", shape=point, style=invis];
   general -> x1; general -> x2; general -> x3;
   general -> x4; general -> x5; general -> x6;
   general -> x7; general -> x8; general -> x9;
@@ -323,12 +325,13 @@ Presenter: ask "What is the key structural difference between these two models?"
 | General influence | Indirect (through 1st-order) | Direct (to each indicator) |
 | Specific factors | Residuals of 1st-order | Orthogonal group factors |
 | Factor correlations | Implied by general | Forced to zero |
+| Nesting | Nested in the bifactor | Contains the hierarchical |
 | When to use | Strong general factor | Quantify general vs. specific |
 
 ::: notes
 Walk through each row of the comparison table. The hierarchical model says the general factor works THROUGH the specific factors (indirect influence). The bifactor model says the general factor directly affects each indicator. With exactly three first-order factors, the hierarchical model is equivalent to the correlated-factors model in terms of fit.
 
-Important, and often stated wrongly: the hierarchical model IS nested in the bifactor model. A higher-order model is a bifactor model with a proportionality constraint on the general and specific loadings within each domain (Yung, Thissen and McLeod, 1999; Gignac, 2016, in the background literature). Consequence: the bifactor model always fits at least as well, so a better fit is not evidence for it. Compare with the likelihood-ratio test or with parsimony-penalised indices (TLI, BIC), and ask whether the extra freedom is theoretically meaningful.
+Important, and often stated wrongly: the hierarchical model IS nested in the bifactor model. A higher-order model is a bifactor model with a proportionality constraint on the general and specific loadings within each domain (Yung, Thissen and McLeod, 1999; Gignac, 2016, in the background literature). Consequence: the full bifactor model always fits at least as well, so a better fit is not evidence for it, and a likelihood-ratio test between the two is the formal comparison. On the Holzinger-Swineford data, however, the full bifactor model does not give a proper solution (two slides on), and the bifactor-(S−1) model used instead is not simply nested with the hierarchical model: it has no specific factor for the reference domain, while the hierarchical model has one. For that pair, compare parsimony-penalised indices (TLI, CFI, RMSEA, BIC) rather than a chi-square difference test, and ask whether the extra freedom is theoretically meaningful. In the fits for this deck, BIC is 7569.4 for the bifactor-(S−1) model and 7595.3 for the hierarchical model (lower is better).
 :::
 
 ## A higher-order factor is a factor of factors in lavaan {.code-md}
@@ -358,7 +361,7 @@ The hierarchical model syntax first defines the first-order factors, then adds a
 ▸ Define the first-order factors, then the higher-order factor.
 :::
 
-## The full bifactor model does not identify on these data {.code-md}
+## The full bifactor model breaks down on these data {.code-md}
 
 ```{r}
 #| eval: false
@@ -384,7 +387,7 @@ fit_bi <- cfa(model_bi, data = data, std.lv = TRUE, orthogonal = TRUE)
 ::: notes
 The bifactor model syntax defines a general factor that loads on all indicators, plus specific group factors. The `orthogonal = TRUE` argument forces all factors to be uncorrelated, which is required for bifactor models.
 
-▸ Then the lesson: this textbook specification fails on Holzinger-Swineford. On these data the model does not identify empirically: `visual → x1` = −1.16 (SE 3.57) and a negative residual variance. The degrees-of-freedom count is fine (18 df), but the visual specific factor has almost nothing left to explain once the general factor is in, so the solution wanders off. Three weak indicators per specific factor are not enough. This is empirical underidentification: identified on paper, not by these data. Do not paper over it with a fixed-zero loading. The next slide shows the principled repair.
+▸ Then the lesson: this textbook specification fails on Holzinger-Swineford. On these data the estimation breaks down: `visual → x1` = −1.16 (SE 3.57) and a negative residual variance (a Heywood case). The degrees-of-freedom count is fine (18 df), but the visual specific factor seems to have almost nothing left to explain once the general factor is in, so the solution wanders off. Three weak indicators per specific factor are not enough to pin it down. A Heywood case of this kind is a typical sign of empirical underidentification (identified on paper, weakly determined by these data), though it can have other causes, such as misspecification or a small sample. Do not paper over it with a fixed-zero loading. The next slide shows the principled repair.
 :::
 
 ## Bifactor-(S−1) takes one domain as the reference {.code-md}
@@ -416,7 +419,7 @@ Converges cleanly: $\chi^2$(21) = 42.3, CFI = .976, RMSEA = .058
 ::: notes
 Eid and colleagues' bifactor-(S−1) model (Eid and Koch, 2014, for the interpretation of higher-order and bifactor structures) drops the specific factor of one domain, which becomes the reference.
 
-▸ The general factor is then interpretable as "ability as measured by the visual tests". ▸ The two remaining specific factors are what textual and speed add beyond it. This is a change of meaning, not a technical trick, so the choice of the reference domain must be justified substantively.
+▸ The general factor is then interpretable as "ability as measured by the visual tests". ▸ The two remaining specific factors are what textual and speed add beyond it. This is a change of meaning, not a technical trick, so the choice of the reference domain must be justified by theory: pick the domain that is the natural standard of comparison, for example the established marker of the construct. Be open about the choice made here: visual is chosen for illustration, after the full model failed on exactly this domain, so it is a data-informed choice for teaching and not a theory-driven one. In your own work, the reference domain is fixed before you look at the fit.
 
 ▸ On these data the model converges cleanly: $\chi^2$(21) = 42.3, CFI = .976, RMSEA = .058. This is the model in `HS_BiFactor.txt` that participants fit in Exercise 3. They also try the full bifactor first and see the failure themselves.
 :::
@@ -435,7 +438,7 @@ Factor structures are competing hypotheses: compare them, never assume one.
 :::
 
 ::: notes
-Participants fit the hierarchical model, then the full bifactor (which fails: Heywood case, empirical underidentification), then the bifactor-(S−1) model, and compare all four structures (1-factor, 3-factor, hierarchical, bifactor-(S−1)). Model files: `HS_model.txt` (3-factor), `HS_singleFactor.txt` (1-factor), `HS_hierarchical.txt`, `HS_BiFactor.txt` (the S−1 version). Key learnings: the 3-factor and hierarchical models have identical fit with three first-order factors; the bifactor model always fits at least as well as the hierarchical model because the latter is nested in it; and "identified on paper" is not "identified by these data".
+Participants fit the hierarchical model, then the full bifactor (which fails: a Heywood case, consistent with empirical underidentification), then the bifactor-(S−1) model, and compare all four structures (1-factor, 3-factor, hierarchical, bifactor-(S−1)). Model files: `HS_model.txt` (3-factor), `HS_singleFactor.txt` (1-factor), `HS_hierarchical.txt`, `HS_BiFactor.txt` (the S−1 version). Key learnings: the 3-factor and hierarchical models have identical fit with three first-order factors; the hierarchical model is nested in the full bifactor model, but not simply in the S−1 version used here, so compare those two with CFI, RMSEA and BIC and not with a chi-square difference test; and "identified on paper" is not "identified by these data".
 
 ▸ Takeaway: factor structures are competing hypotheses, so compare them and never assume one.
 :::

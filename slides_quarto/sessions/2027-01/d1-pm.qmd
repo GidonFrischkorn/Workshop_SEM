@@ -71,8 +71,8 @@ Presenter: open questions on the CFA unit come before the break. After the break
 ## Day 1 tested factor structures and compared competing models {.session .vcenter}
 
 ::: labels
-- CFA tests a factor structure
-- Competing models can be compared
+- CFA tests a specified factor structure
+- Correlated, higher-order, bifactor: competing hypotheses
 - Tomorrow: **fit evaluation**
 :::
 

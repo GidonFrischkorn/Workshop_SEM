@@ -75,20 +75,17 @@ Presenter: open questions on estimation come before the break. After the break, 
 
 {{< include ../../units/_u08-model-fit.qmd >}}
 
-## Three ideas carry the morning {.session .vcenter}
+## Fit is read globally and locally, judged by conventions, planned by N {.session .vcenter}
 
 ::: labels
-- ML minimises the discrepancy
-- χ² scales with **N**
-- Compare models with LRT, AIC and BIC
-:::
-
-::: {.punch .fragment}
-Fit indices tell you how well the model fits globally: always check the parameter estimates too.
+- ML minimises the **discrepancy**
+- Read **global and local** fit
+- Cut-offs are **conventions**, not laws
+- Justify **N** by power and precision
 :::
 
 ::: notes
-End-of-morning summary. ▸ ML estimation finds the parameters that minimise the discrepancy between the implied and the observed covariance matrix. ▸ Chi-square is sensitive to N, so we use approximate fit indices alongside it. ▸ For model comparison use the likelihood-ratio test or AIC and BIC, not CFI and RMSEA. ▸ Fit indices tell you how well the model fits globally, so always check the individual parameter estimates for significance and plausibility, as the CFI = .99 Heywood case showed. The Bayesian module on Day 3 returns to such improper solutions.
+End-of-morning summary. ▸ ML estimation finds the parameters that minimise the discrepancy between the implied and the observed covariance matrix; no formula needed. ▸ Read fit globally and locally: the indices summarise the misfit, the residuals show where it sits, and the parameter estimates must be plausible, as the Heywood case showed. ▸ Cut-offs are conventions, not laws: chi-square grows with N, and the approximate indices come with rules of thumb that are context dependent. ▸ Justify N by power or precision for your own model; loadings and reliability drive the answer. For comparing models use the likelihood-ratio test for nested models and AIC and BIC otherwise. The Bayesian module on Day 3 returns to improper solutions.
 :::
 
 ## {.question-slide .session}

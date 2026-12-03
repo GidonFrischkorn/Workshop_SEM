@@ -26,7 +26,7 @@ This unit introduces the assignment data that participants work with for the res
 ::: notes
 Introduce the assignment early so participants have time to think about it.
 
-▸ Question 1 is about the measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC and UPD combined, REA). If the 3-factor model fits significantly better, the constructs are separable. ▸ Question 2 is about structural relationships: add regression paths from WMC and UPD to REA. ▸ The invariance question, whether the measurement is invariant across universities, is an optional extension.
+▸ Question 1 is about the measurement structure: test a 3-factor model (WMC, UPD, REA) against a 2-factor model (WMC and UPD combined, REA). If the 3-factor model fits better, the constructs are separable. With N = 1280, even small differences in fit are statistically significant, so judge the size of the difference (changes in CFI, RMSEA or BIC) and the estimated WMC–UPD correlation, not the p-value alone. A correlation near or above .85, the rule of thumb from the CFA unit, would point to constructs that are hard to separate. ▸ Question 2 is about structural relationships: add regression paths from WMC and UPD to REA. ▸ The invariance question, whether the measurement is invariant across universities, is an optional extension.
 :::
 
 ## Three constructs are measured by four tasks each {.vcenter}
@@ -79,11 +79,11 @@ Walk through the three constructs at a high level. Working memory capacity is me
 | Letter-Number Seq. | Tone Monitoring | Number Series |
 
 ::: chips
-[N ≈ 500+]{} [Z-scored]{} [grouping: `university`]{}
+[N = 1280]{} [Z-scored]{} [grouping: `uni`]{}
 :::
 
 ::: notes
-This table maps the constructs to their specific indicators. All variables are Z-scored and cleaned (N ≈ 500+). The `university` variable allows measurement invariance testing as an optional extension. Participants should note that four indicators per construct give adequate identification and room to test alternative structures.
+This table maps the constructs to their specific indicators. All variables are Z-scored and cleaned (N = 1280). The grouping variable `uni` has five universities with between 107 and 398 participants and allows measurement invariance testing as an optional extension. The Z-scores are computed over the whole sample, not within each university: the mean of `Ravens_Z`, for example, is 0.01 overall but ranges from −0.58 to 0.45 across universities. These group mean differences are what an invariance test looks at; standardizing within each university would remove them. Participants should note that four indicators per construct give adequate identification and room to test alternative structures.
 :::
 
 ## The hypothesized model has three correlated factors {.dg-md}
@@ -113,7 +113,7 @@ digraph Assignment {
   u4 [label="ToneMon",   pos="7.7,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
 
   r1 [label="Ravens",     pos="8.9,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
-  r2 [label="Cattels",    pos="10.0,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
+  r2 [label="Cattell",    pos="10.0,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
   r3 [label="LetterSets", pos="11.1,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
   r4 [label="NumSeries",  pos="12.2,1.5!", shape=box, width=0.95, height=0.4, penwidth=1.2, margin="0.06,0.04"];
 
