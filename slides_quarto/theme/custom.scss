@@ -408,7 +408,10 @@ $dg-xl: 600px;
 
 .column { flex: 1; }
 
+// Quarto lays columns out as inline-blocks (vertical-align: top), so centre
+// them with vertical-align, not flex alignment
 .reveal .columns.vcenter { align-items: center; }
+.reveal .columns.vcenter > .column { vertical-align: middle; }
 
 // .vcenter on a slide: title top left, the body centred in the space below
 // the title band (replaces the Sept 2026 .center-v and .split).
@@ -580,6 +583,8 @@ $dg-xl: 600px;
   display: flex;
   gap: 1.6em;
   margin-top: 0.7em;
+
+  &.center { justify-content: center; }
 }
 
 .reveal .stat {
@@ -1022,6 +1027,14 @@ $pipe-shaft: 3px;
   }
 
   > div.dont .verb { color: $uzh-accent-red; }
+
+  // short lists inside a column: no bullets, one line each
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li { margin: 0 0 0.25em 0; }
 }
 
 // Thank-you / people rows (wrap-up slide)

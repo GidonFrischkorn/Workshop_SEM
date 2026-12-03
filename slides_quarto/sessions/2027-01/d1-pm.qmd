@@ -12,72 +12,80 @@ date: "January 2027"
 source(here::here("slides_quarto/R/_common.R"))
 ```
 
-<!-- session furniture from 02_CFA_FactorStructures.qmd, lines 61-88 -->
+## The afternoon runs three units, from CFA to the assignment data {.session .vcenter}
 
-## Afternoon Overview {.center-v .tbl-lg .session}
-
-| Time | Topic |
-|---|---|
-| 13:00--13:25 | Input: What is CFA? |
-| 13:25--14:10 | Exercise 2: Your First CFA |
-| 14:25--14:45 | Input: Hierarchical & Bifactor Models |
-| 14:45--15:25 | Exercise 3: Competing Factor Structures |
-| 15:25--15:40 | Input: Assignment Data Preview |
-| 15:40--16:00 | Exercise 4: Explore the Assignment Data |
-
-::: {.small}
-**By 16:00 you can:** fit and read a CFA · compute and interpret ω · compare correlated, higher-order and bifactor structures and say what each claims · recognise a model that is identified on paper but not by the data
+::: pipeline
+::: {}
+**CFA**
+[Exercise 2 · 45 min]{}
+:::
+::: {.muted}
+**Break**
+[15 min]{}
+:::
+::: {}
+**Beyond correlated factors**
+[Exercise 3 · 45 min]{}
+:::
+::: {}
+**Assignment data**
+[Exercise 4 · 30 min]{}
+:::
 :::
 
-::: {.notes}
-Orient students to the afternoon structure. Three input-exercise cycles, each approximately 75 minutes. CFA basics first, then alternative factor structures, then the assignment data preview.
+::: notes
+Three units in order, each ending in an exercise: confirmatory factor analysis, alternative factor structures, and a first look at the assignment data. ▸ The CFA unit comes first, with Exercise 2. ▸ After a break, the second unit compares correlated, higher-order and bifactor structures, with Exercise 3. ▸ The last unit introduces the assignment data, with Exercise 4. Today focuses on specification and interpretation; tomorrow turns to estimation and fit. The CFA unit also closes the loop with this morning: the model gives you the reliability that attenuated the observed correlation.
 
-DREHBUCH Mon PM (three full waves, each input <= 30' -> exercise):
-- Einstieg (5'): correlation heatmap -- let them SEE the clusters before any formalism.
-- Wave 1: What is CFA + lavaan + reading output (25') -> Ex 2 (45') -> confirmatory-check.
-- Wave 2: Hierarchical vs bifactor (25', ends with spot-the-difference on the two diagrams) -> Ex 3 (45') -> sketch-check.
-- Wave 3: Assignment data briefing (20') -> Ex 4 (30').
-- Ausstieg: Day-1 summary cluster + questions.
+Presenter: the exercise times add up to the afternoon. Keep the exercises, and cut input if time runs short.
 :::
 
----
+## By 16:00 you can fit, compare and question a CFA {.session .vcenter}
 
+::: {.labels .incremental}
+- Fit and read a CFA
+- Compute and interpret **ω**
+- Compare correlated, higher-order and bifactor structures
+- Recognise a model identified on paper but not by the data
+:::
+
+::: notes
+▸ Fit a CFA in lavaan and read its output. ▸ Compute and interpret omega as a reliability estimate. ▸ Compare correlated, higher-order and bifactor structures and say what each one claims. ▸ Recognise a model that is identified on paper but not by the data, the Heywood case announced this morning in the identification unit.
+:::
 
 {{< include ../../units/_u05-cfa.qmd >}}
+
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: notes
+Presenter: open questions on the CFA unit come before the break. After the break, we explore alternative factor structures beyond correlated factors.
+:::
 
 {{< include ../../units/_u06-factor-structures.qmd >}}
 
 {{< include ../../units/_u16a-assignment-data.qmd >}}
 
-<!-- session furniture from 02_CFA_FactorStructures.qmd, lines 1262-1292 -->
+## Day 1 tested factor structures and compared competing models {.session .vcenter}
 
-## Day 1 Summary {.center-v .session}
-
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-Day 1
-:::
-::: {.hex .pos-nw .fragment}
-CFA tests factor structure
-:::
-::: {.hex .pos-ne .fragment}
-compare competing models
-:::
-::: {.hex .pos-s .fragment}
-tomorrow: fit evaluation
-:::
+::: labels
+- CFA tests a factor structure
+- Competing models can be compared
+- Tomorrow: **fit evaluation**
 :::
 
-::: {.notes}
-Wrap up Day 1. Remind students: tomorrow we learn how to properly evaluate model fit (chi-square, CFI, RMSEA) and compare models formally. Today they got a preview of fit indices but tomorrow we'll understand what they mean and when to trust them.
+::: notes
+Wrap up Day 1. ▸ A CFA tests a factor structure. ▸ Competing structures are compared, and the Colom example showed that the fit indices can disagree about the same model, a lesson we return to tomorrow. ▸ Tomorrow we learn how to evaluate model fit properly (chi-square, CFI, RMSEA) and how to compare models formally. Today participants got a preview of the fit indices; tomorrow we see what they mean and when to trust them. The assignment data was introduced today, and Exercise 9 on Day 3 picks it up again.
 :::
-
----
 
 ## {.question-slide .session}
 
 ### Questions?
 
-::: {.notes}
-Final questions before ending Day 1. Remind students of any readings for tomorrow.
+::: notes
+Final questions before ending Day 1.
+
+Presenter: remind participants of any readings for tomorrow.
 :::

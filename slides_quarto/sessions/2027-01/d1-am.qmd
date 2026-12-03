@@ -12,55 +12,37 @@ date: "January 2027"
 source(here::here("slides_quarto/R/_common.R"))
 ```
 
-<!-- session furniture from 01_WhySEM_ModelSpecification.qmd, lines 195-351 -->
+## Your instructor studies individual differences in cognition {.session .vcenter}
 
-## Who am I? {.split .session}
-
-:::: {.columns}
+:::: {.columns .vcenter}
 ::: {.column width="35%"}
-![](../../images/portrait_gidon.jpg){width="65%" style="border-radius: 50%;" fig-align="center"}
+![](../../images/portrait_gidon.jpg){.portrait width=220}
 :::
 
 ::: {.column width="65%"}
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-Gidon Frischkorn
-:::
-::: {.hex .pos-nw}
-Psychology, Heidelberg
-:::
-::: {.hex .pos-ne}
-PhD:\
-cognitive differences
-:::
-::: {.hex .pos-s}
-PostDoc + Ambizione, Zürich
-:::
+::: labels
+- **Gidon Frischkorn**
+- Psychology in Heidelberg
+- PhD on cognitive individual differences
+- Postdoc and Ambizione Fellow, Zürich
 :::
 :::
 ::::
 
-::: {.notes}
-Briefly introduce yourself: studied psychology in Heidelberg, PhD on cognitive individual differences, now PostDoc and SNF Ambizione Fellow at the University of Zurich. Research focus on individual differences in cognitive processes, advanced Bayesian methods, and mathematical modeling of cognition.
+::: notes
+Gidon studied psychology in Heidelberg, did his PhD on cognitive individual differences, and is now a postdoc and SNF Ambizione Fellow at the University of Zurich. His research focuses on individual differences in cognitive processes, advanced Bayesian methods, and mathematical modeling of cognition.
+
+Presenter: introduce yourself briefly.
 :::
 
-## Who are you? {.editable .split .session}
+## Your goals and your R experience shape the examples {.session .editable .vcenter}
 
-:::: {.columns}
+:::: {.columns .vcenter}
 ::: {.column width="55%"}
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-Who are you?
-:::
-::: {.hex .pos-nw}
-what to learn?
-:::
-::: {.hex .pos-ne}
-R comfort level?
-:::
-::: {.hex .pos-s}
-anticipated challenges?
-:::
+::: labels
+- What do you want to learn?
+- How comfortable are you in R?
+- Which challenges do you expect?
 :::
 :::
 
@@ -71,106 +53,79 @@ anticipated challenges?
 :::
 ::::
 
-::: {.notes}
-Go around the room. Ask each student: name, department, research topic, what they hope to learn, and their R comfort level. Note key points in the editable area to tailor examples later in the workshop.
+::: notes
+Go around the room and ask each participant for name, department, research topic, what they hope to learn, and their R comfort level. The notes area on the slide is editable, so key points can be collected there and used to tailor examples later in the workshop.
+
+Presenter: note the key points in the editable area.
 :::
 
-## Workshop overview {.center-v .session}
+## Three days lead from specification to your own assignment {.session .vcenter}
 
-:::: {.columns}
-::: {.column width="33%"}
-**Monday**
-
-::: {.hexes-stagger}
-::: {.hex .anchor}
-Why SEM + Specification
+::: cards
+::: {}
+[Day 1]{.verb}
+**Specify and test**
+Why SEM · specification · CFA
 :::
-::: {.hex .anchor}
-CFA + factor structures
+::: {}
+[Day 2]{.verb}
+**Fit and extend**
+Estimation · fit · mediation · invariance
 :::
-:::
-
-::: {.small}
-*Ex 1: Specify & Simulate · Ex 2–4: CFA*
-:::
-:::
-
-::: {.column width="33%"}
-**Tuesday**
-
-::: {.hexes-stagger}
-::: {.hex .orange}
-Fitting + evaluating fit
-:::
-::: {.hex .berry}
-Mediation + invariance
+::: {}
+[Day 3]{.verb}
+**Choose and apply**
+Electives · reporting · assignment
 :::
 :::
 
-::: {.small}
-*Ex 5: Fit & Compare · Ex 6–7: Applied*
+::: notes
+The workshop runs for three days with two sessions per day, 09:00 to 12:00 and 13:00 to 16:00. ▸ Day 1 covers the basics everyone needs: why SEM, specification, identification, lavaan syntax, CFA and alternative factor structures (Exercises 1 to 4). ▸ Day 2 covers how models are estimated and evaluated, then mediation and measurement invariance (Exercises 5 to 7). ▸ Day 3 starts with two of three elective modules, then troubleshooting, reporting and the assignment (Exercises 8 to 10). The assignment data is introduced already on the afternoon of Day 1.
+
+The three electives are causal thinking with SEM (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. Each participant chooses two.
+
+Presenter: the exact dates are still to be confirmed.
+:::
+
+## This morning runs four units, from why to lavaan {.session .vcenter}
+
+::: pipeline
+::: {}
+**Why SEM**
+[attenuation]{}
+:::
+::: {}
+**Specification**
+[diagram, equations, Σ]{}
+:::
+::: {}
+**Identification**
+[df and scaling]{}
+:::
+::: {}
+**lavaan**
+[syntax, simulation]{}
 :::
 :::
 
-::: {.column width="33%"}
-**Wednesday**
+::: notes
+Four units in order: why SEM is worth the effort, how to specify a model as a path diagram and as equations, how to decide whether the model can be estimated at all, and how to write it all in lavaan syntax. The morning contains a pencil exercise on path tracing, an exercise on implied covariances, and Exercise 1 (1A, then 1B and 1C).
 
-::: {.hexes-stagger}
-::: {.hex .cyan}
-Optional modules
-:::
-::: {.hex .apple}
-Assignment work
-:::
+Presenter: Exercise 1 takes about 45 minutes. A 15-minute break sits between identification and lavaan syntax.
 :::
 
-::: {.small}
-*Causal thinking / Ordinal / Bayesian · Ex 9–10*
-:::
-:::
-::::
+## By noon you can explain, translate, trace and decide {.session .vcenter}
 
-::: {.notes}
-Three-day structure, 9:00-12:00 and 13:00-16:00 each day. Monday and Tuesday cover the necessary basics that everyone needs. Wednesday morning is flexible: two 75-minute slots, you choose two of three self-contained modules (B: causal thinking -- bad controls, measurement error, DAGs; C: ordinal indicators; D: Bayesian SEM). Wednesday afternoon opens with troubleshooting and reporting, then is dedicated assignment work time. The assignment data is introduced already on Day 1 afternoon.
-
-DREHBUCH Mon AM (waves, receptive blocks <= 20 min, each ends in a check):
-- Einstieg (10'): hook + bad controls + measurement error -- problem first, no formalism.
-- Wave 1 Why SEM (20' input -> 5' neighbor-check on phi vs r).
-- Wave 2 Specification I (15': diagrams, variables, paths, parameters).
-- Wave 3 Specification II (15': equations, implied covariance -> matrix-check + editable exercise).
-- Wave 4 Identification & scaling (15' -> 60-second check).
-- Takeaway cluster, then lavaan syntax (15') and Ex 1 (45', Ausatmen).
+::: {.labels .incremental}
+- **Explain** why an observed correlation understates a latent one
+- **Translate** between diagram, equations and lavaan
+- **Trace** a model-implied covariance in the diagram
+- **Decide** whether a model is identified
 :::
 
-## This morning's objectives {.center-v .session}
-
-::: {.hex-cluster .c4}
-::: {.hex .anchor .pos-c}
-By noon you can
+::: notes
+Four things, said out loud so participants can check themselves at the take-home slides. ▸ Explain why an observed correlation understates a latent one. ▸ Translate between a path diagram, its equations and lavaan syntax. ▸ Derive a model-implied covariance from the diagram with the tracing rules. ▸ Decide whether a model is identified. Everything else this morning serves one of these four.
 :::
-::: {.hex .pos-nw .fragment}
-explain\
-attenuation
-:::
-::: {.hex .pos-ne .fragment}
-diagram ⇄\
-equations ⇄\
-lavaan
-:::
-::: {.hex .pos-sw .fragment}
-trace a\
-covariance
-:::
-::: {.hex .pos-se .fragment}
-decide if\
-identified
-:::
-:::
-
-::: {.notes}
-Four things, said out loud so students can check themselves at the takeaway slides: explain why an observed correlation understates a latent one; translate between a path diagram, its equations and lavaan syntax; derive a model-implied covariance from the diagram with the tracing rules; and decide whether a model is identified. Everything else this morning serves one of these four.
-:::
-
 
 {{< include ../../units/_u01-why-sem.qmd >}}
 
@@ -178,37 +133,36 @@ Four things, said out loud so students can check themselves at the takeaway slid
 
 {{< include ../../units/_u03-identification.qmd >}}
 
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: notes
+Presenter: after the break comes the practical part: the R syntax for everything discussed so far. Open questions on identification come before the break.
+:::
+
 {{< include ../../units/_u04-lavaan.qmd >}}
 
-<!-- session furniture from 01_WhySEM_ModelSpecification.qmd, lines 1783-1813 -->
+## Three ideas carry the morning into the afternoon {.session .vcenter}
 
-## Day 1 Morning — Takeaway {.center-v .session}
-
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-Day 1 AM
-:::
-::: {.hex .pos-nw .fragment}
-SEM corrects unreliability
-:::
-::: {.hex .pos-ne .fragment}
-models: claims about Σ
-:::
-::: {.hex .pos-s .fragment}
-lavaan: =\~ · \~\~ · \~
-:::
+::: labels
+- SEM corrects for unreliability
+- A model is a claim about **Σ**
+- lavaan: `=~` · `~~` · `~`
 :::
 
-::: {.notes}
-Closing consolidation for the morning: measurement error attenuates observed effects and SEM models it away; a specified model is a falsifiable claim about the covariance matrix; and three lavaan operators express all of it. If students keep only these three ideas, the afternoon CFA session has its foundation.
+::: notes
+Closing consolidation for the morning. ▸ Measurement error attenuates observed effects, and SEM models it away. ▸ A specified model is a falsifiable claim about the covariance matrix. ▸ Three lavaan operators express all of it. If participants keep only these three ideas, the afternoon CFA session has its foundation. The Heywood case from the identification unit, a model identified on paper but not by the data, returns in the CFA units this afternoon.
 :::
-
----
 
 ## {.question-slide .session}
 
 ### Questions?
 
-::: {.notes}
-Final question break before sending students off to work on the exercise independently. Make sure they know where to find the exercise file and how to ask for help.
+::: notes
+Final question break before participants work on the exercise independently.
+
+Presenter: make sure everyone knows where to find the exercise file and how to ask for help.
 :::

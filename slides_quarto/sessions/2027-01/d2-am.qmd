@@ -12,89 +12,89 @@ date: "January 2027"
 source(here::here("slides_quarto/R/_common.R"))
 ```
 
-<!-- session furniture from 03_ModelFitting_Evaluation.qmd, lines 73-117 -->
+## Yesterday we specified models and tested factor structures {.session .vcenter}
 
-## Day 2 Morning: Overview {.split .session}
-
-:::: {.columns}
-
-::: {.column width="50%"}
-### Yesterday we learned:
-
-<div style="opacity: 0.5;">
-
-- Path diagrams & equations
+::: recap
+- Path diagrams and equations
 - CFA tests factor structures
-- Assignment: 3 constructs, 4 each
-
-</div>
+- Assignment: 3 constructs, 4 indicators each
+- **Today: how are models fitted, and how good are they?**
 :::
 
-::: {.column width="50%"}
-### Today:
+::: notes
+Quick recap of Day 1. ▸ We specified models as path diagrams and equations. ▸ A CFA tests a factor structure. ▸ The assignment data has three constructs with four indicators each. ▸ The open question for today: how are such models fitted to data, and how do we decide whether they are any good?
+:::
 
-| Time | Topic |
-|------|-------|
-| 9:00--9:40 | How models are fitted (ML estimation) |
-| 9:40--10:20 | How to evaluate fit ($\chi^2$, RMSEA, CFI) |
-| 10:35--11:00 | Comparing models, checking parameters |
-| 11:00--11:45 | Exercise 5: Fit, Evaluate, Compare |
-| 11:45--12:00 | Summary and questions |
+## This morning runs two units, estimation and model fit {.session .vcenter}
 
-::: {.small}
-**By noon you can:** say what ML minimises without a formula · read global *and* local fit · explain why cutoffs are not laws · justify a sample size
+::: pipeline
+::: {}
+**Estimation**
+[what ML minimises]{}
+:::
+::: {.muted}
+**Break**
+[15 min]{}
+:::
+::: {}
+**Model fit**
+[Exercise 5]{}
 :::
 :::
 
-::::
+::: notes
+Two units in order. ▸ Estimation covers how a specified model is fitted to data. ▸ After a break, the model-fit unit covers how to evaluate fit, how to compare models, and how to check individual parameters. The morning ends with Exercise 5, where participants fit, evaluate and compare models.
 
-::: {.notes}
-Quick recap of Day 1 (grayed out). Then orient to today's content. The morning covers fitting mechanics, evaluation, and an exercise bringing it all together.
-
-DREHBUCH Tue AM (waves):
-- Einstieg (5'): Heywood hook -- "good model?" with CFI .999 hiding a negative variance.
-- Wave 1 Fitting mechanics (20': implied covariances, discrepancy, ML, lavaan args) -> minimize-what check.
-- Wave 2 Fit evaluation (20': F_min > 0, chi-square, N-sensitivity + interactive demo, RMSEA/CFI) -> N-paradox check.
-- Wave 3 Comparison & diagnostics (15': LRT, AIC/BIC, parameters, Heywood callback).
-- Ex 5 (45', Ausatmen) -> summary cluster -> questions before lunch.
+Presenter: Exercise 5 takes about 45 minutes. Never cut the exercise or the checks.
 :::
 
+## By noon you can read fit and justify a sample size {.session .vcenter}
+
+::: {.labels .incremental}
+- Say what ML minimises, without a formula
+- Read global **and** local fit
+- Explain why cut-offs are not laws
+- Justify a sample size
+:::
+
+::: notes
+▸ Say what maximum likelihood minimises without writing down a formula. ▸ Read global and local fit. ▸ Explain why fit cut-offs are not laws. ▸ Justify a sample size for a latent-variable model.
+:::
 
 {{< include ../../units/_u07-estimation.qmd >}}
 
+## {.question-slide .session}
+
+### Break
+
+15 minutes
+
+::: notes
+Presenter: open questions on estimation come before the break. After the break, the model-fit unit picks up the example from the estimation unit again (the Heywood case).
+:::
+
 {{< include ../../units/_u08-model-fit.qmd >}}
 
-<!-- session furniture from 03_ModelFitting_Evaluation.qmd, lines 1060-1092 -->
+## Three ideas carry the morning {.session .vcenter}
 
-## End-of-Morning Summary {.center-v .session}
-
-::: {.hex-cluster .c3}
-::: {.hex .anchor .pos-c}
-Day 2 AM
-:::
-::: {.hex .pos-nw .fragment}
-ML\
-minimizes\
-discrepancy
-:::
-::: {.hex .pos-ne .fragment}
-χ² scales with N
-:::
-::: {.hex .pos-s .fragment}
-compare: LRT · AIC · BIC
-:::
+::: labels
+- ML minimises the discrepancy
+- χ² scales with **N**
+- Compare models with LRT, AIC and BIC
 :::
 
-::: {.fragment}
-::: {.callout-note}
-Fit indices tell you how well the model fits globally. Always also check **individual parameter estimates** for significance and plausibility.
+::: {.punch .fragment}
+Fit indices tell you how well the model fits globally: always check the parameter estimates too.
 :::
+
+::: notes
+End-of-morning summary. ▸ ML estimation finds the parameters that minimise the discrepancy between the implied and the observed covariance matrix. ▸ Chi-square is sensitive to N, so we use approximate fit indices alongside it. ▸ For model comparison use the likelihood-ratio test or AIC and BIC, not CFI and RMSEA. ▸ Fit indices tell you how well the model fits globally, so always check the individual parameter estimates for significance and plausibility, as the CFI = .99 Heywood case showed. The Bayesian module on Day 3 returns to such improper solutions.
 :::
 
 ## {.question-slide .session}
 
 ### Questions before lunch?
 
-::: {.notes}
-Final questions before lunch. Summarize the three key takeaways: (1) ML estimation finds parameters that minimize the discrepancy between implied and observed covariance, (2) chi-square is sensitive to N so use approximate fit indices, (3) for model comparison use LRT or AIC/BIC not CFI/RMSEA. And always check individual parameters --- remember the CFI = 0.99 Heywood case.
+::: notes
+Final questions before lunch.
 :::

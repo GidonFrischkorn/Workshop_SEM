@@ -118,10 +118,10 @@ digraph m1 {
   Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
-  m1 [label="λ₁", pos="2.25,2.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
-  m2 [label="λ₂", pos="2.15,1.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
-  m3 [label="λ₃", pos="2.15,1.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
-  m4 [label="λ₄", pos="2.25,0.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m1 [label="λ₁", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m2 [label="λ₂", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m3 [label="λ₃", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
+  m4 [label="λ₄", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25];
 }
 ```
 :::
@@ -149,10 +149,10 @@ digraph m2 {
   Psi [label="ξ", pos="3,1.5!", shape=ellipse, width=1.0, height=0.8, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   Psi -> X1; Psi -> X2; Psi -> X3; Psi -> X4;
-  m1 [label="1", pos="2.25,2.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
-  m2 [label="1", pos="2.15,1.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
-  m3 [label="1", pos="2.15,1.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
-  m4 [label="1", pos="2.25,0.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m1 [label="1", pos="2.25,2.5!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m2 [label="1", pos="2.15,1.93!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m3 [label="1", pos="2.15,1.07!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
+  m4 [label="1", pos="2.25,0.5!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.38, height=0.25, fontcolor="#dc6800"];
 }
 ```
 :::
@@ -196,14 +196,14 @@ digraph m3 {
   T [label="T", pos="5.2,1.5!", shape=ellipse, width=0.8, height=0.7, penwidth=1.5, color="#0028a5", fontcolor="#0028a5"];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   S1 -> X1; S1 -> X2; S2 -> X3; S2 -> X4;
-  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
   T -> S1; T -> S2;
   SR1 -> S1; SR2 -> S2;
-  h5 [label="1", pos="4.3,2.15!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h6 [label="1", pos="4.3,0.85!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h5 [label="1", pos="4.3,2.15!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h6 [label="1", pos="4.3,0.85!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
 }
 ```
 :::
@@ -233,13 +233,13 @@ digraph m4 {
   SR2 [label="SR2", pos="4.4,0.5!", shape=plaintext];
   e1 -> X1; e2 -> X2; e3 -> X3; e4 -> X4;
   S1 -> X1; S1 -> X2; S2 -> X3; S2 -> X4;
-  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
-  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h1 [label="1", pos="2.1,2.93!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h2 [label="1", pos="2.1,2.07!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h3 [label="1", pos="2.1,0.93!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
+  h4 [label="1", pos="2.1,0.07!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25, fontcolor="#dc6800"];
   S1 -> S2;
   SR2 -> S2;
-  g5 [label="β", pos="3.35,1.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25];
+  g5 [label="β", pos="3.35,1.5!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.3, height=0.25];
 }
 ```
 :::
@@ -340,13 +340,13 @@ digraph sim {
   X -> X1; X -> X2; X -> X3;
   Y -> Y1; Y -> Y2; Y -> Y3;
   X -> Y [dir=both, color="#dc6800", penwidth=1.5];
-  v1 [label="0.8", pos="2.35,4.68!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
-  v2 [label="0.7", pos="2.3,4.18!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
-  v3 [label="0.9", pos="2.35,3.32!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
-  v4 [label="0.6", pos="2.35,1.68!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
-  v5 [label="0.5", pos="2.3,1.18!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
-  v6 [label="0.7", pos="2.35,0.32!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
-  v7 [label="0.60", pos="3.9,2.5!", shape=box, penwidth=0, style = filled, fillcolor="white", fixedsize=true, width=0.5, height=0.25, fontcolor="#dc6800"];
+  v1 [label="0.8", pos="2.35,4.68!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v2 [label="0.7", pos="2.3,4.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v3 [label="0.9", pos="2.35,3.32!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v4 [label="0.6", pos="2.35,1.68!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v5 [label="0.5", pos="2.3,1.18!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v6 [label="0.7", pos="2.35,0.32!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.45, height=0.25];
+  v7 [label="0.60", pos="3.9,2.5!", shape=box, penwidth=0, style=filled, fillcolor="white", fixedsize=true, width=0.5, height=0.25, fontcolor="#dc6800"];
 }
 ```
 :::

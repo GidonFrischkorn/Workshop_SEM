@@ -12,89 +12,65 @@ date: "January 2027"
 source(here::here("slides_quarto/R/_common.R"))
 ```
 
-<!-- session furniture from 07D_BayesianSEM.qmd, lines 35-68 -->
+## Yesterday we fitted, compared and applied models {.session .vcenter}
 
-## Day 3 Morning: Overview {.split .session}
-
-:::: {.columns}
-
-::: {.column width="50%"}
-### Yesterday {style="opacity: 0.6;"}
-
-- ML estimation minimizes discrepancy
-- Fit indices: $\chi^2$, RMSEA, CFI
-- Applied: mediation, invariance, troubleshooting
+::: recap
+- ML estimation minimises the discrepancy
+- Fit indices: χ², RMSEA, CFI
+- Applied: mediation and invariance
+- **Today: two electives of your choice**
 :::
 
-::: {.column width="50%"}
-### Today
+::: notes
+Quick recap of Day 2. ▸ ML estimation minimises the discrepancy between implied and observed covariances. ▸ Fit indices (chi-square, RMSEA, CFI) tell us how well a model fits. ▸ We applied these tools in mediation and measurement invariance. ▸ Today the morning is flexible: participants choose two of three elective modules.
+:::
 
-| Time | Topic |
-|------|-------|
-| 0:00--0:20 | Bayesian estimation |
-| 0:20--0:30 | Bayesian fit & comparison |
-| 0:30--1:15 | Exercise 8: Bayesian CFA |
+## Three electives are on offer and you attend two {.session .vcenter}
 
-**Module slots:** 9:00--10:15 and 10:30--11:45
-
-::: {.small}
-**After this module you can:** explain prior × likelihood → posterior · fit and diagnose a Bayesian CFA · choose LOO/WAIC over a Bayes factor when the priors are vague
+::: cards
+::: {}
+[Module B]{.verb}
+**Causal thinking**
+Bad controls · measurement error · DAGs
+:::
+::: {}
+[Module C]{.verb}
+**Ordinal indicators**
+Thresholds · polychoric correlations · WLSMV
+:::
+::: {}
+[Module D]{.verb}
+**Bayesian SEM**
+Prior × likelihood · diagnostics · LOO
 :::
 :::
 
-::::
-
-::: {.notes}
-Quick Day 2 recap. This is one of the three 75-minute Wednesday-morning modules (B causal thinking, C ordinal indicators, D Bayesian); students attend two. Reporting is covered in the assignment briefing this afternoon, so this module is estimation, fit, and the exercise only.
+::: notes
+Each of the three modules is self-contained and fills one 75-minute slot, and participants attend two of them. They all build on the specification, CFA and fitting units of Days 1 and 2. Each module ends with an exercise: the causal-thinking and ordinal modules with an exercise of 35 minutes, the Bayesian module with Exercise 8 of 45 minutes. Reporting is covered in the assignment briefing this afternoon.
 :::
 
+## The two slots are 75 minutes each, with a break in between {.session .tbl-lg}
 
-<!-- session furniture from 07B_DAGs_CausalSEM.qmd, lines 35-53 -->
+| Slot            | Time          |
+|:----------------|:--------------|
+| Elective slot 1 | 09:00 – 10:15 |
+| Break           | 10:15 – 10:30 |
+| Elective slot 2 | 10:30 – 11:45 |
 
-## Module Overview {.center-v .tbl-lg .session}
-
-| Time | Content |
-|------|---------|
-| 0:00--0:15 | Regression as SEM; what measurement error does to arrows |
-| 0:15--0:30 | Path diagrams vs. DAGs |
-| 0:30--0:40 | The bad controls problem, formally |
-| 0:40--1:15 | Exercise: attenuation, DAGs with dagitty, DAG to SEM |
-
-**Prerequisites:** Sessions 1--3 (Specification, CFA, Fitting). **Module slots:** 9:00--10:15 and 10:30--11:45.
-
-::: {.small}
-**After this module you can:** explain why a regression coefficient is capped by reliability · read a DAG and decide what to control for · say what SEM can and cannot claim about causation
+::: notes
+Presenter: the slot times come from the program; check which two modules the group attends.
 :::
-
-::: {.notes}
-This module is about what an arrow leaves out. First half: regression is a special case of SEM in which every variable is assumed to be measured perfectly, and violating that assumption biases coefficients -- Bollen's point that measurement error behaves like an unobserved confounder. Second half: Directed Acyclic Graphs (DAGs), which give rules for what to control for, formalise the bad-controls example from Day 1, and say when SEM can support a causal claim. The exercise runs the attenuation simulation, then dagitty and ggdag.
-:::
-
-
-<!-- session furniture from 07C_OrdinalIndicators.qmd, lines 35-53 -->
-
-## Module Overview {.center-v .tbl-lg .session}
-
-| Time | Content |
-|------|---------|
-| 0:00--0:10 | What ML assumes about an item, and what a Likert item is |
-| 0:10--0:25 | The threshold model and polychoric correlations |
-| 0:25--0:40 | `ordered = TRUE`: WLSMV in lavaan; ML vs. WLSMV on real items |
-| 0:40--1:15 | Exercise: Big Five items, both ways |
-
-**Prerequisites:** Sessions 1--3 (Specification, CFA, Fitting). **Module slots:** 9:00--10:15 and 10:30--11:45.
-
-::: {.small}
-**After this module you can:** say what treating a Likert item as continuous assumes · read thresholds and polychoric correlations · fit and report an ordinal CFA and decide when you need one
-:::
-
-::: {.notes}
-Most students' own data are questionnaire items with four to seven response categories. Everything on Days 1 and 2 treated indicators as continuous and normal. This module shows what that assumption costs, introduces the threshold model that lavaan uses for ordered indicators, and gives a decision rule. Based on Bollen (2026, Chapter 7); the exercise uses the same Big Five items as Exercise 7.
-:::
-
 
 {{< include ../../units/_u11-causal-sem.qmd >}}
 
 {{< include ../../units/_u12-ordinal.qmd >}}
 
 {{< include ../../units/_u13-bayesian-sem.qmd >}}
+
+## {.question-slide .session}
+
+### Questions before lunch?
+
+::: notes
+Open the floor for questions. Reporting is covered this afternoon, in the assignment briefing.
+:::

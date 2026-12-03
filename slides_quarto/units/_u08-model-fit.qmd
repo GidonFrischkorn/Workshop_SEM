@@ -102,17 +102,21 @@ Same model, same misspecification (F_min = 0.05 with df = 24): the only thing th
 ## Moving N flips the verdict while the misfit stays fixed {.vcenter}
 
 ```{ojs}
+//| eval: true
 //| echo: false
+//| output: false
 jStat = require("jstat@1.9.6")
 ```
 
 ```{ojs}
+//| eval: true
 //| echo: false
 viewof sampleSize = Inputs.range([20, 5000], {value: 200, step: 10, label: "Sample Size (N)"})
 viewof fMin = Inputs.range([0, 0.1], {value: 0.05, step: 0.002, label: "F_min (misfit)"})
 ```
 
 ```{ojs}
+//| eval: true
 //| echo: false
 {
   const df = 24;

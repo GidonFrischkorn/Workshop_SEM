@@ -115,7 +115,8 @@ for (let k = 0; k < n; k++) {
       });
     });
     s.querySelectorAll('[style]').forEach(el => {
-      if (el.closest('svg, .cell-output-display, .observablehq, .editable-container, aside.notes')) return;
+      // the editable plugin builds its toolbars and colour swatches at runtime
+      if (el.closest('svg, .cell-output-display, .observablehq, .editable-container, aside.notes, [class*="editable-"], [class*="arrow-color"], [class*="arrow-toolbar"], [class*="arrow-style"]')) return;
       if (['IMG', 'SVG', 'TD', 'TH', 'COL', 'TR'].includes(el.tagName)) return;
       const st = el.getAttribute('style');
       if (/text-align|font-size|color|opacity|background|border|margin|padding/.test(st) && !el.closest('[data-src-style-ok]')) {

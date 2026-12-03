@@ -37,7 +37,7 @@ Decks are rendered with `embed-resources: true`, so each session becomes one sel
 2. **Body = figure, diagram or labels.** Keep readable prose to about 15 words per slide. Use short phrases rather than sentences: `.labels`, `.chips`, `.cards`, `.pipeline`. Definitions may stand on a slide as one short line.
 3. **Sentences go in the notes.** Every explanation goes in `::: notes`. Notes are written as readable prose, because `tools/print_pdf.mjs --handout` prints them on their own page after each slide, and that PDF is the participants' handout. Mark each click with `▸` in the order you speak. Presenter-only remarks (timing, "ask the room") go in a final line that starts with `Presenter:`.
 4. **One click per `▸`.** Fragments follow the order of the notes. Titles, the `.src` footer and the kicker are on screen from the start.
-5. **Sources go in `.src`.** Each slide that shows a published figure, number or claim carries a `[Author (Year) …]{.src}` footer. Figure captions are hidden on screen. Keep `fig-cap` for accessibility and put the essentials in `.src`. Citations come from a source already in the deck or from the Zotero library. Write `[source needed]{.needed}` rather than reconstructing one.
+5. **Sources go in `.src`.** Each slide that shows a published figure, number or claim carries a `[Author (Year) …]{.src}` footer. Figure captions are hidden on screen. Keep `fig-cap` for accessibility and put the essentials in `.src`. Citations come from a source already in the deck or from the Zotero library. Write `[source needed]{.needed}` rather than reconstructing one. As a footer, nest it: `[[source needed]{.needed}]{.src}`.
 6. **No `style=` attributes.** If a component is missing, the slide uses the nearest existing one, and the request goes to `local/redesign/requests-<agent>.md`. Components are added to `theme/custom.scss` only.
 7. **No hand-written kicker.** The kicker (UNIT · SECTION, top left) is generated from the dividers. Do not write `.track`.
 8. **Graphviz (`{dot}`):**
@@ -48,7 +48,9 @@ Decks are rendered with `embed-resources: true`, so each session becomes one sel
      - orange `#dc6800` for a highlight
      - grey `#7f7f7f` for de-emphasis
      - red `#c53030` only for misfit or errors
-   - Edge labels are white-filled offset nodes, not text on the arrow.
+   - Edge labels are white-filled offset nodes (`style=filled, fillcolor=white`), or `shape=plaintext` nodes where they do not overlap an edge, not text on the arrow.
+   - Decisions in a workflow are step boxes too (the orange `.hl` variant for the question), not diamonds: arrowheads into diamond corners cannot be placed cleanly.
+   - Write Graphviz attributes without spaces (`style=filled`); the static grep in section 6 skips `{dot}` cells.
    - Workflow and process diagrams use the step-box look of `.pipeline`: `shape=box, style="rounded,filled", color="#0028a5", fillcolor="#eef1f8", fontcolor="#0028a5", penwidth=2`, edges `penwidth=2`. The highlighted step is orange (`color="#dc6800", fillcolor="#fff4ea", fontcolor="#b55400"`). Rounded, filled boxes mean process steps only: observed variables in path diagrams stay plain rectangles, latent variables stay ellipses.
    - Arrowheads end on the node border: `theme/js/section-kicker.html` moves every Graphviz arrowhead back by half the node border plus the stroke overshoot at render time (further for edges that meet the outline at a slant), so write edges normally (no manual `headclip`, no shortened coordinates). Curved or back edges between boxes use compass ports (`rev:e -> spec:e`), so they meet a straight side, not a rounded corner. `tools/check_slides.mjs` reports any tip that pokes into a border or stops short (`ARROW`).
    - Never set `fig-width`/`fig-height` on a `{dot}` cell. Size the diagram with a `.dg-*` slide class instead.
@@ -83,7 +85,7 @@ All of these appear in the reference deck. The class names are the CSS; the mark
 | Punch | `::: {.punch .fragment}` | The one conclusion, blue and bold, usually last |
 | Chips | `::: chips` + `[ML]{} [MLR]{.hl} [Bayes]{.muted}` | Tags. `.chip-label` gives an uppercase caption above them |
 | Pill | `[prior]{.pill .prior}` | Inline roles: `.prior`, `.likelihood`, `.posterior` |
-| Stats | `::: stats` > `::: stat` with `**301**` + `[children]{}` | A big number with a small label |
+| Stats | `::: stats` > `::: stat` with `**301**` + `[children]{}` | A big number with a small label; `::: {.stats .center}` centres the row |
 | Concept tree | `::: concept` > `::: whole` (kicker, `**Head**`, `[detail]{}`) + `::: parts` > `::: {}` per part | A concept and its parts: the whole in solid blue on top, 2–4 parts in shaded boxes below, joined by tree lines without arrowheads (composition, not sequence). `.hl`, `.bad`, `.muted` on parts |
 | Cards | `::: cards` > `::: {}` per card: `[kicker]{.verb}`, `**Head**`, a short line | 2–4 parallel items with no hierarchy, in rounded, shaded step boxes. `.hl` (orange), `.bad` (red), `.muted`. `.cards.stack` stacks them vertically, `.cards.compare` is the tight version. `.step` is a numbered disc |
 | Pipeline | `::: pipeline` > `::: {}` per step: `**Step**` + `[detail]{}` | Workflow: rounded, shaded step boxes, arrows from border to border. `.vertical` runs top to bottom. `.hl` marks the current step, `.muted` an out-of-scope one, `.bad` a step that fails. `::: pipeline-result` adds a line below |
@@ -98,7 +100,7 @@ All of these appear in the reference deck. The class names are the CSS; the mark
 | Tables | pipe tables | Booktabs style. Slide `.tbl-lg` for a short table on a slide of its own. `tr.hl` / `td.hl` mark the row to look at |
 | Caption line | `::: caption-line` | One centred grey line under a figure or code block |
 | Recap | `::: recap` + list | Grey list; the open question goes in `**bold**` |
-| Do / don't | `::: do-dont` > `::: {}` and `::: {.dont}`, each with `[follow]{.verb}` | Two columns, blue against red |
+| Do / don't | `::: do-dont` > `::: {}` and `::: {.dont}`, each with `[follow]{.verb}` | Two columns, blue against red. The verb is free text (`good`/`bad`, `use`/`with care`); a short list in a column renders without bullets |
 | Source footer | `[Bollen (1989), ch. 1]{.src}` | Bottom left, 15 px |
 | Status / needed | `[preprint]{.status}`, `[source needed]{.needed}` | `.needed` never ships |
 | Diagram size | slide `.dg-xl/.dg-lg/.dg-md/.dg-sm/.dg-fill` | Target height for `{dot}` and figure cells |
@@ -139,7 +141,8 @@ cd slides_quarto/sessions/2027-01
 timeout 900 quarto render d2-am.qmd > /tmp/render.log 2>&1; echo "EXIT $?" >> /tmp/render.log
 cd ../../..
 node slides_quarto/tools/check_slides.mjs _output/slides_quarto/sessions/2027-01/d2-am.html --shots /tmp/shots
-grep -nE 'style=|hex|\.statement|\.split|center-v|takeaway|callout-exercise|no-badge' slides_quarto/units/_u07-*.qmd
+# outside {dot} cells (Graphviz style= attributes are fine)
+awk '/^```\{dot\}/{d=1} /^```$/{d=0} !d' slides_quarto/units/_u07-*.qmd | grep -nE 'style=|hex|\.statement|\.split|center-v|takeaway|callout-exercise|no-badge'
 ```
 
 **Expected results:**
@@ -152,4 +155,5 @@ grep -nE 'style=|hex|\.statement|\.split|center-v|takeaway|callout-exercise|no-b
 - Quarto's Sass cache and headless Chrome need the sandbox disabled: Chrome cannot create its profile socket inside it.
 - The tools need Node ≥ 22 (`/opt/homebrew/bin/node`).
 - Parallel checks use different `--port` values (default 9334). A port still held by an earlier Chrome is refused, so console errors from one deck cannot leak into another deck's report.
+- Every `{ojs}` cell needs `//| eval: true`: the shared `execute: eval: false` (display-only R code) also switches OJS cells off, and they then compile to nothing. A cell that only loads a library adds `//| output: false`. `require()` loads from the jsDelivr CDN, so OJS demos need internet in the room.
 - Decks with `{ojs}` cells (u08, u13) log `setLocalResolver` under `file://`: OJS needs http. Check them served (`python3 -m http.server 8124 -d _output/slides_quarto`, then pass `http://127.0.0.1:8124/sessions/2027-01/d2-am.html` to `check_slides.mjs`) and expect `console=0` there.

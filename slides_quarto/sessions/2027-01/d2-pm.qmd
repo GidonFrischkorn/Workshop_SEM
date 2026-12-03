@@ -12,44 +12,70 @@ date: "January 2027"
 source(here::here("slides_quarto/R/_common.R"))
 ```
 
-<!-- session furniture from 04_Mediation_Invariance_Troubleshooting.qmd, lines 35-57 -->
+## The afternoon runs two units, mediation and invariance {.session .tbl-lg}
 
-## Afternoon Overview {.center-v .tbl-lg .session}
+| Time          | Unit                              |
+|:--------------|:----------------------------------|
+| 13:00 – 14:15 | Mediation and Exercise 6          |
+| 14:15 – 14:30 | Break                             |
+| 14:30 – 16:00 | Measurement invariance and Exercise 7 |
 
-| Time | Topic |
-|------|-------|
-| 13:00 -- 14:15 | Mediation Analysis + Exercise 6 |
-| 14:15 -- 14:30 | Break |
-| 14:30 -- 16:00 | Measurement Invariance + Exercise 7 |
+::: notes
+Two topics this afternoon, each with input plus exercise. Troubleshooting and reporting moved to the start of the Day 3 afternoon, right before participants need them for the assignment.
 
-::: {.small}
-**By 16:00 you can:** estimate and defend an indirect effect · run the invariance ladder and say which comparison each level licenses · compare latent means between groups
+Presenter: protect the exercises and the checks; never cut them.
 :::
 
-::: {.notes}
-Two topics this afternoon, each with input plus exercise. Troubleshooting and reporting moved to the start of the Wednesday afternoon, right before students need them for the assignment.
+## By 16:00 you can defend an indirect effect and test invariance {.session .vcenter}
 
-DREHBUCH Tue PM (protect the exercises):
-- Wave 1 Mediation (20' input: triangle, three effects, :=, inference and assumptions, PoliticalDemocracy) -> Ex 6 (45') -> takeaway cluster + attenuation check (10').
-- Wave 2 Invariance (30' input: ladder one level per slide, lavaan, failure flowchart) -> Ex 7 (45') -> takeaway cluster + what-is-allowed check (15').
-Never cut the exercises or the checks.
+::: {.labels .incremental}
+- Estimate and defend an indirect effect
+- Run the invariance ladder
+- Say which comparison each level licenses
+- Compare latent means between groups
 :::
 
----
-
+::: notes
+▸ Estimate and defend an indirect effect. ▸ Run the invariance ladder and say which comparison each level licenses. ▸ Compare latent means between groups.
+:::
 
 {{< include ../../units/_u09-mediation.qmd >}}
 
-{{< include ../../units/_u10-invariance.qmd >}}
+## {.question-slide .session}
 
-<!-- session furniture from 04_Mediation_Invariance_Troubleshooting.qmd, lines 1032-1041 -->
+### Break
+
+15 minutes
+
+::: notes
+Presenter: open questions on mediation come before the break. Invariance follows after the break.
+:::
+
+{{< include ../../units/_u10-invariance.qmd >}}
 
 ## {.question-slide .session}
 
-### Questions? Preview of Day 3
+### Questions?
 
-Tomorrow: Optional Modules (your choice) + Assignment
+::: notes
+Final questions for Day 2.
+:::
 
-::: {.notes}
-Final questions for Day 2. Preview Day 3: Wednesday morning has two 75-minute module slots -- choose two of three: causal thinking (bad controls, measurement error, DAGs), ordinal indicators, Bayesian SEM. The afternoon opens with a troubleshooting demo and the reporting guidelines, then is reserved for assignment work.
+## Tomorrow you choose two electives, then work on the assignment {.session .vcenter}
+
+::: cards
+::: {}
+[Morning]{.verb}
+**Two of three electives**
+Causal thinking · ordinal indicators · Bayesian SEM
+:::
+::: {}
+[Afternoon]{.verb}
+**Troubleshooting, reporting, assignment**
+Exercises 9 and 10
+:::
+:::
+
+::: notes
+Preview of Day 3. ▸ The morning has two 75-minute module slots, and each participant chooses two of three: causal thinking (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. ▸ The afternoon opens with a troubleshooting demo and the reporting guidelines, and is then reserved for assignment work.
 :::
