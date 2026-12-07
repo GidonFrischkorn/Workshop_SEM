@@ -61,13 +61,13 @@ Presenter: open questions on mediation come before the break. Invariance follows
 Final questions for Day 2.
 :::
 
-## Tomorrow you choose two electives, then work on the assignment {.session .vcenter}
+## Tomorrow we run your two electives, then work on the assignment {.session .vcenter}
 
 ::: cards
 ::: {}
 [Morning]{.verb}
-**Two of three electives**
-Causal thinking · ordinal indicators · Bayesian SEM
+**The two electives you picked**
+Result of the pre-workshop poll
 :::
 ::: {}
 [Afternoon]{.verb}
@@ -77,5 +77,5 @@ Exercises 9 and 10
 :::
 
 ::: notes
-Preview of Day 3. ▸ The morning has two 75-minute module slots, and each participant chooses two of three: causal thinking (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. ▸ The afternoon opens with a troubleshooting demo and the reporting guidelines, and is then reserved for assignment work.
+Preview of Day 3. ▸ The morning has two 75-minute module slots. They hold the two modules that most participants picked in their reply to the pre-workshop mail, out of three: causal thinking (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. ▸ The afternoon opens with a troubleshooting demo and the reporting guidelines, and is then reserved for assignment work.
 :::

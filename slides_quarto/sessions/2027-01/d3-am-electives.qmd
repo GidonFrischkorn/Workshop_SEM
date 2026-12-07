@@ -18,14 +18,14 @@ source(here::here("slides_quarto/R/_common.R"))
 - ML estimation minimises the discrepancy
 - Fit indices: χ², RMSEA, CFI
 - Applied: mediation and invariance
-- **Today: two electives of your choice**
+- **Today: the two electives you picked**
 :::
 
 ::: notes
-Quick recap of Day 2. ▸ ML estimation minimises the discrepancy between implied and observed covariances. ▸ Fit indices (chi-square, RMSEA, CFI) tell us how well a model fits. ▸ We applied these tools in mediation and measurement invariance. ▸ Today the morning is flexible: participants choose two of three elective modules.
+Quick recap of Day 2. ▸ ML estimation minimises the discrepancy between implied and observed covariances. ▸ Fit indices (chi-square, RMSEA, CFI) tell us how well a model fits. ▸ We applied these tools in mediation and measurement invariance. ▸ Today the morning holds the two elective modules that most participants picked in their reply to the pre-workshop mail.
 :::
 
-## Three electives are on offer and you attend two {.session .vcenter}
+## Of three electives, we run the two you picked {.session .vcenter}
 
 ::: cards
 ::: {}
@@ -46,7 +46,7 @@ Prior × likelihood · diagnostics · LOO
 :::
 
 ::: notes
-Each of the three modules is self-contained and fills one 75-minute slot, and participants attend two of them. They all build on the specification, CFA and fitting units of Days 1 and 2. Each module ends with an exercise: the causal-thinking and ordinal modules with an exercise of 35 minutes, the Bayesian module with Exercise 8 of 45 minutes. Reporting is covered in the assignment briefing this afternoon.
+Each of the three modules is self-contained and fills one 75-minute slot, and the morning holds the two that most participants picked before the workshop. They all build on the specification, CFA and fitting units of Days 1 and 2. Each module ends with an exercise: the causal-thinking and ordinal modules with an exercise of 35 minutes, the Bayesian module with Exercise 8 of 45 minutes. Reporting is covered in the assignment briefing this afternoon.
 :::
 
 ## The two slots are 75 minutes each, with a break in between {.session .tbl-lg}

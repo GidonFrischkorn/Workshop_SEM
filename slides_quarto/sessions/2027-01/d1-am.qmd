@@ -82,7 +82,7 @@ Electives · reporting · assignment
 ::: notes
 The workshop runs for three days with two sessions per day, 09:00 to 12:00 and 13:00 to 16:00. ▸ Day 1 covers the basics everyone needs: why SEM, specification, identification, lavaan syntax, CFA and alternative factor structures (Exercises 1 to 4). ▸ Day 2 covers how models are estimated and evaluated, then mediation and measurement invariance (Exercises 5 to 7). ▸ Day 3 starts with two of three elective modules, then troubleshooting, reporting and the assignment (Exercises 8 to 10). The assignment data is introduced already on the afternoon of Day 1.
 
-The three electives are causal thinking with SEM (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. Each participant chooses two.
+The three electives are causal thinking with SEM (bad controls, measurement error, DAGs), ordinal indicators, and Bayesian SEM. We run the two that most participants picked in their reply to the pre-workshop mail.
 
 Presenter: the exact dates are still to be confirmed.
 :::
