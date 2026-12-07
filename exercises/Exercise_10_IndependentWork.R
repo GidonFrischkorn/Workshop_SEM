@@ -89,15 +89,65 @@ dat <- read_xlsx(here("data", "Data_Assignment.xlsx"), na = c("", "NA"))
 # =============================================================================
 # Option D: Latent Change Score Model (Bonus)
 # =============================================================================
-# If you're interested in longitudinal SEM, try the latent change model
-# using the BMW3 dataset. This is an advanced topic not covered in
-# the main lectures -- see the background_literature folder for references.
+# If you're interested in longitudinal SEM, try the latent change score
+# model on the example data in LatChange_data.txt: two indicators, each
+# measured at pre, post and follow-up (n = 300). This is an advanced topic
+# not covered in the main lectures -- the Day 3 outlook on models for
+# change shows where it fits.
 
 # data_lc <- read.table(here("data", "LatChange_data.txt"),
 #                       header = TRUE, sep = "\t")
 # model_lc <- readLines(here("models", "LatChangeModel.txt"))
 # fit_lc <- sem(model_lc, data = data_lc)
 # summary(fit_lc, fit.measures = TRUE, standardized = TRUE)
+
+
+# =============================================================================
+# Option E: Your Own Data
+# =============================================================================
+# Apply the workflow of Exercise 9 to a dataset of your own: the
+# measurement model first, the structural model second. Bring
+# de-identified data only and keep the file on your own machine.
+#
+# Three checks before the first model save most of the trouble:
+#   1. Every model variable is numeric.
+#   2. You know how much is missing per variable.
+#   3. The variances are on a similar scale. lavaan warns when some are
+#      more than 1000 times larger than others; rescale those variables
+#      (for example from milliseconds to seconds).
+
+# own  <- read.csv("path/to/your_data.csv")   # or read_xlsx(), haven::read_sav()
+# vars <- c("item1", "item2", "item3", "item4", "item5", "item6")
+#
+# str(own[vars])
+# nrow(own)
+# colSums(is.na(own[vars]))
+# round(vapply(own[vars], var, numeric(1), na.rm = TRUE), 2)
+#
+# # Step 1: measurement model. Replace the factor and item names with yours.
+# model_own <- "
+#   F1 =~ item1 + item2 + item3
+#   F2 =~ item4 + item5 + item6
+# "
+#
+# # Continuous indicators, or items with five or more categories and mild
+# # skew: robust ML, with FIML for the missing values.
+# fit_own <- cfa(model_own, data = own, std.lv = TRUE,
+#                estimator = "MLR", missing = "fiml")
+# summary(fit_own, fit.measures = TRUE, standardized = TRUE)
+#
+# # Items with four or fewer categories, or a strong ceiling or floor:
+# # declare them as ordered (elective module C). lavaan then uses WLSMV and
+# # drops incomplete cases, so compare the number of cases used with nrow(own).
+# fit_own_ord <- cfa(model_own, data = own, std.lv = TRUE, ordered = vars)
+# lavInspect(fit_own_ord, "nobs")
+# summary(fit_own_ord, fit.measures = TRUE, standardized = TRUE)
+#
+# # Step 2: add the structural paths once the measurement model holds.
+# model_own_sem <- paste(model_own, "F2 ~ F1", sep = "\n")
+# fit_own_sem <- sem(model_own_sem, data = own, std.lv = TRUE,
+#                    estimator = "MLR", missing = "fiml")
+# summary(fit_own_sem, fit.measures = TRUE, standardized = TRUE)
 
 
 # =============================================================================
