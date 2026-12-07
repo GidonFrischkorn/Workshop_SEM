@@ -12,6 +12,14 @@
 # 25 Likert items (1-6), gender (1 = male, 2 = female). We use three of the
 # five factors with four items each -- Neuroticism, Extraversion,
 # Agreeableness -- and ask whether men and women can be compared on them.
+#
+# A note on the grouping variable: bfi records gender with two categories
+# only (919 male, 1881 female, none missing). That is a limit of this
+# dataset, not of the method: people outside the two categories cannot be
+# identified here, so nothing in this exercise speaks about them. We use
+# the variable because it gives two large groups to practise on. The same
+# steps work for any grouping variable, with more than two groups as well
+# (see Q9).
 # =============================================================================
 
 pacman::p_load(lavaan, psych, here)
